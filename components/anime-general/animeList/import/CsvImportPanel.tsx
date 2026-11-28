@@ -507,6 +507,8 @@ Frieren`}
                 )}
               </div>
 
+              <RateLimitNote />
+
               {file && (
                 <div className="mt-6 animate-fade-in-up">
                   <p className="text-body-sm text-text-secondary">
@@ -532,11 +534,12 @@ Frieren`}
               <p className="text-body-sm text-text-secondary mt-2">
                 {job.progress.total > 0
                   ? `${job.progress.done} de ${job.progress.total} procesados`
-                  : "Esto puede tardar unos segundos"}
+                  : "Preparando el archivo…"}
               </p>
               {job.progress.current && (
                 <p className="text-caption text-text-muted mt-1 truncate">{job.progress.current}</p>
               )}
+              <RateLimitNote />
               <Button variant="ghost" className="mt-6" onClick={handleCancel} disabled={isSubmitting}>
                 Cancelar
               </Button>
@@ -670,6 +673,7 @@ Frieren`}
               {job.progress.current && (
                 <p className="text-caption text-text-muted mt-1 truncate">{job.progress.current}</p>
               )}
+              <RateLimitNote />
               <Button variant="ghost" className="mt-6" onClick={handleCancel} disabled={isSubmitting}>
                 Cancelar
               </Button>
@@ -835,6 +839,15 @@ Frieren`}
         </div>
       </div>
     </>
+  );
+}
+
+function RateLimitNote() {
+  return (
+    <p className="mx-auto mt-4 max-w-md text-caption text-text-muted">
+      MyAnimeList permite cerca de una solicitud por segundo. Si bloquea el proceso, la importación
+      espera hasta 5 minutos y reintenta sola; por eso puede tardar varios minutos.
+    </p>
   );
 }
 
