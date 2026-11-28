@@ -119,6 +119,23 @@ describe("CsvImportPanel preview step", () => {
     expect(screen.getByRole("button", { name: /Sincronizar 1 entradas/i })).toBeInTheDocument();
   });
 
+  it("un job bloqueado por MAL ofrece reintentar aunque no haya fallidos", async () => {
+    mockedCreateImportJob.mockResolvedValueOnce({
+      ...previewJob,
+      phase: "FAILED",
+      error: "MAL limitó las solicitudes: esperá unos minutos y usá «Reintentar».",
+      counts: { ...previewJob.counts, failed: 0 },
+    });
+
+    render(<CsvImportPanel isOpen={true} onClose={jest.fn()} />);
+    const input = screen.getByLabelText("Seleccionar archivo CSV");
+    await userEvent.upload(input, new File(["nombre;calificacion\nFrieren;9"], "scores.csv", { type: "text/csv" }));
+    await userEvent.click(screen.getByRole("button", { name: /Subir y procesar/i }));
+
+    await waitFor(() => expect(screen.getByText(/MAL limitó las solicitudes/)).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+  });
+
   it("muestra el motivo de las filas que no se pudieron cargar", async () => {
     mockedCreateImportJob.mockResolvedValueOnce({
       ...previewJob,

@@ -702,6 +702,12 @@ Frieren`}
                 <SummaryPill label="Conflictos" value={job.counts.conflicts} />
               </div>
 
+              {(job.phase === "FAILED" || job.counts.failed > 0) && (
+                <Button className="mt-4" onClick={handleRetry} isLoading={isSubmitting}>
+                  Reintentar
+                </Button>
+              )}
+
               {skippedEntries.length > 0 && (
                 <section className="mt-6">
                   <h4 className="text-body-md font-semibold text-text-primary mb-2">
@@ -774,9 +780,6 @@ Frieren`}
                       </div>
                     ))}
                   </div>
-                  <Button className="mt-3" onClick={handleRetry} isLoading={isSubmitting}>
-                    Reintentar fallidos
-                  </Button>
                 </section>
               )}
 
