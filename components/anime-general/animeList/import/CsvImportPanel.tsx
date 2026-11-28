@@ -474,8 +474,8 @@ export default function CsvImportPanel({ isOpen, onClose }: CsvImportPanelProps)
                 <p className="text-body-sm text-text-secondary">
                   Primera columna: nombre del anime. Después, una calificación (1 a 10) por temporada, en orden de
                   emisión. Las celdas vacías no se modifican en MAL. Usá <code>-</code> o <code>x</code> para marcar
-                  una temporada vista sin nota; si la fila no trae ninguna nota, se marca completado solo el anime
-                  que encuentre la búsqueda, sin calificación. El encabezado es opcional.
+                  una temporada vista sin nota; si la fila no trae ninguna nota, se marca completada solo la
+                  primera temporada de la franquicia, sin calificación. El encabezado es opcional.
                 </p>
                 <pre className="mt-2 overflow-x-auto text-caption text-text-tertiary">
 {`nombre;calificacion_1;calificacion_2
