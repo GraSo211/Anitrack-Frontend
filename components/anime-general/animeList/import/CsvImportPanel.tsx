@@ -220,9 +220,16 @@ export default function CsvImportPanel({ isOpen, onClose }: CsvImportPanelProps)
     if (!job) return;
     setIsSubmitting(true);
     setPanelError(null);
-    const started = await startImport(job.jobId, Array.from(overwriteMalIds), Array.from(deselectedSeasonIds));
+    const decisionsArray = Array.from(decisions.entries()).map(([rowNumber, malId]) => ({ rowNumber, malId }));
+    const started = await startImport(
+      job.jobId,
+      Array.from(overwriteMalIds),
+      Array.from(deselectedSeasonIds),
+      decisionsArray
+    );
     setIsSubmitting(false);
     if (started) {
+      setDecisions(new Map());
       setJob(started);
     } else {
       setPanelError("No se pudo iniciar la sincronización. Reintentá.");
@@ -613,14 +620,9 @@ Frieren`}
                       />
                     ))}
                   </div>
-                  <Button
-                    className="mt-3"
-                    onClick={handleResolve}
-                    isLoading={isSubmitting}
-                    disabled={unresolvedDecisionCount === 0}
-                  >
-                    Resolver y sincronizar ({unresolvedDecisionCount})
-                  </Button>
+                  <p className="mt-2 text-caption text-text-muted">
+                    Elegí el anime correcto y después tocá Sincronizar.
+                  </p>
                 </section>
               )}
 
@@ -640,14 +642,20 @@ Frieren`}
                 </section>
               )}
 
-              <div className="flex flex-wrap gap-3 sticky bottom-0 bg-bg-secondary pt-2 pb-1">
+              <div className="flex flex-wrap items-center gap-3 sticky bottom-0 bg-bg-secondary pt-2 pb-1">
                 <Button
                   onClick={handleStart}
                   isLoading={isSubmitting}
-                  disabled={derived.selectedCount === 0}
+                  disabled={derived.selectedCount === 0 && unresolvedDecisionCount === 0}
                 >
-                  Sincronizar {derived.selectedCount} entradas
+                  Sincronizar
                 </Button>
+                <span className="text-caption text-text-muted">
+                  {derived.selectedCount} {derived.selectedCount === 1 ? "temporada lista" : "temporadas listas"}
+                  {unresolvedDecisionCount > 0
+                    ? ` · ${unresolvedDecisionCount} ${unresolvedDecisionCount === 1 ? "fila resuelta" : "filas resueltas"}`
+                    : ""}
+                </span>
                 <Button variant="secondary" onClick={handleCancel} disabled={isSubmitting}>
                   Cancelar
                 </Button>

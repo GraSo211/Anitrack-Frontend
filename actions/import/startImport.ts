@@ -4,7 +4,12 @@ import { cookies } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { ImportJobView } from "@/types/import";
 
-export const startImport = async (jobId: string, overwriteMalIds: number[], excludedMalIds: number[] = []): Promise<ImportJobView | null> => {
+export const startImport = async (
+    jobId: string,
+    overwriteMalIds: number[],
+    excludedMalIds: number[] = [],
+    decisions: { rowNumber: number; malId: number }[] = [],
+): Promise<ImportJobView | null> => {
     if (!process.env.BACKEND_URL) {
         console.error("BACKEND_URL no está definida");
         return null;
@@ -23,7 +28,7 @@ export const startImport = async (jobId: string, overwriteMalIds: number[], excl
                 "Content-Type": "application/json",
                 "Cookie": `access_token=${token}`,
             },
-            body: JSON.stringify({ overwriteMalIds, excludedMalIds }),
+            body: JSON.stringify({ overwriteMalIds, excludedMalIds, decisions }),
         });
 
         if (response.status === 401) {

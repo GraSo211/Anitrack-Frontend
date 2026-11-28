@@ -115,8 +115,9 @@ describe("CsvImportPanel preview step", () => {
   it("la fila ambigua no se incluye en la sincronización principal", async () => {
     await uploadFile();
     expect(screen.getByText("Pendiente de resolución")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Sincronizar 2 entradas/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Sincronizar 1 entradas/i })).toBeInTheDocument();
+    expect(screen.getByText("1 temporada lista")).toBeInTheDocument();
+    expect(screen.queryByText(/filas resueltas/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Sincronizar$/ })).toBeInTheDocument();
   });
 
   it("un job bloqueado por MAL ofrece reintentar aunque no haya fallidos", async () => {
@@ -182,7 +183,7 @@ describe("CsvImportPanel preview step", () => {
     mockedStartImport.mockResolvedValueOnce(doneJob);
 
     await uploadFile();
-    await userEvent.click(screen.getByRole("button", { name: /Sincronizar 1 entradas/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^Sincronizar$/ }));
 
     await waitFor(() => expect(screen.getByText("Importación finalizada")).toBeInTheDocument());
     expect(screen.getByText("Omitidos (1)")).toBeInTheDocument();
@@ -190,12 +191,23 @@ describe("CsvImportPanel preview step", () => {
     expect(screen.getByText(/nota 8, 25 eps vistos/)).toBeInTheDocument();
   });
 
+  it("manda las filas resueltas junto con el único botón Sincronizar", async () => {
+    await uploadFile();
+    await userEvent.click(screen.getByRole("button", { name: "Mostrar opciones" }));
+    const radios = screen.getAllByRole("radio");
+    await userEvent.click(radios[0]!);
+    await userEvent.click(screen.getByRole("button", { name: /^Sincronizar$/ }));
+
+    await waitFor(() => expect(mockedStartImport).toHaveBeenCalled());
+    expect(mockedStartImport).toHaveBeenCalledWith("preview-job", [], [], [{ rowNumber: 2, malId: 20 }]);
+  });
+
   it("el checkbox de conflicto alimenta overwriteMalIds al iniciar la sincronización", async () => {
     await uploadFile();
     const conflictCheckbox = screen.getByRole("checkbox", { name: /Reemplazar.*en MAL/i });
     await userEvent.click(conflictCheckbox);
-    await userEvent.click(screen.getByRole("button", { name: /Sincronizar 1 entradas/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^Sincronizar$/ }));
     await waitFor(() => expect(mockedStartImport).toHaveBeenCalled());
-    expect(mockedStartImport).toHaveBeenCalledWith("preview-job", [16498], []);
+    expect(mockedStartImport).toHaveBeenCalledWith("preview-job", [16498], [], []);
   });
 });
