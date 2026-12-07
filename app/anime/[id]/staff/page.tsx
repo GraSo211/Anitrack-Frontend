@@ -3,10 +3,6 @@ import PeoplePageLayout from "@/components/anime/people/PeoplePageLayout";
 import StaffCard from "@/components/anime/people/StaffCard";
 import { loadPeoplePage, peopleGenerateMetadata, type PeopleRouteProps } from "@/components/anime/people/loadPeoplePage";
 
-export function generateStaticParams() {
-    return [];
-}
-
 export function generateMetadata(props: PeopleRouteProps) {
     return peopleGenerateMetadata(props, "staff", "Staff");
 }
