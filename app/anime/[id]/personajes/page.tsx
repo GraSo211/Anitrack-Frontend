@@ -1,70 +1,22 @@
-import type { Metadata } from "next";
-import { cache } from "react";
-import { notFound, permanentRedirect } from "next/navigation";
-import { getAnimeByAnyId } from "@/actions/anime/getAnimeByAnyId";
 import { getAnimeCharacters } from "@/actions/anime/getAnimeCharacters";
 import PeoplePageLayout from "@/components/anime/people/PeoplePageLayout";
 import CharacterCard from "@/components/anime/people/CharacterCard";
-import { canonicalAnimePath } from "@/utils/animeCanonical";
-import { openGraph } from "@/utils/openGraph";
-import { parsePageParam } from "@/utils/pageParam";
-
-interface Props {
-    params: Promise<{ id: string }>;
-    searchParams: Promise<{ pagina?: string | string[] }>;
-}
-
-const getAnime = cache(getAnimeByAnyId);
+import { loadPeoplePage, peopleGenerateMetadata, type PeopleRouteProps } from "@/components/anime/people/loadPeoplePage";
 
 export function generateStaticParams() {
     return [];
 }
 
-export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
-    const { id } = await params;
-    const anime = await getAnime(id);
-
-    if (!anime) {
-        notFound();
-    }
-
-    const animeTitle = anime.title?.romaji || anime.title?.english || "Anime";
-    const title = `Personajes de ${animeTitle}`;
-    const description = `Personajes y actores de voz de ${animeTitle} en Anitrack.`;
-    const canonical = `${canonicalAnimePath(anime, id)}/personajes`;
-
-    return {
-        title,
-        description,
-        alternates: { canonical },
-        openGraph: openGraph({ title, description, url: canonical }),
-    };
+export function generateMetadata(props: PeopleRouteProps) {
+    return peopleGenerateMetadata(props, "personajes", "Personajes");
 }
 
-export default async function page({ params, searchParams }: Props) {
-    const { id } = await params;
-    const pagina = parsePageParam((await searchParams).pagina);
-    const anime = await getAnime(id);
-
-    if (!anime) {
-        notFound();
-    }
-
-    const animePath = canonicalAnimePath(anime, id);
-    const basePath = `${animePath}/personajes`;
-    if (animePath !== `/anime/${id}`) {
-        permanentRedirect(pagina > 1 ? `${basePath}?pagina=${pagina}` : basePath);
-    }
-
-    const result = await getAnimeCharacters(anime.id, pagina);
-    if (!result || (result.items.length === 0 && pagina > 1)) {
-        notFound();
-    }
-
-    const title = anime.title?.romaji || anime.title?.english || "Anime";
+export default async function page(props: PeopleRouteProps) {
+    const { title, pagina, result, basePath, animePath } = await loadPeoplePage(props, "personajes", getAnimeCharacters);
 
     return (
         <PeoplePageLayout
+            heading={`Personajes de ${title}`}
             title={title}
             animePath={animePath}
             page={pagina}

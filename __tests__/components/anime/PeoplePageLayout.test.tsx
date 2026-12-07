@@ -3,7 +3,7 @@ import PeoplePageLayout from "@/components/anime/people/PeoplePageLayout";
 
 const renderLayout = (page: number, hasNextPage: boolean) =>
     render(
-        <PeoplePageLayout title="Frieren" animePath="/anime/a-1" page={page} hasNextPage={hasNextPage} basePath="/anime/a-1/personajes">
+        <PeoplePageLayout heading="Personajes de Frieren" title="Frieren" animePath="/anime/a-1" page={page} hasNextPage={hasNextPage} basePath="/anime/a-1/personajes">
             <p>contenido</p>
         </PeoplePageLayout>,
     );
@@ -15,6 +15,11 @@ describe("PeoplePageLayout", () => {
         expect(screen.getByText("Página 1")).toBeInTheDocument();
         expect(screen.getByText("Siguiente").closest("a")).toHaveAttribute("href", "/anime/a-1/personajes?pagina=2");
         expect(screen.getByText("← Volver a Frieren").closest("a")).toHaveAttribute("href", "/anime/a-1");
+    });
+
+    it("el h1 indica qué página es", () => {
+        renderLayout(1, false);
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Personajes de Frieren");
     });
 
     it("en la página 2 'Anterior' apunta a basePath sin query", () => {

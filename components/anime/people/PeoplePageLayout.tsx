@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 interface Props {
+    heading: string;
     title: string;
     animePath: string;
     page: number;
@@ -13,7 +14,7 @@ interface Props {
 const navLink =
     "rounded-lg border border-border-default bg-bg-secondary px-4 py-2 text-sm text-text-primary hover:bg-bg-tertiary";
 
-export default function PeoplePageLayout({ title, animePath, page, hasNextPage, basePath, children }: Props) {
+export default function PeoplePageLayout({ heading, title, animePath, page, hasNextPage, basePath, children }: Props) {
     const prevHref = page > 2 ? `${basePath}?pagina=${page - 1}` : basePath;
 
     return (
@@ -22,7 +23,7 @@ export default function PeoplePageLayout({ title, animePath, page, hasNextPage, 
                 <Link href={animePath} className="text-sm text-text-secondary hover:text-text-primary">
                     ← Volver a {title}
                 </Link>
-                <h1 className="mt-2 text-2xl font-bold text-text-primary">{title}</h1>
+                <h1 className="mt-2 text-2xl font-bold text-text-primary">{heading}</h1>
             </header>
 
             {children}
