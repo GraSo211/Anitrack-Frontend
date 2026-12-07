@@ -653,7 +653,7 @@ Frieren`}
                 <span className="text-caption text-text-muted">
                   {derived.selectedCount} {derived.selectedCount === 1 ? "temporada lista" : "temporadas listas"}
                   {unresolvedDecisionCount > 0
-                    ? ` · ${unresolvedDecisionCount} ${unresolvedDecisionCount === 1 ? "fila resuelta" : "filas resueltas"}`
+                    ? ` · ${unresolvedDecisionCount} ${unresolvedDecisionCount === 1 ? "fila elegida (se resuelve al sincronizar)" : "filas elegidas (se resuelven al sincronizar)"}`
                     : ""}
                 </span>
                 <Button variant="secondary" onClick={handleCancel} disabled={isSubmitting}>

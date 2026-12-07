@@ -116,8 +116,10 @@ describe("CsvImportPanel preview step", () => {
     await uploadFile();
     expect(screen.getByText("Pendiente de resolución")).toBeInTheDocument();
     expect(screen.getByText("1 temporada lista")).toBeInTheDocument();
-    expect(screen.queryByText(/filas resueltas/)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Sincronizar$/ })).toBeInTheDocument();
+    expect(screen.queryByText(/elegida/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Sincronizar$/ }));
+    await waitFor(() => expect(mockedStartImport).toHaveBeenCalled());
+    expect(mockedStartImport).toHaveBeenCalledWith("preview-job", [], [], []);
   });
 
   it("un job bloqueado por MAL ofrece reintentar aunque no haya fallidos", async () => {
@@ -196,6 +198,7 @@ describe("CsvImportPanel preview step", () => {
     await userEvent.click(screen.getByRole("button", { name: "Mostrar opciones" }));
     const radios = screen.getAllByRole("radio");
     await userEvent.click(radios[0]!);
+    expect(screen.getByText(/1 fila elegida \(se resuelve al sincronizar\)/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /^Sincronizar$/ }));
 
     await waitFor(() => expect(mockedStartImport).toHaveBeenCalled());
