@@ -1,10 +1,7 @@
-import { Anime, AnimeStatus as AnimeStatusType } from "@/types/anime/Anime";
+import { Anime } from "@/types/anime/Anime";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { getAnimeByAnyId } from "@/actions/anime/getAnimeByAnyId";
-import { getAnimeStatus } from "@/actions/anime-list/getAnimeStatus";
-import { connection } from "next/server";
-import { cookies } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import { animeJsonLd, plainText } from "@/utils/jsonLd";
@@ -20,12 +17,19 @@ import TrailerSection from "@/components/anime/TrailerSection";
 import { AnimeStatusProvider } from "@/components/anime/right-section/AnimeStatusContext";
 import AnimeStatusControls from "@/components/anime/right-section/AnimeStatusControls";
 import EpisodesPanel from "@/components/anime/right-section/EpisodesPanel";
+import SignedInOnly from "@/components/anime/right-section/SignedInOnly";
 
 interface Props {
     params: Promise<{ id: string }>;
 }
 
 const getAnime = cache(getAnimeByAnyId);
+
+// No anime is prerendered at build time; each one is rendered on its first visit and then
+// served from cache (ISR, following the revalidate of the anime fetch).
+export function generateStaticParams() {
+    return [];
+}
 
 /** Single public URL per anime: AniList id, so /anime/m-{malId} doesn't duplicate /anime/a-{id}. */
 function canonicalPath(anime: Anime, requestedId: string) {
@@ -83,12 +87,7 @@ export default async function page({ params }: Props) {
         permanentRedirect(canonical);
     }
 
-    await connection();
-    const cookieStore = await cookies();
-    const token = cookieStore.get("access_token")?.value;
-    const animeStatus: AnimeStatusType | null = token ? await getAnimeStatus(token, anime.malId) : null;
     const nextEpisode = anime.nextAiringEpisode?.episode;
-    const isAuthenticated = Boolean(token);
     const title = anime.title?.romaji || anime.title?.english;
 
     return (
@@ -151,18 +150,16 @@ export default async function page({ params }: Props) {
                         </div>
 
                         <AnimeStatusProvider
-                            animeStatus={animeStatus ?? null}
-                            isAuthenticated={isAuthenticated}
                             id={anime.malId}
                             episodes={anime.episodes}
                             nextEpisode={nextEpisode}
                         >
                             <div className="contents">
-                                {isAuthenticated && (
+                                <SignedInOnly>
                                     <div className="order-4 lg:order-none min-w-0">
                                         <AnimeStatusControls />
                                     </div>
-                                )}
+                                </SignedInOnly>
 
                                 {anime.description && (
                                     <div className="order-5 lg:order-none min-w-0">
@@ -176,11 +173,11 @@ export default async function page({ params }: Props) {
                                     </div>
                                 )}
 
-                                {isAuthenticated && (
+                                <SignedInOnly>
                                     <div className="order-7 lg:order-none min-w-0">
                                         <EpisodesPanel />
                                     </div>
-                                )}
+                                </SignedInOnly>
                             </div>
                         </AnimeStatusProvider>
                     </div>

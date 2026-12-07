@@ -7,12 +7,14 @@ import { IoMenu } from "react-icons/io5";
 import { clsx } from "clsx";
 import { useSidebarStore } from "@/stores/sidebar";
 import { useCurrentUser } from "../useCurrentUser";
+import { useSession } from "../useSession";
 import ThemeToggle from "../ThemeToggle";
 import Button from "../Button";
 import { logout } from "@/utils/logout";
 
 interface HeaderProps {
-  isAuthenticated: boolean;
+  /** Overrides the session lookup (tests). Omitted, the header asks /api/session. */
+  isAuthenticated?: boolean;
 }
 
 const navLinks = [
@@ -29,9 +31,12 @@ const navLinks = [
  * - Search integrado
  * - Accesibilidad completa (ARIA)
  */
-export default function Header({ isAuthenticated }: HeaderProps) {
+export default function Header({ isAuthenticated: isAuthenticatedProp }: HeaderProps) {
   const isOpen = useSidebarStore((state) => state.isOpen);
   const toggle = useSidebarStore((state) => state.toggle);
+  const session = useSession(isAuthenticatedProp === undefined);
+  const sessionLoading = isAuthenticatedProp === undefined && session === "loading";
+  const isAuthenticated = isAuthenticatedProp ?? session === "authenticated";
   const { user } = useCurrentUser(isAuthenticated);
 
   return (
@@ -89,7 +94,9 @@ export default function Header({ isAuthenticated }: HeaderProps) {
               </Link>
             ))}
 
-            {isAuthenticated ? (
+            {sessionLoading ? (
+              <div className="ml-2 h-8 w-32 rounded-lg bg-bg-tertiary animate-pulse" aria-hidden="true" />
+            ) : isAuthenticated ? (
               <>
                 {user?.admin && (
                   <Link

@@ -11,6 +11,8 @@ import {
     filterAnimesByUserList,
 } from "@/components/airingAnime/filterAnimesByUserList";
 import { buildWatchingMap } from "@/utils/animeWatchingMap";
+import { useSession } from "@/components/general-components/useSession";
+import { useMyAnimeList } from "@/components/general-components/useMyAnimeList";
 import {
     AIRING_DAYS,
     DayKey,
@@ -21,13 +23,19 @@ import {
 
 export default function AnimeWeek({
     animes,
-    userAnimeList,
-    isAuthenticated,
+    userAnimeList: userAnimeListProp,
+    isAuthenticated: isAuthenticatedProp,
 }: {
     animes: AnimeReleasing[] | undefined;
+    /** Omitted, the user's watching list is loaded on the client. */
     userAnimeList?: AnimeList | null;
+    /** Omitted, the session is looked up on the client. */
     isAuthenticated?: boolean;
 }) {
+    const session = useSession(isAuthenticatedProp === undefined);
+    const isAuthenticated = isAuthenticatedProp ?? session === "authenticated";
+    const loadedList = useMyAnimeList("watching", userAnimeListProp === undefined);
+    const userAnimeList = userAnimeListProp === undefined ? loadedList : userAnimeListProp;
     const [mode, setMode] = useState<CalendarFilterMode>("all");
     const [selectedDay, setSelectedDay] = useState<DayKey>(todayKey());
 

@@ -1,11 +1,9 @@
 import React from "react";
-import { cookies } from "next/headers";
 
 import { getReleasingAnimes } from "@/actions/animes/getReleasingAnimes";
-import { getAnimeList } from "@/actions/anime-list/getAnimeList";
 
 import AnimeWeek from "./AnimeWeek";
-import { AnimeList, AnimeReleasing } from "@/types/anime/Anime";
+import { AnimeReleasing } from "@/types/anime/Anime";
 import { airingDayKeyFromTimestamp } from "@/utils/airingDays";
 
 const convertTodayEmision = (animes: AnimeReleasing[]) =>
@@ -21,13 +19,7 @@ const convertTodayEmision = (animes: AnimeReleasing[]) =>
     );
 
 export default async function AiringAnimeTable() {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("access_token")?.value;
-
     const animesRaw: AnimeReleasing[] | null = await getReleasingAnimes();
-    const userAnimeList: AnimeList | null = token
-        ? await getAnimeList(token, "watching")
-        : null;
 
     if (!animesRaw || animesRaw.length === 0) {
         return (
@@ -56,11 +48,7 @@ export default async function AiringAnimeTable() {
             <p className="mb-2 text-body-sm text-text-secondary">
                 Seguí los estrenos semanales de tus series favoritas
             </p>
-            <AnimeWeek
-                animes={animes}
-                userAnimeList={userAnimeList}
-                isAuthenticated={Boolean(token)}
-            />
+            <AnimeWeek animes={animes} />
         </div>
     );
 }

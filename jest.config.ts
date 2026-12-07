@@ -11,6 +11,8 @@ const config: Config = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
+    // Same swap Next does at build time for images.loaderFile (see next.config.ts).
+    '^next/dist/shared/lib/image-loader$': '<rootDir>/utils/imageLoader.ts',
   },
   testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/.next/'],
   collectCoverageFrom: [

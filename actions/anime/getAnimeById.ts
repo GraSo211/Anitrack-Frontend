@@ -15,6 +15,11 @@ export const getAnimeById = async (id: number): Promise<Anime | null> => {
             },
         });
 
+        // Only a 404 means the anime doesn't exist. Any other failure is thrown so a cached
+        // (ISR) anime page keeps its last good version instead of caching a false 404.
+        if (response.status === 404) {
+            return null;
+        }
         if (!response.ok) {
             throw new Error(`Error status: ${response.status}`);
         }
@@ -25,6 +30,6 @@ export const getAnimeById = async (id: number): Promise<Anime | null> => {
         return data as Anime;
     } catch (error) {
         console.error("Fallo de fetch getAnimeById:", error);
-        return null;
+        throw error;
     }
 };

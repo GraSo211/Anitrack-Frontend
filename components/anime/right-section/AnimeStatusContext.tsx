@@ -2,10 +2,14 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { addAnimeToList } from "@/actions/anime-list/addAnimeToList";
 import { modifyAnimeToList } from "@/actions/anime-list/modifyAnimeToList";
+import { getMyAnimeStatus } from "@/actions/anime-list/getMyAnimeStatus";
+import { useSession } from "@/components/general-components/useSession";
 import { AnimeStatus, Status } from "@/types/anime/Anime";
 
 interface Props {
-    animeStatus: AnimeStatus | null;
+    /** Omitted, the user's status is loaded on the client once the session is known. */
+    animeStatus?: AnimeStatus | null;
+    /** Omitted, the session is looked up on the client. */
     isAuthenticated?: boolean;
     id: number;
     episodes?: number;
@@ -14,6 +18,7 @@ interface Props {
 }
 
 interface ContextValue {
+    isAuthenticated: boolean;
     status: Status | null;
     score: number;
     numEpisodes: number;
@@ -29,7 +34,23 @@ interface ContextValue {
 
 const AnimeStatusContext = createContext<ContextValue | null>(null);
 
-export function AnimeStatusProvider({ animeStatus, isAuthenticated, id, episodes, nextEpisode, children }: Props) {
+export function AnimeStatusProvider({ animeStatus: animeStatusProp, isAuthenticated: isAuthenticatedProp, id, episodes, nextEpisode, children }: Props) {
+    const session = useSession(isAuthenticatedProp === undefined);
+    const isAuthenticated = isAuthenticatedProp ?? session === "authenticated";
+    const [loadedStatus, setLoadedStatus] = useState<AnimeStatus | null>(null);
+    const animeStatus = animeStatusProp === undefined ? loadedStatus : animeStatusProp;
+
+    useEffect(() => {
+        if (animeStatusProp !== undefined || !isAuthenticated || !id) return;
+        let cancelled = false;
+        getMyAnimeStatus(id).then((data) => {
+            if (!cancelled) setLoadedStatus(data);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [animeStatusProp, isAuthenticated, id]);
+
     const [status, setStatus] = useState<Status | null>(null);
     const [score, setScore] = useState<number>(0);
     const [numEpisodes, setNumEpisodes] = useState<number>(0);
@@ -111,7 +132,7 @@ export function AnimeStatusProvider({ animeStatus, isAuthenticated, id, episodes
 
     return (
         <AnimeStatusContext.Provider
-            value={{ status, score, numEpisodes, watched, consecutive, loading, total, handleAdd, sync, toggleEpisode, toggleConsecutive }}
+            value={{ isAuthenticated, status, score, numEpisodes, watched, consecutive, loading, total, handleAdd, sync, toggleEpisode, toggleConsecutive }}
         >
             {children}
         </AnimeStatusContext.Provider>

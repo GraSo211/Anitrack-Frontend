@@ -73,12 +73,11 @@ describe('getAnimeById', () => {
     expect(result).toBeNull();
   });
 
-  it('should return null on network error', async () => {
+  it('should throw on network error so a cached page is not replaced by a 404', async () => {
     (global.fetch as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
+    jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    const result = await getAnimeById(1);
-
-    expect(result).toBeNull();
+    await expect(getAnimeById(1)).rejects.toThrow('Network error');
   });
 
   it('should return null when BACKEND_URL is not defined', async () => {

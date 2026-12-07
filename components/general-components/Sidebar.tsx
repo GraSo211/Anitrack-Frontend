@@ -6,6 +6,7 @@ import Link from "next/link";
 import { RxCross1 } from "react-icons/rx";
 import { useSidebarStore } from "@/stores/sidebar";
 import { useCurrentUser } from "./useCurrentUser";
+import { useSession } from "./useSession";
 import { clsx } from "clsx";
 import { FiHome, FiFilm, FiLogIn, FiUser, FiCalendar, FiList, FiShield, FiLogOut } from "react-icons/fi";
 import { logout } from "@/utils/logout";
@@ -29,7 +30,9 @@ const navLinks = [
  * - Transiciones suaves
  * - Accesibilidad ARIA completa
  */
-export default function Sidebar({ isAuthenticated = false }: SidebarProps) {
+export default function Sidebar({ isAuthenticated: isAuthenticatedProp }: SidebarProps) {
+  const session = useSession(isAuthenticatedProp === undefined);
+  const isAuthenticated = isAuthenticatedProp ?? session === "authenticated";
   const isOpen = useSidebarStore((state) => state.isOpen);
   const toggle = useSidebarStore((state) => state.toggle);
   const { user } = useCurrentUser(isAuthenticated);

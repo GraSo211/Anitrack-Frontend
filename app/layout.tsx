@@ -4,7 +4,6 @@ import Header from "@/components/general-components/Header/Header";
 import Footer from "../components/general-components/Footer";
 import { Montserrat } from "next/font/google";
 import SideBar from "@/components/general-components/Sidebar";
-import { cookies } from "next/headers";
 import { getSiteUrl } from "@/utils/siteUrl";
 import { openGraph } from "@/utils/openGraph";
 
@@ -49,15 +48,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("access_token")?.value;
-  const isAuthenticated = !!token;
-
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
@@ -75,8 +70,8 @@ export default async function RootLayout({
           Saltar al contenido principal
         </a>
 
-        <Header isAuthenticated={isAuthenticated} />
-        <SideBar isAuthenticated={isAuthenticated} />
+        <Header />
+        <SideBar />
 
         <main id="main-content" className="w-full min-w-0 focus:outline-none" tabIndex={-1}>
           {children}

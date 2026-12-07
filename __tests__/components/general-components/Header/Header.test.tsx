@@ -26,6 +26,8 @@ jest.mock('react-icons/io5', () => ({
 }));
 
 import { useSidebarStore } from '@/stores/sidebar';
+import { useSessionStore } from '@/stores/session';
+import { act, waitFor } from '@testing-library/react';
 
 describe('Header Component', () => {
   beforeEach(() => {
@@ -43,13 +45,13 @@ describe('Header Component', () => {
   it('should render login link when not authenticated', () => {
     render(<Header isAuthenticated={false} />);
 
-    expect(screen.getByText('Iniciar Sesion')).toBeInTheDocument();
+    expect(screen.getByText('Iniciar Sesión')).toBeInTheDocument();
   });
 
   it('should render profile link when authenticated', () => {
     render(<Header isAuthenticated={true} />);
 
-    expect(screen.getByText('Perfil')).toBeInTheDocument();
+    expect(screen.getByText('Mi Perfil')).toBeInTheDocument();
   });
 
   it('should render navigation links', () => {
@@ -70,5 +72,41 @@ describe('Header Component', () => {
 
     expect(screen.getByText('ANITRACK').closest('a')).toHaveAttribute('href', '/');
     expect(screen.getByText('Animes').closest('a')).toHaveAttribute('href', '/animes');
+  });
+
+  describe('sin prop isAuthenticated (sesion consultada en el cliente)', () => {
+    const originalFetch = global.fetch;
+    afterEach(() => {
+      global.fetch = originalFetch;
+      act(() => useSessionStore.setState({ status: 'loading' }));
+    });
+
+    const mockSession = (authenticated: boolean) => {
+      global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ authenticated }) }) as unknown as typeof fetch;
+    };
+
+    it('no muestra ni login ni perfil mientras carga', async () => {
+      let respond: (value: unknown) => void = () => {};
+      global.fetch = jest.fn(() => new Promise((resolve) => (respond = resolve))) as unknown as typeof fetch;
+      render(<Header />);
+      expect(screen.queryByText('Iniciar Sesión')).not.toBeInTheDocument();
+      expect(screen.queryByText('Mi Perfil')).not.toBeInTheDocument();
+      await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+      respond({ ok: true, json: async () => ({ authenticated: false }) });
+      await waitFor(() => expect(screen.getByText('Iniciar Sesión')).toBeInTheDocument());
+    });
+
+    it('muestra el login si /api/session dice que no hay sesion', async () => {
+      mockSession(false);
+      render(<Header />);
+      await waitFor(() => expect(screen.getByText('Iniciar Sesión')).toBeInTheDocument());
+      expect(global.fetch).toHaveBeenCalledWith('/api/session', expect.anything());
+    });
+
+    it('muestra el perfil si hay sesion', async () => {
+      mockSession(true);
+      render(<Header />);
+      await waitFor(() => expect(screen.getByText('Mi Perfil')).toBeInTheDocument());
+    });
   });
 });

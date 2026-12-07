@@ -1,4 +1,5 @@
 "use client";
+import { useSession } from "./useSession";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -18,7 +19,9 @@ interface Props {
     isAuthenticated?: boolean;
 }
 
-export default function HeroCarousel({ images, isAuthenticated = false }: Props) {
+export default function HeroCarousel({ images, isAuthenticated: isAuthenticatedProp }: Props) {
+    const session = useSession(isAuthenticatedProp === undefined);
+    const isAuthenticated = isAuthenticatedProp ?? session === "authenticated";
     const hasMultiple = images.length > 1;
     const swiperRef = useRef<SwiperType | null>(null);
     const [isPaused, setIsPaused] = useState(false);

@@ -7,7 +7,10 @@ const nextConfig: NextConfig = {
         },
     },
     images: {
-        unoptimized: true,
+        // Vercel's optimization quota runs out fast; this loader picks the CDN's own
+        // pre-sized variant per srcset width instead (see utils/imageLoader.ts).
+        loader: "custom",
+        loaderFile: "./utils/imageLoader.ts",
         remotePatterns: [
             {
                 protocol: "https",
