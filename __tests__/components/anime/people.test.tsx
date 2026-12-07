@@ -48,6 +48,7 @@ describe("people", () => {
         const name = screen.getByText("Frieren");
         expect(name).toHaveAttribute("title", "Frieren");
         expect(name.className).toContain("line-clamp-2");
+        expect(name.className).not.toContain("break-words");
         expect(screen.getByText("Atsumi Tanezaki")).toHaveAttribute("title", "Atsumi Tanezaki");
     });
 

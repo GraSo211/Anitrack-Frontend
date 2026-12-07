@@ -27,6 +27,12 @@ describe('getAnimeCharacters / getAnimeStaff', () => {
     expect(await getAnimeCharacters(1, 1)).toBeNull();
   });
 
+  it('400 (página fuera de rango) devuelve null en ambas acciones', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: false, status: 400 });
+    expect(await getAnimeCharacters(1, 999)).toBeNull();
+    expect(await getAnimeStaff(1, 999)).toBeNull();
+  });
+
   it('otro error lanza', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 500 });
     await expect(getAnimeCharacters(1, 1)).rejects.toThrow();
