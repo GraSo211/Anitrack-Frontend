@@ -34,8 +34,14 @@ describe("people", () => {
     it("CharacterCard sin seiyuu muestra solo el personaje", () => {
         render(<CharacterCard character={stark} />);
         expect(screen.getByText("Stark")).toBeInTheDocument();
-        expect(screen.getAllByRole("img")).toHaveLength(1);
-        expect(screen.queryByAltText("Atsumi Tanezaki")).not.toBeInTheDocument();
+        expect(screen.getAllByRole("presentation")).toHaveLength(1);
+        expect(screen.queryByText("Atsumi Tanezaki")).not.toBeInTheDocument();
+    });
+
+    it("StaffCard pone el nombre en title y las imágenes son decorativas", () => {
+        render(<StaffCard member={{ ...staff, image: "https://s4.anilist.co/file/s.png" }} />);
+        expect(screen.getByText("Keiichiro Saito")).toHaveAttribute("title", "Keiichiro Saito");
+        expect(screen.queryByRole("img")).toBeNull();
     });
 
     it("CharacterCard con showRole traduce el rol", () => {

@@ -28,7 +28,7 @@ Recommended pre-commit order: `npx tsc --noEmit && npx eslint . && npx jest`.
 
 ## Layout
 ```
-app/                   App Router routes (/, /en-emision, /anime/[id], /animes, /mi-lista, /iniciar-sesion, /perfil)
+app/                   App Router routes (/, /en-emision, /anime/[id], /anime/[id]/personajes, /anime/[id]/staff, /animes, /mi-lista, /iniciar-sesion, /perfil)
 actions/anime/         per-anime reads (by id, by MAL id, by any id)
 actions/anime-list/    user list CRUD; `getAnimeList(token, status?)` is the entry point
 actions/animes/        listing/search/filter endpoints (`getReleasingAnimes` is the calendar data source)
@@ -37,7 +37,7 @@ actions/user/          empty — user reads happen client-side in `app/perfil/pa
 components/            feature-grouped; `general-components/` holds shared design-system widgets
 stores/                zustand stores
 types/                 all shared types; `anime/Anime.ts` exports most anime shapes
-utils/                 `buildTrailerUrl`, `formatDate`, `getActualSeason`
+utils/                 `buildTrailerUrl`, `formatDate`, `getActualSeason`, `rankings`, `readableTextColor`, `episodeBlocks`, `animeCanonical`, `pageParam`, `peopleMetadata`, `peopleView`, `fetchPeoplePage`, `imageLoader`
 __tests__/             mirrors source tree
 ```
 
@@ -53,12 +53,13 @@ __tests__/             mirrors source tree
 - **Reuse `Button`** from `components/general-components/Button.tsx` — variants `primary | secondary | ghost | danger | success`, sizes `sm | md | lg | icon`. Don't hand-roll buttons.
 - **`User.url` comes from the backend** (`GET /users/me` returns `"https://myanimelist.net/profile/{name}"`). Never build it from `user.name` client-side.
 - **`mainPicture` swap bug (backend)**: `MyAnimeListAnimeListMapper.mapPicture` puts the MAL **large** URL in `mainPicture.medium` and the MAL **medium** URL in `mainPicture.large`. The frontend renders `mainPicture.large` on `/mi-lista` (so it shows the medium image). This is a **backend bug** — don't "fix" it by switching reads in the frontend, it would break once the mapper is corrected.
-- **Anime detail episodes panel**: `AnimeStatusContext` (provider, client, in `components/anime/right-section/`) owns `{status, score, numEpisodes, watched[], consecutive}` and syncs to MAL via `modifyAnimeToList` (`PATCH /animeList/{id}/update`). `AnimeStatusControls` renders the add-to-list/status/score/count bar; `EpisodesPanel` renders the row list with the `consecutive` switch (default ON, marks all previous episodes when you mark one; when OFF each row toggles independently and the synced count is the number of watched rows). Layout in `RightSection`/`MobileSection`: controls → description → trailer → episodes. The `Episodes.tsx` leaf takes `episodeNumber`/`watched`/`onToggle` (the old Jikan episode list is gone — rows are generated from `anime.episodes`, falling back to `animeStatus.numEpisodes`/`nextAiringEpisode.episode`).
+- **Anime detail page** (`app/anime/[id]`): left column cover → Dónde verlo → Rankings → MetadataCard → Tags → Relacionados; main column header → controls → synopsis → characters preview → trailer → episodes → staff preview. Optional blocks sit in `empty:hidden` wrappers so empty sections leave no gap. `AnimeStatusContext` (provider, client, in `components/anime/right-section/`) owns `{status, score, numEpisodes, watched[], consecutive}` and syncs to MAL via `modifyAnimeToList` (`PATCH /animeList/{id}/update`). `AnimeStatusControls` renders the add-to-list/status/score/count bar; `EpisodesPanel` renders the row list in blocks of 50 (`manualBlock` pins the block after user interaction) with the `consecutive` switch (default ON, marks all previous episodes when you mark one; when OFF each row toggles independently and the synced count is the number of watched rows). The `Episodes.tsx` leaf takes `episodeNumber`/`watched`/`onToggle` (rows are generated from `anime.episodes`, falling back to `animeStatus.numEpisodes`/`nextAiringEpisode.episode`). Characters/staff cards and previews live in `components/anime/people/`.
+- **`/anime/[id]/personajes` and `/anime/[id]/staff`** are dynamic (they read `?pagina`): do NOT export `generateStaticParams` there. Empty page > 1 renders an empty state with `robots: { index: false }`; null result (backend 404/400) → `notFound()` (AniList `hasNextPage` can be true on an exactly-full last page).
 
 ## Styling
 - Tailwind v4 (PostCSS plugin `@tailwindcss/postcss`). No `tailwind.config.*` — theme is defined in `app/globals.css` via CSS variables and the `@theme` directive. Tokens: `bg-bg-secondary`, `text-text-primary`, `border-border-default`, `accent-primary`, etc.
 - Font: Montserrat, applied globally in `app/layout.tsx`.
-- Use `next/image` with `fill` + `sizes` for remote covers. The optimizer is disabled (`images.unoptimized: true`); keep the component for layout, lazy loading and preload. `next.config.ts` whitelists `s4.anilist.co`, `cdn.myanimelist.net`, `i.ytimg.com`. New image hosts require editing that file.
+- Use `next/image` with `fill` + `sizes` for remote covers. Uses a custom loader (`utils/imageLoader.ts`, `images.loader: "custom"`), not `unoptimized`; it picks the CDN's own sizes instead of Vercel's optimizer. `next.config.ts` whitelists `s4.anilist.co`, `cdn.myanimelist.net`, `i.ytimg.com`. New image hosts require editing that file.
 - Fallback cover: `/coverImagePlaceholder.png` (not `.jpg` — the README and some comments are wrong; trust the actual imports).
 
 ## Calendar / airing schedule feature
@@ -78,7 +79,7 @@ Both server components fetch `getReleasingAnimes()` + (if `access_token` exists)
 - Spanish UI strings, English code identifiers. Comments and JSDoc are mixed Spanish/English — match surrounding style.
 - **No code comments unless the user asks.** The repo has plenty of JSDoc on shared widgets but zero inline comments in feature code.
 - `import { ... } from "@/..."` only — no relative `../../`.
-- Server actions return `T | null` and `console.error` on failure; never throw to the client.
+- Server action error contract: `getAnimeById` and the people actions return `null` on 404 (people also on 400) and `throw` on any other error, so ISR keeps serving the last good page. Pages turn `null` into `notFound()`.
 - Filenames: kebab-case for actions (`getAnimeByMalId.ts`), PascalCase for components (`AiringAnimeDay.tsx`).
 - No barrel `index.ts` files; one component per file.
 

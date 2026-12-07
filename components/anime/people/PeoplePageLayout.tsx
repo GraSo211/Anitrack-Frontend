@@ -18,7 +18,7 @@ export default function PeoplePageLayout({ heading, title, animePath, page, hasN
     const prevHref = page > 2 ? `${basePath}?pagina=${page - 1}` : basePath;
 
     return (
-        <main className="mx-auto min-h-screen max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto min-h-screen max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <header className="mb-6">
                 <Link href={animePath} className="text-sm text-text-secondary hover:text-text-primary">
                     ← Volver a {title}
@@ -41,6 +41,6 @@ export default function PeoplePageLayout({ heading, title, animePath, page, hasN
                     </Link>
                 )}
             </nav>
-        </main>
+        </div>
     );
 }

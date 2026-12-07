@@ -5,6 +5,7 @@ import type { Anime } from "@/types/anime/Anime";
 import type { PageResult } from "@/types/anime/AnimeExtras";
 import { canonicalAnimePath } from "@/utils/animeCanonical";
 import { parsePageParam } from "@/utils/pageParam";
+import { peopleView } from "@/utils/peopleView";
 import { peopleMetadata, peoplePagePath } from "@/utils/peopleMetadata";
 import type { Metadata } from "next";
 
@@ -21,6 +22,7 @@ export async function peopleGenerateMetadata(
     { params, searchParams }: PeopleRouteProps,
     segment: string,
     label: string,
+    fetchPage: (animeId: number, page: number) => Promise<PageResult<unknown> | null>,
 ): Promise<Metadata> {
     const { id } = await params;
     const pagina = parsePageParam((await searchParams).pagina);
@@ -30,7 +32,9 @@ export async function peopleGenerateMetadata(
         notFound();
     }
 
-    return peopleMetadata(label, animeTitleOf(anime), `${canonicalAnimePath(anime, id)}/${segment}`, pagina);
+    const noindex = pagina > 1 && peopleView(await fetchPage(anime.id, pagina)) !== "list";
+
+    return peopleMetadata(label, animeTitleOf(anime), `${canonicalAnimePath(anime, id)}/${segment}`, pagina, noindex);
 }
 
 export async function loadPeoplePage<T>(
@@ -53,7 +57,7 @@ export async function loadPeoplePage<T>(
     }
 
     const result = await fetchPage(anime.id, pagina);
-    if (!result || (result.items.length === 0 && pagina > 1)) {
+    if (!result || peopleView(result) === "notFound") {
         notFound();
     }
 

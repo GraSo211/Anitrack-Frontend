@@ -6,7 +6,7 @@ export function peoplePagePath(basePath: string, pagina: number): string {
     return pagina > 1 ? `${basePath}?pagina=${pagina}` : basePath;
 }
 
-export function peopleMetadata(label: string, animeTitle: string, basePath: string, pagina: number): Metadata {
+export function peopleMetadata(label: string, animeTitle: string, basePath: string, pagina: number, noindex = false): Metadata {
     const title = `${label} de ${animeTitle}`;
     const description = `${title} en Anitrack.`;
     const canonical = peoplePagePath(basePath, pagina);
@@ -16,5 +16,6 @@ export function peopleMetadata(label: string, animeTitle: string, basePath: stri
         description,
         alternates: { canonical },
         openGraph: openGraph({ title, description, url: canonical }),
+        ...(noindex && { robots: { index: false } }),
     };
 }

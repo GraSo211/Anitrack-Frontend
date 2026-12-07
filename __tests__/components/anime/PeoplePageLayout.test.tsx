@@ -37,3 +37,10 @@ describe("PeoplePageLayout", () => {
         expect(screen.queryByText("Siguiente")).toBeNull();
     });
 });
+
+describe("PeoplePageLayout landmarks", () => {
+    it("no renderiza un <main> propio", () => {
+        renderLayout(1, false);
+        expect(screen.queryByRole("main")).toBeNull();
+    });
+});
