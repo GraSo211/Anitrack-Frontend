@@ -18,6 +18,12 @@ import { AnimeStatusProvider } from "@/components/anime/right-section/AnimeStatu
 import AnimeStatusControls from "@/components/anime/right-section/AnimeStatusControls";
 import EpisodesPanel from "@/components/anime/right-section/EpisodesPanel";
 import SignedInOnly from "@/components/anime/right-section/SignedInOnly";
+import StreamingLinks from "@/components/anime/StreamingLinks";
+import RankingBadges from "@/components/anime/RankingBadges";
+import TagList from "@/components/anime/TagList";
+import CharactersPreview from "@/components/anime/people/CharactersPreview";
+import StaffPreview from "@/components/anime/people/StaffPreview";
+import { canonicalAnimePath } from "@/utils/animeCanonical";
 
 interface Props {
     params: Promise<{ id: string }>;
@@ -29,11 +35,6 @@ const getAnime = cache(getAnimeByAnyId);
 // served from cache (ISR, following the revalidate of the anime fetch).
 export function generateStaticParams() {
     return [];
-}
-
-/** Single public URL per anime: AniList id, so /anime/m-{malId} doesn't duplicate /anime/a-{id}. */
-function canonicalPath(anime: Anime, requestedId: string) {
-    return typeof anime.id === "number" ? `/anime/a-${anime.id}` : `/anime/${requestedId}`;
 }
 
 /** "Romaji (English)" when both exist and differ, so searches by either title match. */
@@ -63,7 +64,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
         : `Información, episodios y estado de ${title} en Anitrack.`;
     const image = anime.bannerImage || anime.coverImage?.extraLarge || anime.coverImage?.large;
     const images = image ? [{ url: image, alt: title }] : undefined;
-    const canonical = canonicalPath(anime, id);
+    const canonical = canonicalAnimePath(anime, id);
 
     return {
         title,
@@ -82,7 +83,7 @@ export default async function page({ params }: Props) {
         notFound();
     }
 
-    const canonical = canonicalPath(anime, id);
+    const canonical = canonicalAnimePath(anime, id);
     if (canonical !== `/anime/${id}`) {
         permanentRedirect(canonical);
     }
@@ -114,7 +115,15 @@ export default async function page({ params }: Props) {
                             )}
                         </div>
 
-                        <div className="order-3 lg:order-none">
+                        <div className="order-4 lg:order-none empty:hidden">
+                            <StreamingLinks links={anime.streamingLinks} />
+                        </div>
+
+                        <div className="order-5 lg:order-none empty:hidden">
+                            <RankingBadges rankings={anime.rankings} />
+                        </div>
+
+                        <div className="order-11 lg:order-none">
                             <MetadataCard
                                 season={anime.season}
                                 seasonYear={anime.seasonYear}
@@ -130,8 +139,12 @@ export default async function page({ params }: Props) {
                             />
                         </div>
 
+                        <div className="order-12 lg:order-none empty:hidden">
+                            <TagList tags={anime.tags} />
+                        </div>
+
                         {anime.relations && (
-                            <div className="order-8 lg:order-none">
+                            <div className="order-13 lg:order-none">
                                 <RelatedAnime relations={anime.relations} />
                             </div>
                         )}
@@ -156,28 +169,36 @@ export default async function page({ params }: Props) {
                         >
                             <div className="contents">
                                 <SignedInOnly>
-                                    <div className="order-4 lg:order-none min-w-0">
+                                    <div className="order-3 lg:order-none min-w-0">
                                         <AnimeStatusControls />
                                     </div>
                                 </SignedInOnly>
 
                                 {anime.description && (
-                                    <div className="order-5 lg:order-none min-w-0">
+                                    <div className="order-6 lg:order-none min-w-0">
                                         <DescriptionSection description={anime.description} />
                                     </div>
                                 )}
 
+                                <div className="order-7 lg:order-none min-w-0 empty:hidden">
+                                    <CharactersPreview animeId={anime.id} characters={anime.characters} />
+                                </div>
+
                                 {anime.trailer?.thumbnail && (
-                                    <div className="order-6 lg:order-none min-w-0">
+                                    <div className="order-8 lg:order-none min-w-0">
                                         <TrailerSection trailer={anime.trailer} title={title} />
                                     </div>
                                 )}
 
                                 <SignedInOnly>
-                                    <div className="order-7 lg:order-none min-w-0">
+                                    <div className="order-9 lg:order-none min-w-0">
                                         <EpisodesPanel />
                                     </div>
                                 </SignedInOnly>
+
+                                <div className="order-10 lg:order-none min-w-0 empty:hidden">
+                                    <StaffPreview animeId={anime.id} staff={anime.staff} />
+                                </div>
                             </div>
                         </AnimeStatusProvider>
                     </div>
