@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 import { AnimeCard as AnimeCardType } from '@/types/anime/Anime';
 import Filters from '@/components/anime-general/filters/Filters';
@@ -10,27 +10,42 @@ import AnimeCard from '../anime-general/horizontal-list/AnimeCard';
 import EmptyState from '@/components/general-components/EmptyState';
 import Skeleton from '@/components/general-components/Skeleton';
 import { FiInbox, FiAlertTriangle } from 'react-icons/fi';
+import { AnimeFilters, animeFiltersToQuery, CATALOG_PAGE_SIZE } from '@/utils/animeFilters';
 
 interface Props {
   genres: Genre[] | null;
   tags: Tag[] | null;
+  /** Filters read from the URL; the server already fetched `initialAnimes` for them. */
+  initialFilters: AnimeFilters;
+  initialAnimes: AnimeCardType[] | null;
 }
 
-export default function AnimesPage({ genres, tags }: Props) {
-  const [genreSelected, setGenre] = useState<string[]>([]);
-  const [tagSelected, setTag] = useState<string[]>([]);
-  const [yearSelected, setYear] = useState<string>("");
-  const [seasonSelected, setSeason] = useState<string>('');
-  const [statusSelected, setStatus] = useState<string>('');
-  const [filteredAnimes, setFilteredAnimes] = useState<AnimeCardType[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
+export default function AnimesPage({ genres, tags, initialFilters, initialAnimes }: Props) {
+  const [genreSelected, setGenre] = useState<string[]>(initialFilters.genre);
+  const [tagSelected, setTag] = useState<string[]>(initialFilters.tag);
+  const [yearSelected, setYear] = useState<string>(initialFilters.year);
+  const [seasonSelected, setSeason] = useState<string>(initialFilters.season);
+  const [statusSelected, setStatus] = useState<string>(initialFilters.status);
+  const [filteredAnimes, setFilteredAnimes] = useState<AnimeCardType[]>(initialAnimes ?? []);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasError, setHasError] = useState(initialAnimes === null);
+  // Query whose results are on screen; starts with the one the server already fetched.
+  const loadedQuery = useRef(animeFiltersToQuery(initialFilters));
 
   useEffect(() => {
+    const filters: AnimeFilters = { genre: genreSelected, tag: tagSelected, season: seasonSelected, year: yearSelected, status: statusSelected };
+    const query = animeFiltersToQuery(filters);
+    if (query === loadedQuery.current) return;
+    loadedQuery.current = query;
+    // Keep the URL shareable without re-running the server component.
+    window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
+
+    let cancelled = false;
     const fetchAnimes = async () => {
       setIsLoading(true);
       setHasError(false);
-      const data = await getFilteredAnimes({ cant: 25, genre: genreSelected, tag: tagSelected, season: seasonSelected, year: yearSelected, status: statusSelected });
+      const data = await getFilteredAnimes({ cant: CATALOG_PAGE_SIZE, ...filters });
+      if (cancelled) return;
       if (data) {
         setFilteredAnimes(data);
       } else {
@@ -40,6 +55,9 @@ export default function AnimesPage({ genres, tags }: Props) {
       setIsLoading(false);
     };
     fetchAnimes();
+    return () => {
+      cancelled = true;
+    };
   }, [genreSelected, tagSelected, seasonSelected, yearSelected, statusSelected]);
 
 

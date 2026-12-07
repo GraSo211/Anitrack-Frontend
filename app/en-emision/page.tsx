@@ -14,11 +14,16 @@ import {
     airingDayKeyFromTimestamp,
     todayKey,
 } from "@/utils/airingDays";
+import { openGraph } from "@/utils/openGraph";
+
+const TITLE = "Animes en emisión";
+const DESCRIPTION = "Consulta el calendario semanal de estrenos y descubre qué episodios de anime se emiten cada día para no perderte ninguno de tus favoritos.";
 
 export const metadata: Metadata = {
-    title: "Animes en emisión",
-    description: "Consulta el calendario semanal de estrenos y descubre qué episodios de anime se emiten cada día para no perderte ninguno de tus favoritos.",
+    title: TITLE,
+    description: DESCRIPTION,
     alternates: { canonical: "/en-emision" },
+    openGraph: openGraph({ url: "/en-emision", title: `${TITLE} | Anitrack`, description: DESCRIPTION }),
 };
 
 export default async function page() {

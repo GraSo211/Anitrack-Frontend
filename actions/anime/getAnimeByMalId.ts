@@ -3,7 +3,6 @@
 import { Anime } from "@/types/anime/Anime";
 
 export const getAnimeByMalId = async (id: number): Promise<Anime | null> => {
-    console.log("buscamos en myanimelist id")
     if (!process.env.BACKEND_URL) {
         console.error("BACKEND_URL no está definida");
         return null;

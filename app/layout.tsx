@@ -6,6 +6,7 @@ import { Montserrat } from "next/font/google";
 import SideBar from "@/components/general-components/Sidebar";
 import { cookies } from "next/headers";
 import { getSiteUrl } from "@/utils/siteUrl";
+import { openGraph } from "@/utils/openGraph";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -31,14 +32,7 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  openGraph: {
-    type: "website",
-    locale: "es_ES",
-    siteName: "Anitrack",
-    url: "/",
-    title: "Anitrack - Tu rastreador de anime",
-    description: SITE_DESCRIPTION,
-  },
+  openGraph: openGraph({ url: "/", title: "Anitrack - Tu rastreador de anime", description: SITE_DESCRIPTION }),
   twitter: {
     card: "summary_large_image",
     title: "Anitrack - Tu rastreador de anime",

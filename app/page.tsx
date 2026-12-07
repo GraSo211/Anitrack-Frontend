@@ -5,12 +5,19 @@ import AiringAnimeTable from "@/components/anime-general/table/AiringAnimeTable"
 import AnimeCategories from "@/components/general-components/AnimeCategories";
 import HeroSection from "@/components/general-components/HeroSection";
 import Skeleton from "@/components/general-components/Skeleton";
+import JsonLd from "@/components/seo/JsonLd";
+import { websiteJsonLd } from "@/utils/jsonLd";
+import { getSiteUrl } from "@/utils/siteUrl";
+import { openGraph } from "@/utils/openGraph";
+
+const TITLE = "Anitrack - Tu rastreador de anime";
+const DESCRIPTION = "Lleva el control de tus animes vistos, descubre los estrenos de la temporada y organiza tu lista de pendientes en un solo lugar. ¡Regístrate y personaliza tu perfil!";
 
 export const metadata: Metadata = {
-    title: { absolute: "Anitrack - Tu rastreador de anime" },
-    description: "Lleva el control de tus animes vistos, descubre los estrenos de la temporada y organiza tu lista de pendientes en un solo lugar. ¡Regístrate y personaliza tu perfil!",
+    title: { absolute: TITLE },
+    description: DESCRIPTION,
     alternates: { canonical: "/" },
-    openGraph: { url: "/" },
+    openGraph: openGraph({ url: "/", title: TITLE, description: DESCRIPTION }),
 };
 
 function HeroSkeleton() {
@@ -42,6 +49,7 @@ function SectionSkeleton({ lines = 1 }: { lines?: number }) {
 export default async function Home() {
     return (
         <div className="flex flex-col items-center gap-3 justify-center min-h-screen">
+            <JsonLd data={websiteJsonLd(getSiteUrl())} />
             <section className="w-full flex justify-center">
                 <Suspense fallback={<HeroSkeleton />}>
                     <HeroSection />

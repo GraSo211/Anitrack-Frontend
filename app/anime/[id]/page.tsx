@@ -6,6 +6,10 @@ import { getAnimeStatus } from "@/actions/anime-list/getAnimeStatus";
 import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
+import JsonLd from "@/components/seo/JsonLd";
+import { animeJsonLd, plainText } from "@/utils/jsonLd";
+import { getSiteUrl } from "@/utils/siteUrl";
+import { openGraph } from "@/utils/openGraph";
 import Hero from "@/components/anime/Hero";
 import CoverImage from "@/components/anime/CoverImage";
 import AnimeHeader from "@/components/anime/AnimeHeader";
@@ -28,8 +32,14 @@ function canonicalPath(anime: Anime, requestedId: string) {
     return typeof anime.id === "number" ? `/anime/a-${anime.id}` : `/anime/${requestedId}`;
 }
 
-function toPlainText(html?: string) {
-    return (html ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+/** "Romaji (English)" when both exist and differ, so searches by either title match. */
+function seoTitle(anime: Anime) {
+    const romaji = anime.title?.romaji;
+    const english = anime.title?.english;
+    if (romaji && english && romaji.toLowerCase() !== english.toLowerCase()) {
+        return `${romaji} (${english})`;
+    }
+    return romaji || english || "Anime";
 }
 
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
@@ -40,8 +50,8 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
         notFound();
     }
 
-    const title = anime.title?.romaji || anime.title?.english || "Anime";
-    const plain = toPlainText(anime.description);
+    const title = seoTitle(anime);
+    const plain = plainText(anime.description);
     const description = plain
         ? plain.length > 160
             ? `${plain.slice(0, 157).trimEnd()}...`
@@ -55,7 +65,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
         title,
         description,
         alternates: { canonical },
-        openGraph: { type: "website", title, description, url: canonical, images },
+        openGraph: openGraph({ title, description, url: canonical, images }),
         twitter: { card: "summary_large_image", title, description, images },
     };
 }
@@ -83,6 +93,7 @@ export default async function page({ params }: Props) {
 
     return (
         <div className="min-h-screen relative flow-root bg-bg-primary">
+            <JsonLd data={animeJsonLd(anime, `${getSiteUrl()}${canonical}`)} />
             <Hero
                 bannerImage={anime.bannerImage}
                 colorBg={anime.coverImage?.color}
