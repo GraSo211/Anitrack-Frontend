@@ -1,3 +1,5 @@
+import type { AnimeCharacter, AnimeRanking, AnimeTag, PageResult, StaffMember, StreamingLink } from "@/types/anime/AnimeExtras";
+
 export type Anime = {
     id: number;
     malId: number;
@@ -48,6 +50,11 @@ export type Anime = {
     };
     studio?: string;
     isAdult?: boolean;
+    rankings?: AnimeRanking[] | null;
+    tags?: AnimeTag[] | null;
+    streamingLinks?: StreamingLink[] | null;
+    characters?: PageResult<AnimeCharacter> | null;
+    staff?: PageResult<StaffMember> | null;
     nextAiringEpisode?: {
         id?: number;
         airingAt?: number;
