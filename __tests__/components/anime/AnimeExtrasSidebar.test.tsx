@@ -18,6 +18,12 @@ describe("AnimeExtrasSidebar", () => {
     expect(screen.queryByText("Tragedy 70%")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mostrar spoilers" })).toBeInTheDocument();
   });
+  it("TagList: el botón de spoilers usa tamaño md legible", () => {
+    render(<TagList tags={[tag("Tragedy", 70, true)]} />);
+    const btn = screen.getByRole("button", { name: "Mostrar spoilers" });
+    expect(btn.className).toContain("text-body-sm");
+    expect(btn.className).not.toContain("text-caption");
+  });
   it("TagList ordena por rank descendente y muestra 'Nombre NN%'", () => {
     render(<TagList tags={[tag("B", 50), tag("A", 90)]} />);
     const chips = screen.getAllByText(/%$/).map((e) => e.textContent);
