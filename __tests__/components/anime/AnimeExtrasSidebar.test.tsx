@@ -30,6 +30,21 @@ describe("AnimeExtrasSidebar", () => {
     expect(a).toHaveAttribute("target", "_blank");
     expect(a).toHaveAttribute("rel", "noopener noreferrer");
   });
+  it("StreamingLinks elige texto legible, una sola clase de color, y claves únicas", () => {
+    const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+    render(<StreamingLinks links={[
+      { site: "YouTube", url: "https://y/1", icon: null, color: "#1CE783", language: null },
+      { site: "YouTube", url: "https://y/2", icon: null, color: "#E50914", language: null },
+      { site: "X", url: "https://y/3", icon: null, color: null, language: null },
+    ]} />);
+    const [a, b, c] = screen.getAllByRole("link");
+    expect(a).toHaveClass("text-black"); expect(a).not.toHaveClass("text-white");
+    expect(b).toHaveClass("text-white"); expect(b).not.toHaveClass("text-black");
+    expect(c).toHaveClass("text-text-primary"); expect(c).not.toHaveClass("text-white");
+    expect(a).toHaveTextContent("(se abre en una pestaña nueva)");
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
   it("los tres componentes no renderizan nada sin datos", () => {
     expect(render(<TagList tags={[]} />).container).toBeEmptyDOMElement();
     expect(render(<TagList tags={null} />).container).toBeEmptyDOMElement();
