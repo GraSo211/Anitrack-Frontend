@@ -35,6 +35,9 @@ const mockAnimeDetails: Anime[] = [
     season: 'WINTER',
     seasonYear: 2020,
     status: 'FINISHED',
+    episodes: 24,
+    averageScore: 85,
+    studio: 'MAPPA',
   },
   {
     id: 102,
@@ -55,6 +58,7 @@ describe('getAnimeListEnriched', () => {
     global.fetch = jest.fn();
   });
 
+  // The second detail has no episodes/averageScore/studio, so those come back as null.
   it('should enrich the list with a single batch request matched by MAL id', async () => {
     (getAnimeList as jest.Mock).mockResolvedValue({ animeList: mockItems });
     (global.fetch as jest.Mock).mockResolvedValueOnce({
@@ -78,6 +82,9 @@ describe('getAnimeListEnriched', () => {
           season: 'WINTER',
           seasonYear: 2020,
           animeStatus: 'FINISHED',
+          episodes: 24,
+          averageScore: 85,
+          studio: 'MAPPA',
         },
         {
           ...mockItems[1],
@@ -85,6 +92,9 @@ describe('getAnimeListEnriched', () => {
           season: 'FALL',
           seasonYear: 2023,
           animeStatus: 'RELEASING',
+          episodes: null,
+          averageScore: null,
+          studio: null,
         },
       ],
     });

@@ -2,52 +2,47 @@ import { render, screen } from '@testing-library/react';
 import AnimeStatus from '@/components/anime-general/info/AnimeStatus';
 
 describe('AnimeStatus Component', () => {
-  it('should render "En Emision" for RELEASING status', () => {
-    render(<AnimeStatus status="RELEASING" />);
+  it.each([
+    ['RELEASING', 'En Emisión', 'releasing'],
+    ['FINISHED', 'Finalizado', 'finished'],
+    ['NOT_YET_RELEASED', 'Próximamente', 'upcoming'],
+    ['CANCELLED', 'Cancelado', 'cancelled'],
+    ['HIATUS', 'En Pausa', 'paused'],
+  ])('%s se muestra como "%s" con el color de estado %s', (status, label, token) => {
+    render(<AnimeStatus status={status} />);
 
-    expect(screen.getByText('En Emision')).toBeInTheDocument();
-    expect(screen.getByText('En Emision')).toHaveClass('bg-blue-500/20');
+    const badge = screen.getByRole('status', { name: `Estado: ${label}` });
+    expect(badge).toHaveTextContent(label);
+    expect(badge).toHaveClass(`text-anime-${token}`);
   });
 
-  it('should render "Finalizado" for FINISHED status', () => {
-    render(<AnimeStatus status="FINISHED" />);
-
-    expect(screen.getByText('Finalizado')).toBeInTheDocument();
-    expect(screen.getByText('Finalizado')).toHaveClass('bg-green-500/20');
-  });
-
-  it('should render "No Emitido" for NOT_YET_RELEASED status', () => {
-    render(<AnimeStatus status="NOT_YET_RELEASED" />);
-
-    expect(screen.getByText('No Emitido')).toBeInTheDocument();
-    expect(screen.getByText('No Emitido')).toHaveClass('bg-yellow-500/20');
-  });
-
-  it('should render "Cancelado" for CANCELLED status', () => {
-    render(<AnimeStatus status="CANCELLED" />);
-
-    expect(screen.getByText('Cancelado')).toBeInTheDocument();
-    expect(screen.getByText('Cancelado')).toHaveClass('bg-gray-700/20');
-  });
-
-  it('should render "En Hiatus" for HIATUS status', () => {
-    render(<AnimeStatus status="HIATUS" />);
-
-    expect(screen.getByText('En Hiatus')).toBeInTheDocument();
-    expect(screen.getByText('En Hiatus')).toHaveClass('bg-red-500/20');
-  });
-
-  it('should return nothing for unknown status', () => {
+  it('no renderiza nada para un estado desconocido', () => {
     const { container } = render(<AnimeStatus status="UNKNOWN" />);
 
     expect(container.firstChild).toBeNull();
   });
 
-  it('should have rounded border style', () => {
+  it('es una pastilla redondeada con borde', () => {
     render(<AnimeStatus status="FINISHED" />);
 
-    const element = screen.getByText('Finalizado');
-    expect(element).toHaveClass('rounded-full');
-    expect(element).toHaveClass('border');
+    const badge = screen.getByRole('status');
+    expect(badge).toHaveClass('rounded-full');
+    expect(badge).toHaveClass('border');
+  });
+
+  it('solo el estado en emision late por defecto', () => {
+    const { container, rerender } = render(<AnimeStatus status="RELEASING" />);
+    expect(container.querySelector('.animate-pulse')).toBeInTheDocument();
+
+    rerender(<AnimeStatus status="FINISHED" />);
+    expect(container.querySelector('.animate-pulse')).not.toBeInTheDocument();
+  });
+
+  it('showPulse pisa el valor por defecto', () => {
+    const { container, rerender } = render(<AnimeStatus status="FINISHED" showPulse />);
+    expect(container.querySelector('.animate-pulse')).toBeInTheDocument();
+
+    rerender(<AnimeStatus status="RELEASING" showPulse={false} />);
+    expect(container.querySelector('.animate-pulse')).not.toBeInTheDocument();
   });
 });
