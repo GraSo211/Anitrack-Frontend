@@ -5,6 +5,7 @@ import Footer from "../components/general-components/Footer";
 import { Montserrat } from "next/font/google";
 import SideBar from "@/components/general-components/Sidebar";
 import { cookies } from "next/headers";
+import { getSiteUrl } from "@/utils/siteUrl";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -15,7 +16,7 @@ const montserrat = Montserrat({
 const SITE_DESCRIPTION = "Lleva el control de tus animes vistos, descubre los estrenos de la temporada y organiza tu lista de pendientes en un solo lugar. ¡Regístrate y personaliza tu perfil!";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "Anitrack - Tu rastreador de anime",
     template: "%s | Anitrack",
@@ -42,10 +43,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Anitrack - Tu rastreador de anime",
     description: SITE_DESCRIPTION,
-  },
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
   },
 };
 

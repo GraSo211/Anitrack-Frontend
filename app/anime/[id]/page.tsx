@@ -5,7 +5,7 @@ import { getAnimeByAnyId } from "@/actions/anime/getAnimeByAnyId";
 import { getAnimeStatus } from "@/actions/anime-list/getAnimeStatus";
 import { connection } from "next/server";
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Hero from "@/components/anime/Hero";
 import CoverImage from "@/components/anime/CoverImage";
 import AnimeHeader from "@/components/anime/AnimeHeader";
@@ -22,6 +22,11 @@ interface Props {
 }
 
 const getAnime = cache(getAnimeByAnyId);
+
+/** Single public URL per anime: AniList id, so /anime/m-{malId} doesn't duplicate /anime/a-{id}. */
+function canonicalPath(anime: Anime, requestedId: string) {
+    return typeof anime.id === "number" ? `/anime/a-${anime.id}` : `/anime/${requestedId}`;
+}
 
 function toPlainText(html?: string) {
     return (html ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -44,12 +49,13 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
         : `Información, episodios y estado de ${title} en Anitrack.`;
     const image = anime.bannerImage || anime.coverImage?.extraLarge || anime.coverImage?.large;
     const images = image ? [{ url: image, alt: title }] : undefined;
+    const canonical = canonicalPath(anime, id);
 
     return {
         title,
         description,
-        alternates: { canonical: `/anime/${id}` },
-        openGraph: { type: "website", title, description, url: `/anime/${id}`, images },
+        alternates: { canonical },
+        openGraph: { type: "website", title, description, url: canonical, images },
         twitter: { card: "summary_large_image", title, description, images },
     };
 }
@@ -60,6 +66,11 @@ export default async function page({ params }: Props) {
 
     if (!anime) {
         notFound();
+    }
+
+    const canonical = canonicalPath(anime, id);
+    if (canonical !== `/anime/${id}`) {
+        permanentRedirect(canonical);
     }
 
     await connection();

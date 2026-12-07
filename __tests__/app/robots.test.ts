@@ -1,0 +1,15 @@
+import robots from "@/app/robots";
+
+describe("robots", () => {
+  const original = process.env.NEXT_PUBLIC_SITE_URL;
+  afterEach(() => {
+    process.env.NEXT_PUBLIC_SITE_URL = original;
+  });
+
+  it("bloquea las rutas privadas y apunta al sitemap", () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://anitrack.app";
+    const result = robots();
+    expect(result.rules).toMatchObject({ disallow: ["/mi-lista", "/perfil", "/administrador"] });
+    expect(result.sitemap).toBe("https://anitrack.app/sitemap.xml");
+  });
+});
