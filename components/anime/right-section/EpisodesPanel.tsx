@@ -1,12 +1,24 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Episodes from "@/components/anime-general/info/Episodes";
+import Button from "@/components/general-components/Button";
+import { episodeBlocks, initialBlockIndex } from "@/utils/episodeBlocks";
 import { useAnimeStatus } from "./AnimeStatusContext";
 
 export default function EpisodesPanel() {
-    const { total, watched, consecutive, toggleEpisode, toggleConsecutive } = useAnimeStatus();
+    const { total, numEpisodes, watched, consecutive, toggleEpisode, toggleConsecutive } = useAnimeStatus();
+    const [manualBlock, setManualBlock] = useState<number | null>(null);
 
     if (total <= 0) return null;
+
+    const blocks = episodeBlocks(total);
+    const current = Math.min(manualBlock ?? initialBlockIndex(total, numEpisodes), blocks.length - 1);
+    const { start, end } = blocks[current];
+
+    const handleToggle = (n: number) => {
+        setManualBlock(current);
+        toggleEpisode(n);
+    };
 
     return (
         <section className="mt-6 w-full">
@@ -27,13 +39,29 @@ export default function EpisodesPanel() {
                 </button>
             </div>
 
+            {blocks.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-2 mb-2">
+                    {blocks.map((b, i) => (
+                        <Button
+                            key={b.start}
+                            size="sm"
+                            variant={i === current ? "primary" : "ghost"}
+                            aria-pressed={i === current}
+                            onClick={() => setManualBlock(i)}
+                        >
+                            {`${b.start}–${b.end}`}
+                        </Button>
+                    ))}
+                </div>
+            )}
+
             <ul>
-                {Array.from({ length: total }, (_, i) => (
+                {Array.from({ length: end - start + 1 }, (_, i) => start + i).map((n) => (
                     <Episodes
-                        key={i + 1}
-                        episodeNumber={i + 1}
-                        watched={watched[i] ?? false}
-                        onToggle={() => toggleEpisode(i + 1)}
+                        key={n}
+                        episodeNumber={n}
+                        watched={watched[n - 1] ?? false}
+                        onToggle={() => handleToggle(n)}
                     />
                 ))}
             </ul>
