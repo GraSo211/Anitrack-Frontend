@@ -43,6 +43,21 @@ describe("people", () => {
         expect(screen.getByText("Principal")).toBeInTheDocument();
     });
 
+    it("CharacterCard pone el nombre completo en title y permite dos líneas", () => {
+        render(<CharacterCard character={frieren} />);
+        const name = screen.getByText("Frieren");
+        expect(name).toHaveAttribute("title", "Frieren");
+        expect(name.className).toContain("line-clamp-2");
+        expect(screen.getByText("Atsumi Tanezaki")).toHaveAttribute("title", "Atsumi Tanezaki");
+    });
+
+    it("CharactersPreview limita la grilla a 2 columnas", () => {
+        const { container } = render(<CharactersPreview animeId={1} characters={page([frieren], false)} />);
+        const grid = container.querySelector(".grid")!;
+        expect(grid.className).toContain("sm:grid-cols-2");
+        expect(grid.className).not.toContain("xl:grid-cols-3");
+    });
+
     it("StaffCard une los roles", () => {
         render(<StaffCard member={staff} />);
         expect(screen.getByText("Director, Storyboard (ep 1)")).toBeInTheDocument();

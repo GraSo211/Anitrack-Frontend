@@ -31,7 +31,7 @@ export default function TagList({ tags }: Props) {
                 ))}
             </ul>
             {hasSpoilers && !showSpoilers && (
-                <Button variant="ghost" size="sm" className="mt-3" onClick={() => setShowSpoilers(true)}>
+                <Button variant="secondary" size="sm" className="mt-3 text-sm" onClick={() => setShowSpoilers(true)}>
                     Mostrar spoilers
                 </Button>
             )}
