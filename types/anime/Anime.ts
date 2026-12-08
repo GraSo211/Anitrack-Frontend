@@ -10,9 +10,11 @@ export type Anime = {
     status?: string;
     /** En español si el backend pudo traducirla; si no, el original en inglés. */
     description?: string;
-    /** Original de AniList (inglés). */
+    /** Original de AniList (inglés); solo viene cuando `description` es una traducción. */
     descriptionOriginal?: string;
     descriptionTranslated?: boolean;
+    /** Todavía en inglés pero la traducción puede estar lista en breve. */
+    descriptionTranslationPending?: boolean;
     startDate?: {
         year?: number;
         month?: number;

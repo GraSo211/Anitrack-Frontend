@@ -57,7 +57,7 @@ describe('getAnimeById', () => {
       expect.stringContaining('/api/v1/anime/1'),
       expect.objectContaining({
         method: 'GET',
-        next: { revalidate: 86400 },
+        next: { revalidate: 86400, tags: ['anime:a-1'] },
       })
     );
   });

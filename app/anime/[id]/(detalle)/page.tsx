@@ -179,6 +179,11 @@ export default async function page({ params }: Props) {
                                         <DescriptionSection
                                             description={anime.description}
                                             original={anime.descriptionTranslated ? anime.descriptionOriginal : undefined}
+                                            translationPending={
+                                                anime.descriptionTranslationPending
+                                                    ? { anilistId: anime.id, malId: anime.malId }
+                                                    : undefined
+                                            }
                                         />
                                     </div>
                                 )}

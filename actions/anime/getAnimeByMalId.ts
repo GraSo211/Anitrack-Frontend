@@ -1,6 +1,7 @@
 "use server";
 
 import { Anime } from "@/types/anime/Anime";
+import { animeCacheTag } from "@/utils/animeCacheTag";
 
 export const getAnimeByMalId = async (id: number): Promise<Anime | null> => {
     if (!process.env.BACKEND_URL) {
@@ -12,6 +13,8 @@ export const getAnimeByMalId = async (id: number): Promise<Anime | null> => {
             method: "GET",
             next: {
                 revalidate: 86400, // 1 día
+                // Lets refreshAnimeTranslation swap in the Spanish description as soon as it exists.
+                tags: [animeCacheTag("m", id)],
             },
         });
 
