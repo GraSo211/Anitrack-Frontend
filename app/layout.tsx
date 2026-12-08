@@ -65,7 +65,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var s=(JSON.parse(localStorage.getItem("theme-storage")||"{}").state||{}).theme;var t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}`,
+            __html: `try{var s=(JSON.parse(localStorage.getItem("theme-storage")||"{}").state||{}).theme;var t=s==="light"||s==="dark"?s:s==="system"&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t}catch(e){}`,
           }}
         />
       </head>

@@ -147,23 +147,23 @@
    ======================================== */
 
 [data-theme="light"] {
-  --bg-primary: #FAFAFA;
-  --bg-secondary: #FFFFFF;
-  --bg-tertiary: #F1F1F2;
-  --bg-quaternary: #E7E7E9;
-  --bg-quinary: #DADADD;
+  --bg-primary: #E6E8EC;
+  --bg-secondary: #EEF0F3;
+  --bg-tertiary: #E0E3E8;
+  --bg-quaternary: #D3D7DE;
+  --bg-quinary: #C5CAD3;
 
   /* Text - stronger contrast */
-  --text-primary: #171717;
-  --text-secondary: #525252;
-  --text-tertiary: #616161;
-  --text-muted: #737373;
+  --text-primary: #1A1D23;
+  --text-secondary: #474C57;
+  --text-tertiary: #565B66;
+  --text-muted: #666B76;
   --text-inverse: #FFFFFF;
 
   /* Borders - more visible */
-  --border-subtle: rgba(23, 23, 23, 0.06);
-  --border-default: rgba(23, 23, 23, 0.10);
-  --border-strong: rgba(23, 23, 23, 0.18);
+  --border-subtle: rgba(26, 29, 35, 0.07);
+  --border-default: rgba(26, 29, 35, 0.12);
+  --border-strong: rgba(26, 29, 35, 0.22);
   --border-focus: rgba(29, 78, 216, 0.55);
 
   /* Shadows - soft but visible */
@@ -178,7 +178,7 @@
 
   /* High-contrast accent & semantic colors for light backgrounds (WCAG AA) */
   --accent-primary: #1D4ED8;
-  --accent-primary-hover: #3B72FF;
+  --accent-primary-hover: #2563EB;
   --accent-primary-active: #1E3A8A;
   --accent-primary-subtle: rgba(29, 78, 216, 0.10);
   --accent-primary-glow: transparent;
@@ -563,7 +563,7 @@ body {
 [data-theme="light"] .airing-ep-badge,
 [data-theme="light"] .airing-countdown-pill,
 [data-theme="light"] .airing-time-pill {
-  background-color: color-mix(in srgb, var(--surface-light) 92%, transparent);
+  background-color: color-mix(in srgb, var(--surface-light) 88%, transparent);
   color: var(--overlay-dark);
 }
 
@@ -759,7 +759,7 @@ body {
 }
 
 [data-theme="light"] .animate-shimmer {
-  background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface-light) 78%, transparent), transparent);
+  background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface-light) 50%, transparent), transparent);
 }
 
 @keyframes shake {
