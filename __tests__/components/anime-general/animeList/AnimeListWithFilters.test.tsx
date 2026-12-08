@@ -9,7 +9,14 @@ jest.mock("next/image", () => ({
     return <img src={props.src} alt={props.alt} />;
   },
 }));
-jest.mock("@/components/anime-general/filters/Filters", () => ({ __esModule: true, default: () => null }));
+jest.mock("@/components/anime-general/filters/Filters", () => ({
+  __esModule: true,
+  default: ({ setTags }: { setTags: (t: string[]) => void }) => (
+    <button type="button" onClick={() => setTags(["drama"])}>
+      filtrar-tag
+    </button>
+  ),
+}));
 jest.mock("@/components/anime-general/animeList/import/CsvImportPanel", () => ({ __esModule: true, default: () => null }));
 
 const item = (id: number, title: string, status: EnrichedAnimeItem["status"], extra: Partial<EnrichedAnimeItem> = {}): EnrichedAnimeItem => ({
@@ -65,5 +72,21 @@ describe("AnimeListWithFilters", () => {
     expect(screen.getByText("03 / 12 ep")).toBeInTheDocument();
     expect(screen.getByText("07 ep")).toBeInTheDocument();
     expect(screen.getAllByText("8")).toHaveLength(1);
+  });
+
+  it("filtra por tags (sin distinguir mayúsculas)", () => {
+    const tagged = {
+      animeList: [
+        item(1, "Naruto", "watching", { tags: ["Shounen"] }),
+        item(2, "Monster", "completed", { tags: ["Drama", "Psychological"] }),
+        item(3, "Bleach", "completed"),
+      ],
+    };
+    render(<AnimeListWithFilters animeList={tagged} genres={[]} tags={[]} />);
+    fireEvent.click(screen.getByText("filtrar-tag"));
+
+    expect(screen.getByText("Monster")).toBeInTheDocument();
+    expect(screen.queryByText("Naruto")).not.toBeInTheDocument();
+    expect(screen.queryByText("Bleach")).not.toBeInTheDocument();
   });
 });

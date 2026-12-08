@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 import { AnimeCard as AnimeCardType } from '@/types/anime/Anime';
 import Filters from '@/components/anime-general/filters/Filters';
@@ -29,6 +29,11 @@ export default function AnimesPage({ genres, tags, initialFilters, initialAnimes
   const [filteredAnimes, setFilteredAnimes] = useState<AnimeCardType[]>(initialAnimes ?? []);
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(initialAnimes === null);
+  const [hasMore, setHasMore] = useState((initialAnimes?.length ?? 0) >= CATALOG_PAGE_SIZE);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const page = useRef(1);
+  const loadingMore = useRef(false);
+  const sentinel = useRef<HTMLDivElement>(null);
   // Query whose results are on screen; starts with the one the server already fetched.
   const loadedQuery = useRef(animeFiltersToQuery(initialFilters));
 
@@ -37,6 +42,10 @@ export default function AnimesPage({ genres, tags, initialFilters, initialAnimes
     const query = animeFiltersToQuery(filters);
     if (query === loadedQuery.current) return;
     loadedQuery.current = query;
+    page.current = 1;
+    loadingMore.current = false;
+    setIsLoadingMore(false);
+    setHasMore(false);
     // Keep the URL shareable without re-running the server component.
     window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
 
@@ -48,6 +57,7 @@ export default function AnimesPage({ genres, tags, initialFilters, initialAnimes
       if (cancelled) return;
       if (data) {
         setFilteredAnimes(data);
+        setHasMore(data.length >= CATALOG_PAGE_SIZE);
       } else {
         setFilteredAnimes([]);
         setHasError(true);
@@ -59,6 +69,44 @@ export default function AnimesPage({ genres, tags, initialFilters, initialAnimes
       cancelled = true;
     };
   }, [genreSelected, tagSelected, seasonSelected, yearSelected, statusSelected]);
+
+  const loadMore = useCallback(async () => {
+    if (loadingMore.current) return;
+    loadingMore.current = true;
+    setIsLoadingMore(true);
+    const query = loadedQuery.current;
+    const nextPage = page.current + 1;
+    const filters: AnimeFilters = { genre: genreSelected, tag: tagSelected, season: seasonSelected, year: yearSelected, status: statusSelected };
+    const data = await getFilteredAnimes({ cant: CATALOG_PAGE_SIZE, page: nextPage, ...filters });
+    // The filters changed while this request was in flight: its results no longer apply.
+    if (query !== loadedQuery.current) return;
+    loadingMore.current = false;
+    setIsLoadingMore(false);
+    if (!data) {
+      setHasMore(false);
+      return;
+    }
+    page.current = nextPage;
+    setFilteredAnimes((prev) => {
+      const seen = new Set(prev.map((a) => a.id));
+      return [...prev, ...data.filter((a) => !seen.has(a.id))];
+    });
+    if (data.length < CATALOG_PAGE_SIZE) setHasMore(false);
+  }, [genreSelected, tagSelected, seasonSelected, yearSelected, statusSelected]);
+
+  const canLoadMore = hasMore && !isLoading && !hasError;
+  useEffect(() => {
+    const node = sentinel.current;
+    if (!canLoadMore || !node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadMore();
+      },
+      { rootMargin: '600px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [canLoadMore, loadMore, filteredAnimes.length]);
 
   return (
     <div className="min-h-screen">
@@ -98,6 +146,12 @@ export default function AnimesPage({ genres, tags, initialFilters, initialAnimes
             {filteredAnimes.map((anime) => (
               <AnimeCard key={anime.id} anime={anime} viewTransitionName={`anime-cover-${anime.id}`} />
             ))}
+          </div>
+        )}
+
+        {canLoadMore && (
+          <div ref={sentinel} aria-hidden={!isLoadingMore} className="mt-6 flex justify-center py-6">
+            {isLoadingMore && <span role="status" className="text-body-sm text-text-tertiary">Cargando más animes…</span>}
           </div>
         )}
       </div>

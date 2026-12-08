@@ -55,13 +55,18 @@ export default function AnimeListWithFilters({ animeList, genres, tags, initialL
         if (!hasGenre) return false;
       }
 
+      if (tagSelected.length > 0) {
+        const itemTags = (item.tags ?? []).map((t) => t.toLowerCase());
+        if (!tagSelected.some((t) => itemTags.includes(t.toLowerCase()))) return false;
+      }
+
       if (seasonSelected && item.season !== seasonSelected) return false;
       if (yearSelected && item.seasonYear?.toString() !== yearSelected) return false;
       if (statusSelected && item.animeStatus !== statusSelected) return false;
 
       return true;
     });
-  }, [animeList.animeList, listStatus, genreSelected, seasonSelected, yearSelected, statusSelected]);
+  }, [animeList.animeList, listStatus, genreSelected, tagSelected, seasonSelected, yearSelected, statusSelected]);
 
   const total = animeList.animeList.length;
   const tabs: { value: Status | null; label: string; count: number }[] = [

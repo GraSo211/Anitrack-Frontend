@@ -4,6 +4,7 @@ import { AnimeCard } from "@/types/anime/Anime";
 
 interface FilterParams {
     cant:number
+    page?: number;
     genre?: string[];
     tag?: string[];
     season?: string;
@@ -21,6 +22,7 @@ export const getFilteredAnimes = async (filters: FilterParams): Promise<AnimeCar
         params.append("cant",filters.cant.toString()); 
         [...new Set(filters.genre ?? [])].forEach((g) => params.append("genre", g));
         [...new Set(filters.tag ?? [])].forEach((t) => params.append("tag", t));
+        if (filters.page && filters.page > 1) params.append("page", filters.page.toString());
         if (filters.season) params.append("season", filters.season);
         if (filters.year) params.append("year", filters.year.toString());
         if (filters.status) params.append("status", filters.status);

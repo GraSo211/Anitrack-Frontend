@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import AnimesPage from "@/components/animes/AnimesPage";
 import { getFilteredAnimes } from "@/actions/animes/getFilteredAnimes";
 import { EMPTY_FILTERS } from "@/utils/animeFilters";
@@ -45,5 +45,54 @@ describe("AnimesPage", () => {
   it("muestra el error si el servidor no pudo traer el catalogo", () => {
     render(<AnimesPage genres={[]} tags={[]} initialFilters={EMPTY_FILTERS} initialAnimes={null} />);
     expect(screen.getByText("No se pudieron cargar los animes")).toBeInTheDocument();
+  });
+
+  describe("scroll infinito", () => {
+    let trigger: () => void;
+    beforeEach(() => {
+      trigger = () => {};
+      (global as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
+        constructor(cb: (e: { isIntersecting: boolean }[]) => void) {
+          trigger = () => cb([{ isIntersecting: true }]);
+        }
+        observe() {}
+        disconnect() {
+          trigger = () => {};
+        }
+      };
+    });
+    afterEach(() => {
+      delete (global as unknown as { IntersectionObserver?: unknown }).IntersectionObserver;
+    });
+
+    const fullPage = Array.from({ length: 25 }, (_, i) => card(i + 1, `Anime ${i + 1}`));
+
+    it("al llegar al final pide la página siguiente y la agrega sin duplicados", async () => {
+      mockedFetch.mockResolvedValue([card(25, "Anime 25"), card(26, "Anime 26")]);
+      render(<AnimesPage genres={[]} tags={[]} initialFilters={EMPTY_FILTERS} initialAnimes={fullPage} />);
+
+      await act(async () => trigger());
+
+      await waitFor(() => expect(screen.getByRole("link", { name: "Anime 26" })).toBeInTheDocument());
+      expect(mockedFetch).toHaveBeenCalledWith(expect.objectContaining({ page: 2, cant: 25 }));
+      expect(screen.getAllByRole("link", { name: "Anime 25" })).toHaveLength(1);
+    });
+
+    it("deja de pedir cuando la última página viene incompleta", async () => {
+      mockedFetch.mockResolvedValue([card(26, "Anime 26")]);
+      render(<AnimesPage genres={[]} tags={[]} initialFilters={EMPTY_FILTERS} initialAnimes={fullPage} />);
+
+      await act(async () => trigger());
+      await waitFor(() => expect(screen.getByRole("link", { name: "Anime 26" })).toBeInTheDocument());
+      await act(async () => trigger());
+
+      expect(mockedFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("no pide más si la primera página ya viene incompleta", () => {
+      render(<AnimesPage genres={[]} tags={[]} initialFilters={EMPTY_FILTERS} initialAnimes={[card(1, "Frieren")]} />);
+      act(() => trigger());
+      expect(mockedFetch).not.toHaveBeenCalled();
+    });
   });
 });

@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   FiAlertCircle,
   FiCalendar,
+  FiArrowRight,
   FiExternalLink,
   FiGift,
   FiList,
@@ -147,7 +148,18 @@ export default function ProfileView({
           {hasList ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 flex flex-col gap-6">
-                <Panel title="Estado de la lista">
+                <Panel
+                  title="Estado de la lista"
+                  action={
+                    <Link
+                      href="/mi-lista"
+                      className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-border-default bg-bg-secondary px-3 text-body-sm text-text-primary hover:bg-bg-tertiary transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
+                    >
+                      Ver mi lista
+                      <FiArrowRight className="h-4 w-4 text-text-tertiary" aria-hidden="true" />
+                    </Link>
+                  }
+                >
                   <div
                     className="flex h-2 w-full gap-px overflow-hidden rounded-full bg-bg-tertiary"
                     role="img"
@@ -316,17 +328,22 @@ export default function ProfileView({
 function Panel({
   title,
   subtitle,
+  action,
   children,
 }: {
   title: string;
   subtitle?: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section className="rounded-2xl border border-border-default bg-bg-secondary p-5 md:p-6">
-      <div className="mb-5">
-        <h2 className="text-heading-md text-text-primary">{title}</h2>
-        {subtitle && <p className="mt-1 text-body-sm text-text-tertiary">{subtitle}</p>}
+      <div className="mb-5 flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-heading-md text-text-primary">{title}</h2>
+          {subtitle && <p className="mt-1 text-body-sm text-text-tertiary">{subtitle}</p>}
+        </div>
+        {action}
       </div>
       {children}
     </section>

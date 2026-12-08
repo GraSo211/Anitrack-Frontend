@@ -31,6 +31,7 @@ const mockAnimeDetails: Anime[] = [
     malId: 1,
     title: { romaji: 'First Anime' },
     genres: ['Action', 'Adventure'],
+    tags: [{ name: 'Mecha', rank: 90, category: null, spoiler: false }],
     synonyms: [],
     season: 'WINTER',
     seasonYear: 2020,
@@ -79,6 +80,7 @@ describe('getAnimeListEnriched', () => {
         {
           ...mockItems[0],
           genres: ['Action', 'Adventure'],
+          tags: ['Mecha'],
           season: 'WINTER',
           seasonYear: 2020,
           animeStatus: 'FINISHED',
@@ -89,6 +91,7 @@ describe('getAnimeListEnriched', () => {
         {
           ...mockItems[1],
           genres: ['Comedy'],
+          tags: [],
           season: 'FALL',
           seasonYear: 2023,
           animeStatus: 'RELEASING',
