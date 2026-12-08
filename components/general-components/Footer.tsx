@@ -4,20 +4,17 @@ import { SiAnilist, SiMyanimelist } from "react-icons/si";
 
 export default function Footer() {
     return (
-        <footer className="bg-bg-secondary min-w-0">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 lg:pt-20 pb-10 lg:pb-12">
+        <footer className="bg-bg-secondary border-t border-border-default min-w-0">
+            <div className="container pt-16 lg:pt-20 pb-12">
                 <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-16 lg:gap-12">
-                    <p className="text-2xl sm:text-3xl lg:text-4xl font-medium text-text-primary leading-tight max-w-[38ch]">
-                        <span className="text-accent-primary" aria-hidden="true">
-                            ✿{" "}
-                        </span>
-                        AniTrack es tu rastreador de anime: sigue tus series, descubre
+                    <p className="text-2xl lg:text-3xl text-text-primary leading-tight max-w-[32ch] text-balance">
+                        Anitrack es tu rastreador de anime: sigue tus series, descubre
                         estrenos y ordena tu lista.
                     </p>
 
                     <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-x-16">
                         <nav aria-label="Información">
-                            <h3 className="text-sm font-bold text-text-primary mb-4">
+                            <h3 className="text-body-sm font-medium text-text-tertiary mb-4">
                                 Información
                             </h3>
                             <ul className="space-y-3">
@@ -57,7 +54,7 @@ export default function Footer() {
                         </nav>
 
                         <nav aria-label="Comunidad">
-                            <h3 className="text-sm font-bold text-text-primary mb-4">
+                            <h3 className="text-body-sm font-medium text-text-tertiary mb-4">
                                 Comunidad
                             </h3>
                             <ul className="space-y-3">
@@ -68,7 +65,7 @@ export default function Footer() {
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-2 text-text-secondary transition-colors hover:text-text-primary rounded-sm"
                                     >
-                                        <FaGithub size={18} className="shrink-0" aria-hidden="true" />
+                                        <FaGithub size={16} className="shrink-0" aria-hidden="true" />
                                         GitHub
                                     </a>
                                 </li>
@@ -79,7 +76,7 @@ export default function Footer() {
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-2 text-text-secondary transition-colors hover:text-text-primary rounded-sm"
                                     >
-                                        <SiMyanimelist size={18} className="shrink-0" aria-hidden="true" />
+                                        <SiMyanimelist size={16} className="shrink-0" aria-hidden="true" />
                                         MyAnimeList
                                     </a>
                                 </li>
@@ -90,7 +87,7 @@ export default function Footer() {
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-2 text-text-secondary transition-colors hover:text-text-primary rounded-sm"
                                     >
-                                        <SiAnilist size={18} className="shrink-0" aria-hidden="true" />
+                                        <SiAnilist size={16} className="shrink-0" aria-hidden="true" />
                                         AniList
                                     </a>
                                 </li>
@@ -98,7 +95,7 @@ export default function Footer() {
                         </nav>
 
                         <nav aria-label="Legal">
-                            <h3 className="text-sm font-bold text-text-primary mb-4">
+                            <h3 className="text-body-sm font-medium text-text-tertiary mb-4">
                                 Legal
                             </h3>
                             <ul className="space-y-3">

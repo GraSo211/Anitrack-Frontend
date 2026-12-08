@@ -18,7 +18,7 @@ interface SidebarProps {
 const navLinks = [
   { href: "/", label: "Inicio", icon: FiHome },
   { href: "/animes", label: "Animes", icon: FiFilm },
-  { href: "/en-emision", label: "En Emisión", icon: FiCalendar },
+  { href: "/en-emision", label: "En emisión", icon: FiCalendar },
 ];
 
 /**
@@ -130,7 +130,7 @@ export default function Sidebar({ isAuthenticated: isAuthenticatedProp }: Sideba
               "p-2.5 rounded-lg",
               "text-text-secondary hover:text-text-primary",
               "hover:bg-bg-tertiary",
-              "transition-all duration-fast",
+              "transition-colors duration-fast",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
             )}
           >
@@ -159,7 +159,7 @@ export default function Sidebar({ isAuthenticated: isAuthenticatedProp }: Sideba
                     "px-4 py-3 rounded-lg",
                     "text-body-sm font-medium text-text-secondary",
                     "hover:text-text-primary hover:bg-bg-tertiary",
-                    "transition-all duration-fast ease-out",
+                    "transition-colors duration-fast",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
                   )}
                 >
@@ -180,7 +180,7 @@ export default function Sidebar({ isAuthenticated: isAuthenticatedProp }: Sideba
                       "px-4 py-3 rounded-lg mb-1",
                       "text-body-sm font-medium text-text-secondary",
                       "hover:text-text-primary hover:bg-bg-tertiary",
-                      "transition-all duration-fast ease-out",
+                      "transition-colors duration-fast",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
                     )}
                   >
@@ -195,7 +195,7 @@ export default function Sidebar({ isAuthenticated: isAuthenticatedProp }: Sideba
                       "px-4 py-3 rounded-lg",
                       "text-body-sm font-medium text-text-secondary",
                       "hover:text-text-primary hover:bg-bg-tertiary",
-                      "transition-all duration-fast ease-out",
+                      "transition-colors duration-fast",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
                     )}
                   >
@@ -211,12 +211,12 @@ export default function Sidebar({ isAuthenticated: isAuthenticatedProp }: Sideba
                         "px-4 py-3 rounded-lg mt-1",
                         "text-body-sm font-medium text-text-secondary",
                         "hover:text-text-primary hover:bg-bg-tertiary",
-                        "transition-all duration-fast ease-out",
+                        "transition-colors duration-fast",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
                       )}
                     >
                       <FiShield className="w-5 h-5" aria-hidden="true" />
-                      <span>Panel Admin</span>
+                      <span>Panel admin</span>
                     </Link>
                   )}
                   <button
@@ -230,12 +230,12 @@ export default function Sidebar({ isAuthenticated: isAuthenticatedProp }: Sideba
                       "px-4 py-3 rounded-lg mt-1",
                       "text-body-sm font-medium text-text-secondary",
                       "hover:text-text-primary hover:bg-bg-tertiary",
-                      "transition-all duration-fast ease-out",
+                      "transition-colors duration-fast",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
                     )}
                   >
                     <FiLogOut className="w-5 h-5" aria-hidden="true" />
-                    <span>Cerrar Sesión</span>
+                    <span>Cerrar sesión</span>
                   </button>
                 </>
               ) : (
@@ -247,13 +247,12 @@ export default function Sidebar({ isAuthenticated: isAuthenticatedProp }: Sideba
                     "px-4 py-3 rounded-lg",
                     "text-body-sm font-medium text-text-light",
                     "bg-accent-primary hover:bg-accent-primary-hover",
-                    "shadow-md hover:shadow-glow",
-                    "transition-all duration-fast ease-out",
+                    "transition-colors duration-fast",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50"
                   )}
                 >
                   <FiLogIn className="w-5 h-5" aria-hidden="true" />
-                  <span>Iniciar Sesión</span>
+                  <span>Iniciar sesión</span>
                 </Link>
               )}
             </li>

@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
+import CoverImageWithFallback from "@/components/general-components/CoverImageWithFallback";
 import Link from "next/link";
 import React from "react";
-import { CiClock2 } from "react-icons/ci";
 import MarkPreviousEpisodeButton from "@/components/airingAnime/MarkPreviousEpisodeButton";
 
 interface Props {
@@ -11,6 +10,7 @@ interface Props {
     title: string;
     id: number;
     episode: number;
+    airingAt?: number;
     isAuthenticated?: boolean;
     idMal?: number | null;
     inList?: boolean;
@@ -20,11 +20,19 @@ interface Props {
     nextEpisode?: number;
 }
 
+const formatAiringTime = (airingAt: number) =>
+    new Date(airingAt * 1000).toLocaleTimeString("es", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+    });
+
 export default function AnimeLi({
     coverImage,
     title,
     id,
     episode,
+    airingAt,
     isAuthenticated,
     idMal,
     inList = false,
@@ -34,32 +42,39 @@ export default function AnimeLi({
     nextEpisode,
 }: Props) {
     return (
-        <div className="group relative flex flex-col items-center bg-bg-secondary text-text-primary text-pretty aspect-[2/3] overflow-hidden rounded-lg border border-border-default card-hover">
+        <div className="group relative aspect-[2/3] overflow-hidden rounded-lg border border-border-default bg-bg-tertiary card-hover">
             <Link
                 href={`/anime/a-${id}`}
                 aria-label={title}
                 title={title}
-                className="relative flex flex-col w-full h-full justify-end items-start"
+                className="absolute inset-0 flex flex-col justify-end"
             >
-                <div className="absolute inset-0 bg-linear-to-b from-transparent via-overlay-dark/30 to-overlay-dark/90 z-20" />
-                <span className="anime-li-ep-badge absolute top-1 left-1 z-20 inline-flex items-center gap-0.5 rounded-md bg-bg-primary/85 px-0.5 py-0.5 text-[10px] sm:text-[11px] lg:text-caption font-semibold text-text-primary backdrop-blur-sm">
-                    <CiClock2 aria-hidden="true" className="w-3 h-3" />
-                    EP {episode}
-                </span>
-                <p
-                    className="text-[10px] leading-tight sm:text-[11px] lg:text-caption lg:leading-tight font-semibold z-20 text-text-light text-left pl-1 pr-0.5 w-full mb-0.5 line-clamp-2"
-                    title={title}
-                >
-                    {title}
-                </p>
-                <Image
+                <CoverImageWithFallback
                     src={coverImage}
                     alt={title}
                     fill
-                    sizes="(max-width: 640px) 30vw, (max-width: 1024px) 20vw, (max-width: 1280px) 14vw, 11vw"
+                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1280px) 25vw, 20vw"
                     loading="lazy"
-                    className="absolute inset-0 z-10 rounded-lg object-cover transition-transform duration-500 group-hover:scale-105 bg-bg-tertiary"
+                    className="object-cover"
                 />
+                <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-overlay-dark/90 to-transparent" />
+                <span className="anime-li-ep-badge absolute top-2 left-2 rounded bg-overlay-dark/75 px-1.5 py-0.5 font-mono text-caption leading-4 text-text-light tabular-nums">
+                    EP {String(episode).padStart(2, "0")}
+                    {airingAt != null && (
+                        <span suppressHydrationWarning className="text-text-light/70">
+                            {" · "}
+                            {formatAiringTime(airingAt)}
+                        </span>
+                    )}
+                </span>
+                <div className="relative px-3 pb-3">
+                    <p
+                        className="text-caption sm:text-body-sm font-medium leading-5 text-text-light line-clamp-2"
+                        title={title}
+                    >
+                        {title}
+                    </p>
+                </div>
             </Link>
             {nextEpisode && (
                 <MarkPreviousEpisodeButton
@@ -70,7 +85,7 @@ export default function AnimeLi({
                     status={status}
                     score={score}
                     nextEpisode={nextEpisode}
-                    className="absolute bottom-1 right-1 z-30 sm:bottom-1.5 sm:right-1.5 lg:bottom-2 lg:right-2"
+                    className="absolute bottom-3 right-3 z-10"
                 />
             )}
         </div>

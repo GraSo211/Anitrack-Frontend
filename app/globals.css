@@ -10,29 +10,29 @@
      SURFACE COLORS (Dark Mode - Default)
      Deep navy blacks, coherent blue family
      ---------------------------------------- */
-  --bg-primary: #000000;
-  --bg-secondary: #070E1A;
-  --bg-tertiary: #0C1829;
-  --bg-quaternary: #12233A;
-  --bg-quinary: #1A2F4D;
+  --bg-primary: #111112;
+  --bg-secondary: #18181A;
+  --bg-tertiary: #202023;
+  --bg-quaternary: #2A2A2E;
+  --bg-quinary: #343439;
 
   /* ----------------------------------------
      TEXT COLORS (Dark Mode)
      WCAG AAA compliant ratios
      ---------------------------------------- */
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-tertiary: #64748B;
-  --text-muted: #475569;
+  --text-primary: #EDEDED;
+  --text-secondary: #A1A1A6;
+  --text-tertiary: #8A8A90;
+  --text-muted: #77777D;
   --text-inverse: #000000;
 
   /* ----------------------------------------
      BORDER COLORS
      Subtle, non-intrusive
      ---------------------------------------- */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-default: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(237, 237, 237, 0.06);
+  --border-default: rgba(237, 237, 237, 0.08);
+  --border-strong: rgba(237, 237, 237, 0.16);
   --border-focus: rgba(37, 99, 255, 0.5);
 
   /* ----------------------------------------
@@ -44,26 +44,27 @@
   --accent-primary: #2563FF;
   --accent-primary-hover: #3B72FF;
   --accent-primary-active: #1D4ED8;
-  --accent-primary-subtle: rgba(37, 99, 255, 0.15);
-  --accent-primary-glow: rgba(37, 99, 255, 0.4);
+  --accent-primary-subtle: rgba(37, 99, 255, 0.14);
+  --accent-primary-glow: transparent;
+  --accent-ink: #7A9DFF;
 
-  --accent-secondary: #0EA5E9;
-  --accent-secondary-hover: #0284C7;
-  --accent-secondary-subtle: rgba(14, 165, 233, 0.15);
+  --accent-secondary: var(--accent-primary);
+  --accent-secondary-hover: var(--accent-primary-hover);
+  --accent-secondary-subtle: var(--accent-primary-subtle);
 
-  --accent-tertiary: #06B6D4;
-  --accent-tertiary-hover: #0891B2;
-  --accent-tertiary-subtle: rgba(6, 182, 212, 0.15);
+  --accent-tertiary: var(--accent-primary);
+  --accent-tertiary-hover: var(--accent-primary-hover);
+  --accent-tertiary-subtle: var(--accent-primary-subtle);
 
   /* ----------------------------------------
      SEMANTIC COLORS (Status)
      ---------------------------------------- */
-  --status-success: #22C55E;
+  --status-success: #4CC38A;
   --status-success-subtle: rgba(34, 197, 94, 0.15);
   --status-success-hover: #16A34A;
   --status-warning: #F59E0B;
   --status-warning-subtle: rgba(245, 158, 11, 0.15);
-  --status-error: #EF4444;
+  --status-error: #E5484D;
   --status-error-subtle: rgba(239, 68, 68, 0.15);
   --status-error-hover: #DC2626;
   --status-info: #3B82F6;
@@ -91,13 +92,13 @@
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.45), 0 2px 4px -2px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.55), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.65), 0 8px 10px -6px rgba(0, 0, 0, 0.45);
-  --shadow-glow: 0 0 20px rgba(37, 99, 255, 0.4);
+  --shadow-glow: 0 0 0 1px rgba(237, 237, 237, 0.16);
   --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.35);
 
   /* ----------------------------------------
      SPACING CONSTANTS
      ---------------------------------------- */
-  --header-height: 72px;
+  --header-height: 64px;
   --sidebar-width: 280px;
   --max-content-width: 1400px;
   --max-narrow-width: 720px;
@@ -121,10 +122,10 @@
   --duration-slow: 350ms;
   --duration-slower: 500ms;
 
-  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-default: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* ----------------------------------------
      FOCUS RING
@@ -136,9 +137,9 @@
      MEDIA & OVERLAY TOKENS
      Theme-agnostic helpers for image overlays
      ---------------------------------------- */
-  --surface-light: #FDFBF6;
-  --overlay-dark: #000000;
-  --text-light: #F8FAFC;
+  --surface-light: #F4F4F5;
+  --overlay-dark: #0B0B0C;
+  --text-light: #F4F4F5;
 }
 
 /* ========================================
@@ -146,31 +147,31 @@
    ======================================== */
 
 [data-theme="light"] {
-  /* Surfaces - warm, airy whites with clear hierarchy */
-  --bg-primary: #F8F6F2;
+  --bg-primary: #FAFAFA;
   --bg-secondary: #FFFFFF;
-  --bg-tertiary: #EDEAE5;
-  --bg-quaternary: #E3E0DA;
-  --bg-quinary: #D5D2CC;
+  --bg-tertiary: #F1F1F2;
+  --bg-quaternary: #E7E7E9;
+  --bg-quinary: #DADADD;
 
   /* Text - stronger contrast */
-  --text-primary: #0B1220;
-  --text-secondary: #334155;
-  --text-tertiary: #475569;
-  --text-muted: #4A5568;
+  --text-primary: #171717;
+  --text-secondary: #525252;
+  --text-tertiary: #616161;
+  --text-muted: #737373;
   --text-inverse: #FFFFFF;
 
   /* Borders - more visible */
-  --border-subtle: rgba(28, 25, 20, 0.08);
-  --border-default: rgba(28, 25, 20, 0.16);
-  --border-strong: rgba(28, 25, 20, 0.24);
+  --border-subtle: rgba(23, 23, 23, 0.06);
+  --border-default: rgba(23, 23, 23, 0.10);
+  --border-strong: rgba(23, 23, 23, 0.18);
   --border-focus: rgba(29, 78, 216, 0.55);
 
   /* Shadows - soft but visible */
-  --shadow-sm: 0 1px 2px rgba(28, 25, 20, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(28, 25, 20, 0.12), 0 2px 4px -2px rgba(28, 25, 20, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(28, 25, 20, 0.18), 0 4px 6px -4px rgba(28, 25, 20, 0.08);
-  --shadow-xl: 0 20px 25px -5px rgba(28, 25, 20, 0.24), 0 8px 10px -6px rgba(28, 25, 20, 0.1);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.08);
+  --shadow-glow: 0 0 0 1px rgba(23, 23, 23, 0.18);
 
   /* Focus ring */
   --focus-ring: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-primary);
@@ -179,16 +180,9 @@
   --accent-primary: #1D4ED8;
   --accent-primary-hover: #3B72FF;
   --accent-primary-active: #1E3A8A;
-  --accent-primary-subtle: rgba(29, 78, 216, 0.15);
-  --accent-primary-glow: rgba(29, 78, 216, 0.35);
-
-  --accent-secondary: #0284C7;
-  --accent-secondary-hover: #0369A1;
-  --accent-secondary-subtle: rgba(2, 132, 199, 0.15);
-
-  --accent-tertiary: #0891B2;
-  --accent-tertiary-hover: #0E7490;
-  --accent-tertiary-subtle: rgba(8, 145, 178, 0.15);
+  --accent-primary-subtle: rgba(29, 78, 216, 0.10);
+  --accent-primary-glow: transparent;
+  --accent-ink: #1D4ED8;
 
   --status-success: #15803D;
   --status-success-subtle: rgba(21, 128, 61, 0.15);
@@ -249,6 +243,7 @@
   --color-accent-primary-active: var(--accent-primary-active);
   --color-accent-primary-subtle: var(--accent-primary-subtle);
   --color-accent-primary-glow: var(--accent-primary-glow);
+  --color-accent-ink: var(--accent-ink);
 
   --color-accent-secondary: var(--accent-secondary);
   --color-accent-secondary-hover: var(--accent-secondary-hover);
@@ -311,6 +306,7 @@
 
   /* Typography */
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Shadows */
   --shadow-sm: var(--shadow-sm);
@@ -350,21 +346,21 @@ body {
   font-size: 48px;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .text-display-lg {
   font-size: 40px;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .text-display-md {
   font-size: 32px;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Headings */
@@ -372,19 +368,19 @@ body {
   font-size: 28px;
   line-height: 1.25;
   letter-spacing: -0.01em;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .text-heading-lg {
   font-size: 24px;
   line-height: 1.3;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .text-heading-md {
   font-size: 20px;
   line-height: 1.35;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .text-heading-sm {
@@ -423,9 +419,8 @@ body {
 .text-overline {
   font-size: 11px;
   line-height: 1.2;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
   font-weight: 500;
-  text-transform: uppercase;
 }
 
 /* Responsive typography */
@@ -551,71 +546,6 @@ body {
    THEME-SCOPED COMPONENT HELPERS
    ======================================== */
 
-/* Hero: dark scrim + light ink in light mode; dark mode keeps current markup */
-.hero-scrim-dark {
-  display: block;
-}
-
-[data-theme="light"] .hero-scrim-dark {
-  display: none;
-}
-
-.hero-scrim-light {
-  display: none;
-}
-
-[data-theme="light"] .hero-scrim-light {
-  display: block;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--overlay-dark) 78%, transparent) 0%,
-    color-mix(in srgb, var(--overlay-dark) 62%, transparent) 50%,
-    color-mix(in srgb, var(--overlay-dark) 66%, transparent) 74%,
-    var(--bg-primary) 100%
-  );
-}
-
-[data-theme="light"] .hero-aurora {
-  opacity: 0.25;
-  /* En claro el aurora va sobre los scrims; en oscuro queda debajo para que el
-     degradado inferior termine en negro limpio y no deje una línea azul. */
-  z-index: -5;
-}
-
-[data-theme="light"] .hero-image {
-  filter: brightness(0.95) saturate(1.3);
-}
-
-[data-theme="light"] .hero-content h1,
-[data-theme="light"] .hero-content h2 {
-  color: var(--text-light);
-}
-
-[data-theme="light"] .hero-content p {
-  color: color-mix(in srgb, var(--text-light) 92%, transparent);
-}
-
-[data-theme="light"] .hero-btn-primary {
-  background-color: color-mix(in srgb, var(--surface-light) 92%, transparent);
-  border-color: color-mix(in srgb, var(--surface-light) 45%, transparent);
-  color: var(--overlay-dark);
-}
-
-[data-theme="light"] .hero-btn-primary:hover {
-  background-color: var(--surface-light);
-  border-color: color-mix(in srgb, var(--surface-light) 60%, transparent);
-}
-
-[data-theme="light"] .hero-btn-secondary {
-  background-color: color-mix(in srgb, var(--overlay-dark) 62%, transparent);
-  border-color: color-mix(in srgb, var(--surface-light) 30%, transparent);
-  color: var(--text-light);
-}
-
-[data-theme="light"] .hero-btn-secondary:hover {
-  background-color: color-mix(in srgb, var(--overlay-dark) 72%, transparent);
-}
-
 /* Airing / calendar cards: dark scrim + light text in light mode */
 [data-theme="light"] .airing-card-overlay {
   background: linear-gradient(
@@ -632,24 +562,9 @@ body {
 
 [data-theme="light"] .airing-ep-badge,
 [data-theme="light"] .airing-countdown-pill,
-[data-theme="light"] .airing-time-pill,
-[data-theme="light"] .anime-li-ep-badge {
+[data-theme="light"] .airing-time-pill {
   background-color: color-mix(in srgb, var(--surface-light) 92%, transparent);
   color: var(--overlay-dark);
-}
-
-/* Best anime of the season: on-image chips */
-[data-theme="light"] .best-anime-chip-score,
-[data-theme="light"] .best-anime-chip-popularity {
-  background-color: color-mix(in srgb, var(--surface-light) 90%, transparent);
-  color: var(--overlay-dark);
-  border-color: color-mix(in srgb, var(--surface-light) 50%, transparent);
-}
-
-/* Weekly day tabs */
-[data-theme="light"] .day-tab-hoy {
-  background-color: color-mix(in srgb, var(--overlay-dark) 25%, transparent);
-  color: var(--text-light);
 }
 
 /* Anime detail hero and card */
@@ -703,23 +618,14 @@ body {
   }
 }
 
-/* Glass effect */
+/* Solid bar surface (kept under its old name for existing markup) */
 .glass {
-  background: color-mix(in srgb, var(--bg-secondary) 72%, transparent);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: var(--bg-primary);
 }
 
-[data-theme="light"] .glass {
-  background: color-mix(in srgb, var(--bg-secondary) 82%, transparent);
-}
-
-/* Gradient text */
+/* Former gradient text: now inherits the surrounding text color */
 .gradient-text {
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: inherit;
 }
 
 /* Line clamp utilities */
@@ -746,13 +652,11 @@ body {
 
 /* Card hover effect */
 .card-hover {
-  transition: transform var(--duration-normal) var(--ease-spring),
-              box-shadow var(--duration-normal) var(--ease-default);
+  transition: border-color var(--duration-fast) var(--ease-default);
 }
 
 .card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
+  border-color: var(--border-strong);
 }
 
 /* Reveal on hover only (desktop); always visible on touch screens */
@@ -890,28 +794,6 @@ body {
   animation: pop 300ms var(--ease-spring);
 }
 
-@keyframes aurora {
-  0% {
-    background-position: 0% 0%;
-  }
-  100% {
-    background-position: 100% 100%;
-  }
-}
-
-/* Animates its own background (not a transform) so the layer always covers the
-   hero; a transformed layer leaves its right/bottom edge visible in dark mode. */
-.hero-aurora {
-  background-image:
-    radial-gradient(circle at 20% 30%, var(--accent-primary-glow), transparent 60%),
-    radial-gradient(circle at 80% 70%, var(--accent-secondary-subtle), transparent 60%);
-  background-size: 120% 120%;
-  background-repeat: no-repeat;
-  animation: aurora 14s var(--ease-default) infinite alternate;
-  opacity: 0.4;
-  z-index: -15;
-}
-
 @keyframes breathe {
   0%, 100% {
     transform: scale(1);
@@ -1012,18 +894,14 @@ body {
     height: 44px !important;
     margin-top: -22px;
     color: var(--text-primary) !important;
-    background: color-mix(in srgb, var(--bg-secondary) 72%, transparent) !important;
-    backdrop-filter: blur(12px) saturate(160%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
-    border: 1px solid var(--border-default) !important;
+    background: var(--bg-secondary) !important;
+    border: 1px solid var(--border-strong) !important;
     border-radius: var(--radius-pill) !important;
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-md);
     cursor: pointer;
-    transition: transform var(--duration-fast) var(--ease-spring),
+    transition: transform var(--duration-fast) var(--ease-default),
                 background-color var(--duration-fast) var(--ease-default),
-                border-color var(--duration-fast) var(--ease-default),
-                color var(--duration-fast) var(--ease-default),
-                box-shadow var(--duration-fast) var(--ease-default);
+                color var(--duration-fast) var(--ease-default);
 }
 
 .anime-carousel .swiper-button-prev {
@@ -1042,18 +920,12 @@ body {
 
 .anime-carousel .swiper-button-next:hover,
 .anime-carousel .swiper-button-prev:hover {
-    transform: scale(1.06);
-    color: var(--text-light) !important;
-    background: var(--accent-primary) !important;
-    border-color: var(--accent-primary) !important;
-    box-shadow: var(--shadow-glow);
+    background: var(--bg-tertiary) !important;
 }
 
 .anime-carousel .swiper-button-next:active,
 .anime-carousel .swiper-button-prev:active {
-    transform: scale(0.96);
-    background: var(--accent-primary-active) !important;
-    border-color: var(--accent-primary-active) !important;
+    transform: scale(0.97);
 }
 
 .anime-carousel .swiper-button-next:focus-visible,
@@ -1072,15 +944,6 @@ body {
     box-shadow: none;
 }
 
-[data-theme="light"] .anime-carousel .swiper-button-next,
-[data-theme="light"] .anime-carousel .swiper-button-prev {
-    background: color-mix(in srgb, var(--bg-secondary) 86%, transparent) !important;
-}
-
-[data-theme="light"] .anime-carousel .swiper-button-disabled {
-    background: color-mix(in srgb, var(--bg-secondary) 64%, transparent) !important;
-}
-
 @media (max-width: 767px) {
     .anime-carousel .swiper-button-next,
     .anime-carousel .swiper-button-prev {
@@ -1097,15 +960,14 @@ body {
 .swiper-pagination-bullet {
     width: 8px !important;
     height: 8px !important;
-    background: color-mix(in srgb, var(--text-primary) 40%, transparent) !important;
+    background: color-mix(in srgb, var(--text-light) 40%, transparent) !important;
     opacity: 1 !important;
     border-radius: var(--radius-pill) !important;
-    transition: all var(--duration-normal) var(--ease-default) !important;
+    transition: background-color var(--duration-fast) var(--ease-default) !important;
 }
 
 .swiper-pagination-bullet-active {
-    width: 20px !important;
-    background: var(--accent-primary) !important;
+    background: var(--text-light) !important;
 }
 
 .swiper-pagination {

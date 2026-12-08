@@ -11,7 +11,7 @@ import { getSiteUrl } from "@/utils/siteUrl";
 import { openGraph } from "@/utils/openGraph";
 
 const TITLE = "Anitrack - Tu rastreador de anime";
-const DESCRIPTION = "Lleva el control de tus animes vistos, descubre los estrenos de la temporada y organiza tu lista de pendientes en un solo lugar. ¡Regístrate y personaliza tu perfil!";
+const DESCRIPTION = "Lleva el control de tus animes vistos, descubre los estrenos de la temporada y organiza tu lista de pendientes en un solo lugar. Regístrate y personaliza tu perfil.";
 
 export const metadata: Metadata = {
     title: { absolute: TITLE },
@@ -22,14 +22,14 @@ export const metadata: Metadata = {
 
 function HeroSkeleton() {
     return (
-        <div className="w-full min-h-[calc(100dvh-var(--header-height))] px-6 md:px-16 lg:px-28 flex items-center">
-            <div className="flex flex-col gap-4 max-w-3xl w-full">
-                <Skeleton className="h-12 w-64" />
-                <Skeleton className="h-8 w-96" />
-                <Skeleton className="h-20 w-full max-w-2xl" />
+        <div className="w-full min-h-[calc(100dvh-var(--header-height)-160px)] flex items-center">
+            <div className="container flex flex-col gap-4">
+                <Skeleton className="h-14 w-full max-w-xl" />
+                <Skeleton className="h-14 w-full max-w-md" />
+                <Skeleton className="h-16 w-full max-w-lg mt-2" />
                 <div className="flex gap-3 mt-6">
-                    <Skeleton className="h-12 w-40 rounded-xl" />
-                    <Skeleton className="h-12 w-40 rounded-xl" />
+                    <Skeleton className="h-12 w-40 rounded-lg" />
+                    <Skeleton className="h-12 w-32 rounded-lg" />
                 </div>
             </div>
         </div>
@@ -38,37 +38,37 @@ function HeroSkeleton() {
 
 function SectionSkeleton({ lines = 1 }: { lines?: number }) {
     return (
-        <div className="w-full max-w-7xl px-4 py-6 flex flex-col items-center gap-4">
+        <div className="container flex flex-col gap-3">
             <Skeleton className="h-8 w-64" />
-            {lines > 1 && <Skeleton className="h-4 w-96" />}
-            <Skeleton className="h-48 w-full rounded-xl" />
+            {lines > 1 && <Skeleton className="h-4 w-96 max-w-full" />}
+            <Skeleton className="h-48 w-full rounded-2xl mt-3" />
         </div>
     );
 }
 
 export default async function Home() {
     return (
-        <div className="flex flex-col items-center gap-3 justify-center min-h-screen">
+        <div className="flex flex-col gap-16 lg:gap-24 pb-24">
             <JsonLd data={websiteJsonLd(getSiteUrl())} />
-            <section className="w-full flex justify-center">
+            <section className="w-full">
                 <Suspense fallback={<HeroSkeleton />}>
                     <HeroSection />
                 </Suspense>
             </section>
 
-            <section id="animes-en-emision" className="flex justify-center w-full">
+            <section id="animes-en-emision" className="w-full scroll-mt-[calc(var(--header-height)+24px)]">
                 <Suspense fallback={<SectionSkeleton lines={2} />}>
                     <AiringAnimeTable />
                 </Suspense>
             </section>
 
-            <section className="w-full flex justify-center">
+            <section className="w-full">
                 <Suspense fallback={<SectionSkeleton />}>
                     <BestAnimeSeason />
                 </Suspense>
             </section>
 
-            <section className="flex justify-center w-full p-2">
+            <section className="w-full">
                 <Suspense fallback={<SectionSkeleton />}>
                     <AnimeCategories />
                 </Suspense>

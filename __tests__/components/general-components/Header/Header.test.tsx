@@ -39,13 +39,13 @@ describe('Header Component', () => {
   it('should render logo', () => {
     render(<Header isAuthenticated={false} />);
 
-    expect(screen.getByText('ANITRACK')).toBeInTheDocument();
+    expect(screen.getByText('Anitrack')).toBeInTheDocument();
   });
 
   it('should render login link when not authenticated', () => {
     render(<Header isAuthenticated={false} />);
 
-    expect(screen.getByText('Iniciar Sesión')).toBeInTheDocument();
+    expect(screen.getByText('Iniciar sesión')).toBeInTheDocument();
   });
 
   it('should render profile link when authenticated', () => {
@@ -58,7 +58,7 @@ describe('Header Component', () => {
     render(<Header isAuthenticated={false} />);
 
     expect(screen.getByText('Animes')).toBeInTheDocument();
-    expect(screen.getByText('En Emisión')).toBeInTheDocument();
+    expect(screen.getByText('En emisión')).toBeInTheDocument();
   });
 
   it('should render search on large screens', () => {
@@ -70,7 +70,7 @@ describe('Header Component', () => {
   it('should have correct link hrefs', () => {
     render(<Header isAuthenticated={false} />);
 
-    expect(screen.getByText('ANITRACK').closest('a')).toHaveAttribute('href', '/');
+    expect(screen.getByText('Anitrack').closest('a')).toHaveAttribute('href', '/');
     expect(screen.getByText('Animes').closest('a')).toHaveAttribute('href', '/animes');
   });
 
@@ -89,17 +89,17 @@ describe('Header Component', () => {
       let respond: (value: unknown) => void = () => {};
       global.fetch = jest.fn(() => new Promise((resolve) => (respond = resolve))) as unknown as typeof fetch;
       render(<Header />);
-      expect(screen.queryByText('Iniciar Sesión')).not.toBeInTheDocument();
+      expect(screen.queryByText('Iniciar sesión')).not.toBeInTheDocument();
       expect(screen.queryByText('Mi Perfil')).not.toBeInTheDocument();
       await waitFor(() => expect(global.fetch).toHaveBeenCalled());
       respond({ ok: true, json: async () => ({ authenticated: false }) });
-      await waitFor(() => expect(screen.getByText('Iniciar Sesión')).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText('Iniciar sesión')).toBeInTheDocument());
     });
 
     it('muestra el login si /api/session dice que no hay sesion', async () => {
       mockSession(false);
       render(<Header />);
-      await waitFor(() => expect(screen.getByText('Iniciar Sesión')).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText('Iniciar sesión')).toBeInTheDocument());
       expect(global.fetch).toHaveBeenCalledWith('/api/session', expect.anything());
     });
 

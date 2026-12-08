@@ -64,7 +64,7 @@ export default function HeroCarousel({ images, isAuthenticated: isAuthenticatedP
 
     return (
         <section
-            className="relative w-full min-h-[calc(100dvh-var(--header-height))] py-16 md:py-0 flex items-center px-6 md:px-16 lg:px-28 overflow-hidden"
+            className="relative w-full min-h-[calc(100dvh-var(--header-height)-160px)] py-16 md:py-24 flex items-center overflow-hidden"
             aria-roledescription="carrusel"
             aria-label="Animes destacados"
             aria-live="polite"
@@ -88,7 +88,7 @@ export default function HeroCarousel({ images, isAuthenticated: isAuthenticatedP
                         {images.map((image, index) => (
                             <SwiperSlide
                                 key={image}
-                                className="relative w-full h-full transition-opacity"
+                                className="relative w-full h-full"
                                 aria-label={`Diapositiva ${index + 1} de ${images.length}`}
                                 aria-roledescription="slide"
                             >
@@ -98,35 +98,26 @@ export default function HeroCarousel({ images, isAuthenticated: isAuthenticatedP
                                     fill
                                     preload={index === 0}
                                     loading={index === 0 ? "eager" : "lazy"}
-                                    className="hero-image object-cover object-center saturate-[1.3] brightness-[0.85]"
+                                    className="object-cover object-center"
                                 />
                             </SwiperSlide>
                         ))}
                     </Swiper>
                 </div>
             ) : (
-                <div className="absolute inset-0 bg-linear-to-b from-bg-tertiary to-bg-primary -z-20" />
+                <div className="hero-fallback absolute inset-0 -z-20 bg-overlay-dark" />
             )}
 
-            {/* Dark mode overlays (kept pixel-identical) */}
             <div
-                className="hero-scrim-dark absolute inset-0 -z-10 bg-linear-to-r from-bg-primary/85 via-bg-primary/50 to-transparent"
+                className="absolute inset-0 -z-10 bg-linear-to-r from-overlay-dark/90 via-overlay-dark/60 to-overlay-dark/10"
                 aria-hidden="true"
             />
             <div
-                className="hero-scrim-dark absolute inset-x-0 bottom-0 h-[40%] -z-10 bg-linear-to-t from-bg-primary via-bg-primary/70 to-transparent"
+                className="md:hidden absolute inset-0 -z-10 bg-overlay-dark/45"
                 aria-hidden="true"
             />
-
-            {/* Light mode overlay: controlled dark scrim that fades to the page bg */}
             <div
-                className="hero-scrim-light absolute inset-0 -z-10 pointer-events-none"
-                aria-hidden="true"
-            />
-
-            {/* Aurora ambient layer */}
-            <div
-                className="absolute inset-0 hero-aurora pointer-events-none"
+                className="absolute inset-x-0 bottom-0 h-2/5 -z-10 bg-linear-to-t from-bg-primary to-transparent"
                 aria-hidden="true"
             />
 
@@ -139,10 +130,10 @@ export default function HeroCarousel({ images, isAuthenticated: isAuthenticatedP
                     className={clsx(
                         "absolute bottom-4 right-4 z-20",
                         "flex items-center justify-center",
-                        "w-10 h-10 rounded-full",
-                        "bg-bg-secondary/80 backdrop-blur-md border border-border-default",
-                        "text-text-secondary hover:text-text-primary hover:bg-bg-tertiary",
-                        "transition-all duration-fast",
+                        "w-9 h-9 rounded-full",
+                        "bg-overlay-dark/60 border border-surface-light/15",
+                        "text-text-light/80 hover:text-text-light hover:bg-overlay-dark/80",
+                        "transition-colors duration-fast",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50"
                     )}
                 >
@@ -150,46 +141,44 @@ export default function HeroCarousel({ images, isAuthenticated: isAuthenticatedP
                 </button>
             )}
 
-            <div className="hero-content flex flex-col gap-4 max-w-3xl">
-                <h1
-                    className="text-3xl font-extrabold tracking-tight md:text-5xl 2xl:text-6xl text-text-primary"
-                    aria-label="Anitrack, tu rastreador de anime"
-                >
-                    ANITRACK
-                </h1>
+            <div className="container">
+                <div className="flex flex-col max-w-2xl text-text-light animate-fade-in-up motion-reduce:animate-none">
+                    <h1 className="text-[36px] leading-[1.08] md:text-[56px] md:leading-[1.04] font-medium tracking-[-0.02em] md:tracking-[-0.03em] text-balance">
+                        Tus series de la temporada, episodio por episodio
+                    </h1>
 
-                <h2 className="text-lg font-semibold md:text-3xl text-text-primary">
-                    MANTENTE AL DIA CON TUS SERIES FAVORITAS
-                </h2>
+                    <p className="mt-6 max-w-xl text-lg leading-7 md:text-xl md:leading-[30px] text-text-light/75 text-pretty">
+                        Anitrack sincroniza tu lista de MyAnimeList, te muestra qué se emite cada día y te ayuda a elegir qué ver después.
+                    </p>
 
-                <p className="text-lg mt-2 font-light text-text-secondary leading-relaxed">
-                    Sigue tus series, descubre nuevos animes y mantente al día con las últimas tendencias en el mundo del anime.
-                </p>
+                    <div className="flex flex-wrap items-center gap-3 mt-10">
+                        <Link
+                            href="/animes"
+                            className={clsx(
+                                "inline-flex h-12 items-center rounded-lg px-5",
+                                "bg-surface-light text-overlay-dark text-body-md font-medium",
+                                "shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]",
+                                "hover:bg-surface-light/90 active:scale-[0.98]",
+                                "transition-[background-color,transform] duration-fast",
+                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-overlay-dark"
+                            )}
+                        >
+                            Explorar animes
+                        </Link>
 
-                <div className="flex flex-wrap gap-3 mt-6 2xl:gap-6">
-                    <Link
-                        href="/animes"
-                        className={clsx(
-                            "hero-btn-primary text-sm px-4 py-3 rounded-xl transition-all shadow-lg",
-                            "bg-bg-secondary/60 backdrop-blur-md border border-border-default text-text-primary",
-                            "2xl:px-6 2xl:text-base",
-                            "hover:bg-bg-tertiary/80 hover:border-border-strong"
-                        )}
-                    >
-                        Comenzar a Trackear
-                    </Link>
-
-                    <Link
-                        href={isAuthenticated ? "/mi-lista" : "/iniciar-sesion"}
-                        className={clsx(
-                            "hero-btn-secondary text-sm px-4 py-3 rounded-xl transition-all shadow",
-                            "bg-bg-primary/40 backdrop-blur-md border border-border-default/60 text-text-primary",
-                            "2xl:px-6 2xl:text-base",
-                            "hover:bg-bg-secondary/60 hover:border-border-default"
-                        )}
-                    >
-                        {isAuthenticated ? "Mi Lista" : "Iniciar Sesión"}
-                    </Link>
+                        <Link
+                            href={isAuthenticated ? "/mi-lista" : "/iniciar-sesion"}
+                            className={clsx(
+                                "inline-flex h-12 items-center rounded-lg px-5",
+                                "bg-surface-light/10 border border-surface-light/20 text-text-light text-body-md font-medium",
+                                "hover:bg-surface-light/15 active:scale-[0.98]",
+                                "transition-[background-color,transform] duration-fast",
+                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-overlay-dark"
+                            )}
+                        >
+                            {isAuthenticated ? "Mi lista" : "Iniciar sesión"}
+                        </Link>
+                    </div>
                 </div>
             </div>
         </section>

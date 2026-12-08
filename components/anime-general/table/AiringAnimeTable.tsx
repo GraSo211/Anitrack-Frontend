@@ -23,14 +23,14 @@ export default async function AiringAnimeTable() {
 
     if (!animesRaw || animesRaw.length === 0) {
         return (
-            <div className="w-full rounded-lg shadow-lg p-6 text-center">
-                <h2 className="font-bold text-3xl mb-4 text-text-primary">
-                    Animes en emisión
+            <div className="container">
+                <h2 className="text-heading-xl text-text-primary">
+                    En emisión esta semana
                 </h2>
-                <p className="text-status-error">
+                <p className="mt-3 text-body-md text-status-error">
                     No se pudieron cargar los animes en emisión.
                 </p>
-                <p className="text-sm text-text-secondary mt-2">
+                <p className="mt-1 text-body-sm text-text-secondary">
                     Intentá nuevamente más tarde.
                 </p>
             </div>
@@ -40,15 +40,18 @@ export default async function AiringAnimeTable() {
     const animes = convertTodayEmision(animesRaw);
 
     return (
-        <div className="w-full relative rounded-lg bg-bg-secondary border border-border-default shadow-lg p-6 flex flex-col items-center">
-            <h2 className="text-heading-xl font-bold text-text-primary mb-1">
-                Animes{" "}
-                <span className="gradient-text">en emisión</span>
-            </h2>
-            <p className="mb-2 text-body-sm text-text-secondary">
-                Seguí los estrenos semanales de tus series favoritas
-            </p>
-            <AnimeWeek animes={animes} />
+        <div className="container">
+            <div className="mb-6">
+                <h2 className="text-heading-xl text-text-primary">
+                    En emisión esta semana
+                </h2>
+                <p className="mt-1 text-body-md text-text-secondary">
+                    Qué episodio sale cada día, a tu hora local
+                </p>
+            </div>
+            <div className="rounded-2xl bg-bg-secondary border border-border-default p-4 sm:p-6">
+                <AnimeWeek animes={animes} />
+            </div>
         </div>
     );
 }

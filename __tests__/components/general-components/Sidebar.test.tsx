@@ -29,7 +29,7 @@ describe('Sidebar Component', () => {
 
     render(<Sidebar />);
 
-    expect(screen.getByText('Iniciar Sesión')).toBeInTheDocument();
+    expect(screen.getByText('Iniciar sesión')).toBeInTheDocument();
     expect(screen.getByText('Animes')).toBeInTheDocument();
   });
 
@@ -51,7 +51,7 @@ describe('Sidebar Component', () => {
 
     render(<Sidebar />);
 
-    const loginLink = screen.getByText('Iniciar Sesión');
+    const loginLink = screen.getByText('Iniciar sesión');
     const animesLink = screen.getByText('Animes');
 
     expect(loginLink.closest('a')).toHaveAttribute('href', '/iniciar-sesion');

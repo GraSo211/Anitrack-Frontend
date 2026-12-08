@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import AnimeCard from "./AnimeCard";
+import AnimeCard from "@/components/anime-general/horizontal-list/AnimeCard";
 import { AnimeCard as AnimeCardType } from "@/types/anime/Anime";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
@@ -12,8 +12,9 @@ import { FiPause, FiPlay } from "react-icons/fi";
 
 interface Props {
     animes: AnimeCardType[],
+    title: string,
 }
-export default function AnimeListCarousel({ animes }: Props) {
+export default function AnimeListCarousel({ animes, title }: Props) {
     const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
     const [isAutoplaying, setIsAutoplaying] = useState(true);
     const [reducedMotion, setReducedMotion] = useState(false);
@@ -48,20 +49,20 @@ export default function AnimeListCarousel({ animes }: Props) {
 
     return (
         <div className="max-w-full min-w-0">
+            <div className="flex items-center justify-between gap-4 mb-4">
+                <h2 className="text-heading-md text-text-primary">{title}</h2>
             {!reducedMotion && (
-            <div className="flex justify-end mb-1">
                 <button
                     type="button"
                     onClick={toggleAutoplay}
                     aria-pressed={isAutoplaying && !reducedMotion}
                     aria-label={isAutoplaying && !reducedMotion ? "Pausar carrusel" : "Reanudar carrusel"}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-bg-tertiary border border-border-default px-2 py-1 text-caption font-medium text-text-secondary hover:text-text-primary hover:bg-bg-quaternary focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary transition-colors"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60 transition-colors duration-fast"
                 >
-                    {isAutoplaying && !reducedMotion ? <FiPause aria-hidden="true" /> : <FiPlay aria-hidden="true" />}
-                    {isAutoplaying && !reducedMotion ? "Pausar" : "Reproducir"}
+                    {isAutoplaying && !reducedMotion ? <FiPause className="w-4 h-4" aria-hidden="true" /> : <FiPlay className="w-4 h-4" aria-hidden="true" />}
                 </button>
-            </div>
             )}
+            </div>
             <Swiper
                 className="anime-carousel"
                 onSwiper={setSwiperInstance}

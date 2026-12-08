@@ -86,3 +86,8 @@ export const getDateNumberForDay = (key: DayKey): number => {
     target.setDate(target.getDate() + diff);
     return target.getDate();
 };
+
+export const daysStartingToday = (): AiringDay[] => {
+    const start = DAY_ORDER.indexOf(todayKey());
+    return Array.from({ length: 7 }, (_, i) => keyToDay(DAY_ORDER[(start + i) % 7]));
+};

@@ -15,10 +15,10 @@ export default async function AnimeCategories() {
     const comedyAnimes: AnimeCard[] | null = await getAnimesByGenre(10,"Comedy");
     const sliceOfLifeAnimes: AnimeCard[] | null = await getAnimesByGenre(10,"Slice of Life");
     return (
-        <div className="mx-auto w-full max-w-none sm:max-w-xl md:max-w-3xl lg:max-w-4xl xl:max-w-7xl px-4 sm:px-6 lg:px-8 min-w-0">
-            {seasonTrendAnimes && <AnimeList category={seasonTrendAnimes} title="Lo más popular de la Temporada" />}
+        <div className="container flex flex-col gap-16 min-w-0">
+            {seasonTrendAnimes && <AnimeList category={seasonTrendAnimes} title="Lo más popular de la temporada" />}
 
-            {upcomingAnimes && <AnimeList category={upcomingAnimes} title="Estrenos más Esperados" />}
+            {upcomingAnimes && <AnimeList category={upcomingAnimes} title="Estrenos más esperados" />}
 
             <DiscoverSection />
 

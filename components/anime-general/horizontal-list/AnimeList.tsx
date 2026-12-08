@@ -1,6 +1,6 @@
 import React from "react";
 import { AnimeCard as AnimeCardType } from "@/types/anime/Anime";
-import AnimeListCarousel from "./AnimeListCarousel";
+import AnimeListCarousel from "@/components/anime-general/horizontal-list/AnimeListCarousel";
 
 
 interface Props{
@@ -10,11 +10,8 @@ interface Props{
 export default function AnimeList({ category, title }: Props) {
 
     return (
-        <div className="my-2 flex flex-col w-full items-center">
-            <h2 className="text-xl 2xl:text-2xl self-start font-bold mb-2">{title}</h2>
-            <div className="w-full ">
-                <AnimeListCarousel animes={category} />
-            </div>
-        </div>
+        <section className="flex flex-col w-full min-w-0">
+            <AnimeListCarousel animes={category} title={title} />
+        </section>
     );
 }

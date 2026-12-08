@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { ViewTransition } from "react";
 import { clsx } from "clsx";
-import { FiPlay } from "react-icons/fi";
 
 interface AnimeCardProps {
   anime: AnimeCardType;
@@ -67,10 +66,10 @@ export default function AnimeCard({
       className={clsx(
         "group relative flex flex-col",
         "rounded-xl overflow-hidden",
-        "bg-bg-secondary border border-border-default shadow-sm",
-        "transition-all duration-normal ease-spring",
-        "hover:border-accent-primary/40 hover:shadow-lg",
-        "focus-within:border-accent-primary focus-within:shadow-glow",
+        "bg-bg-secondary border border-border-default",
+        "transition-colors duration-fast",
+        "hover:border-border-strong",
+        "focus-within:border-accent-primary",
         className
       )}
     >
@@ -91,52 +90,21 @@ export default function AnimeCard({
             alt={`Portada de ${title}`}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
-            className={clsx(
-              "object-cover transition-transform duration-slower ease-out",
-              "group-hover:scale-105"
-            )}
+            className="object-cover"
           />
         </ViewTransition>
-
-        {/* Hover Overlay with Gradient */}
-        <div
-          className={clsx(
-            "absolute inset-0",
-            "bg-gradient-to-t from-overlay-dark/90 via-overlay-dark/30 to-transparent",
-            "opacity-0 group-hover:opacity-100",
-            "transition-opacity duration-normal",
-            "flex items-end justify-center pb-4"
-          )}
-          aria-hidden="true"
-        >
-          {/* Quick Action Button */}
-          <span
-            className={clsx(
-              "inline-flex items-center gap-2",
-              "px-4 py-2 rounded-full",
-              "bg-accent-primary text-text-light",
-              "text-caption font-medium",
-              "transform translate-y-2 opacity-0",
-              "group-hover:translate-y-0 group-hover:opacity-100",
-              "transition-all duration-normal ease-out"
-            )}
-          >
-            <FiPlay className="w-3.5 h-3.5" />
-            Ver detalles
-          </span>
-        </div>
 
         {/* Progress Bar */}
         {progressPercent !== null && (
           <div
             className={clsx(
               "absolute bottom-0 left-0 right-0",
-              "h-1 bg-overlay-dark/50 backdrop-blur-sm"
+              "h-1 bg-overlay-dark/60"
             )}
           >
             <div
               className={clsx(
-                "h-full transition-all duration-slow ease-out",
+                "h-full",
                 isComplete ? "bg-status-success" : "bg-accent-primary"
               )}
               style={{ width: `${progressPercent}%` }}
@@ -154,7 +122,7 @@ export default function AnimeCard({
               "font-medium line-clamp-2 leading-snug",
               "text-text-primary",
               "transition-colors duration-fast",
-              "group-hover/title:text-accent-primary"
+              "group-hover/title:text-accent-ink"
             )}
             title={title}
           >

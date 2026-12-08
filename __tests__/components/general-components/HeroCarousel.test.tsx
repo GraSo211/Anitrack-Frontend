@@ -37,16 +37,16 @@ describe('HeroCarousel Component', () => {
     it('should render title and action links', () => {
         render(<HeroCarousel images={['https://res.cloudinary.com/test/hero-1.jpg']} />);
 
-        expect(screen.getByText('ANITRACK')).toBeInTheDocument();
-        expect(screen.getByText('Comenzar a Trackear')).toBeInTheDocument();
-        expect(screen.getByText('Iniciar Sesión')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tus series de la temporada, episodio por episodio');
+        expect(screen.getByText('Explorar animes').closest('a')).toHaveAttribute('href', '/animes');
+        expect(screen.getByText('Iniciar sesión').closest('a')).toHaveAttribute('href', '/iniciar-sesion');
     });
 
     it('should replace login link with Mi Lista when authenticated', () => {
         render(<HeroCarousel images={['https://res.cloudinary.com/test/hero-1.jpg']} isAuthenticated />);
 
-        expect(screen.getByText('Mi Lista')).toBeInTheDocument();
-        expect(screen.queryByText('Iniciar Sesión')).not.toBeInTheDocument();
+        expect(screen.getByText('Mi lista').closest('a')).toHaveAttribute('href', '/mi-lista');
+        expect(screen.queryByText('Iniciar sesión')).not.toBeInTheDocument();
     });
 
     it('should render the images provided', () => {
@@ -63,7 +63,8 @@ describe('HeroCarousel Component', () => {
     it('should render placeholder when no images', () => {
         const { container } = render(<HeroCarousel images={[]} />);
 
-        expect(screen.getByText('ANITRACK')).toBeInTheDocument();
-        expect(container.querySelector('.bg-linear-to-b')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+        expect(container.querySelector('.hero-fallback')).toBeInTheDocument();
+        expect(screen.queryByRole('img')).not.toBeInTheDocument();
     });
 });

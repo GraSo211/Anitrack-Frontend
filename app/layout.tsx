@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/general-components/Header/Header";
 import Footer from "../components/general-components/Footer";
-import { Montserrat } from "next/font/google";
+import { JetBrains_Mono, Montserrat } from "next/font/google";
 import SideBar from "@/components/general-components/Sidebar";
 import { getSiteUrl } from "@/utils/siteUrl";
 import { openGraph } from "@/utils/openGraph";
@@ -13,7 +13,14 @@ const montserrat = Montserrat({
   variable: "--font-montserrat",
 });
 
-const SITE_DESCRIPTION = "Lleva el control de tus animes vistos, descubre los estrenos de la temporada y organiza tu lista de pendientes en un solo lugar. ¡Regístrate y personaliza tu perfil!";
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500"],
+  variable: "--font-jetbrains-mono",
+});
+
+const SITE_DESCRIPTION = "Lleva el control de tus animes vistos, descubre los estrenos de la temporada y organiza tu lista de pendientes en un solo lugar. Regístrate y personaliza tu perfil.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -41,8 +48,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F6F2" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
+    { media: "(prefers-color-scheme: dark)", color: "#111112" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -63,7 +70,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${montserrat.variable} ${montserrat.className} antialiased grid grid-rows-[auto_1fr_auto] min-h-dvh bg-bg text-text`}
+        className={`${montserrat.variable} ${jetbrainsMono.variable} ${montserrat.className} antialiased grid grid-rows-[auto_1fr_auto] min-h-dvh bg-bg text-text`}
       >
         {/* Skip link for accessibility */}
         <a href="#main-content" className="skip-link">

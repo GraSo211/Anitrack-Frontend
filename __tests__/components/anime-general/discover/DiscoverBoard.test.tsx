@@ -39,7 +39,7 @@ describe("DiscoverBoard", () => {
         render(<DiscoverBoard popular={popular} topRated={topRated} />);
 
         fireEvent.click(screen.getByRole("button", { name: /Popular Dos/ }));
-        fireEvent.click(screen.getByRole("tab", { name: /Mejores Valorados/ }));
+        fireEvent.click(screen.getByRole("tab", { name: /Mejor valorados/ }));
 
         expect(screen.getByRole("heading", { level: 3, name: "Mejor Uno" })).toBeInTheDocument();
         expect(screen.getByText("#1 Destacado")).toBeInTheDocument();

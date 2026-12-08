@@ -10,16 +10,25 @@ export default function AiringSwitch({ onChange }: { onChange?: (value: string) 
   };
 
 
+  const buttonClass = (active: boolean) => `
+    relative z-10 h-8 px-3 rounded-lg text-caption font-medium whitespace-nowrap
+    transition-colors duration-fast
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60
+    ${active ? "text-text-primary" : "text-text-tertiary hover:text-text-secondary"}
+  `;
+
   return (
     <div
       role="group"
       aria-label="Filtrar calendario"
-      className="relative flex w-fit p-1 bg-bg-tertiary rounded-xl shadow-inner border border-border-default"
+      className="relative grid grid-cols-2 w-fit p-1 bg-bg-primary rounded-xl border border-border-default"
     >
       <div
+        aria-hidden="true"
         className={`
-          absolute top-1 bottom-1 rounded-lg bg-accent-primary/20 transition-all duration-300 ease-out
-          ${selected === "all" ? "left-1 right-[50%]" : "left-[50%] right-1"}
+          absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-bg-quaternary
+          transition-transform duration-normal
+          ${selected === "all" ? "translate-x-0" : "translate-x-full"}
         `}
       />
 
@@ -27,10 +36,7 @@ export default function AiringSwitch({ onChange }: { onChange?: (value: string) 
         type="button"
         aria-pressed={selected === "all"}
         onClick={() => handleSelect("all")}
-        className={`
-          relative text-xs z-10 px-2 py-2 min-h-9 min-w-[4.5rem] rounded-lg transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary
-          ${selected === "all" ? "text-text-primary" : "text-text-tertiary"}
-        `}
+        className={buttonClass(selected === "all")}
       >
         Todos los animes
       </button>
@@ -39,10 +45,7 @@ export default function AiringSwitch({ onChange }: { onChange?: (value: string) 
         type="button"
         aria-pressed={selected === "following"}
         onClick={() => handleSelect("following")}
-        className={`
-          relative text-xs z-10 px-2 py-2 min-h-9 min-w-[4.5rem] rounded-lg transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary
-          ${selected === "following" ? "text-text-primary" : "text-text-tertiary"}
-        `}
+        className={buttonClass(selected === "following")}
       >
         Animes que sigo
       </button>

@@ -25,7 +25,7 @@ export default function EmptyState({
       )}
     >
       {icon && <div className="text-text-muted">{icon}</div>}
-      <p className="text-body-md font-semibold text-text-primary">{title}</p>
+      <p className="text-body-md font-medium text-text-primary">{title}</p>
       {description && <p className="max-w-sm text-body-sm text-text-secondary">{description}</p>}
       {action}
     </div>

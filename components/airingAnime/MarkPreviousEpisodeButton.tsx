@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CiCircleCheck } from "react-icons/ci";
+import { FiCheck } from "react-icons/fi";
 import { addAnimeToList } from "@/actions/anime-list/addAnimeToList";
 import { modifyAnimeToList } from "@/actions/anime-list/modifyAnimeToList";
 
@@ -74,10 +74,10 @@ export default function MarkPreviousEpisodeButton({
                     ? `Al día con el episodio ${target}`
                     : `Marcar episodio ${target} como visto`
             }
-            className={`reveal-on-hover inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-semibold backdrop-blur-sm transition-all ${
+            className={`reveal-on-hover inline-flex items-center gap-1 rounded-md px-2 py-1 text-caption font-medium transition-[background-color,opacity,transform] duration-fast ${
                 upToDate
-                    ? "bg-status-success/90 text-text-light cursor-default"
-                    : "bg-accent-primary/90 text-text-light hover:bg-accent-primary-hover cursor-pointer active:scale-95"
+                    ? "bg-overlay-dark/80 text-status-success cursor-default"
+                    : "bg-accent-primary text-text-light hover:bg-accent-primary-hover cursor-pointer active:scale-[0.97]"
             } ${marking ? "opacity-60" : ""} ${
                 feedback === "success"
                     ? "animate-pop"
@@ -109,7 +109,7 @@ export default function MarkPreviousEpisodeButton({
                     />
                 </svg>
             ) : (
-                <CiCircleCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <FiCheck className="w-3.5 h-3.5" aria-hidden="true" />
             )}
             {upToDate ? `EP ${target} visto` : `Marcar EP ${target}`}
         </button>

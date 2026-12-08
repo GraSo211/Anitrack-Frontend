@@ -19,15 +19,15 @@ interface HeaderProps {
 
 const navLinks = [
   { href: "/animes", label: "Animes" },
-  { href: "/en-emision", label: "En Emisión" },
+  { href: "/en-emision", label: "En emisión" },
 ];
 
 /**
  * Header Component - Anitrack Design System v2.0
  *
  * Navegación principal con:
- * - Efecto glassmorphism
- * - Altura consistente (72px)
+ * - Barra sólida
+ * - Altura consistente (64px)
  * - Search integrado
  * - Accesibilidad completa (ARIA)
  */
@@ -44,8 +44,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: HeaderP
       className={clsx(
         "sticky top-0 z-50 w-full",
         "border-b border-border-default",
-        "glass",
-        "transition-colors duration-slow ease-default"
+        "bg-bg-primary"
       )}
       role="banner"
     >
@@ -56,15 +55,14 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: HeaderP
             <Link
               href="/"
               className={clsx(
-                "text-heading-lg font-bold tracking-tight",
-                "gradient-text",
-                "hover:opacity-90 transition-opacity duration-fast",
+                "text-lg font-semibold leading-none text-text-primary",
+                "hover:opacity-80 transition-opacity duration-fast",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50",
                 "rounded-lg px-2 py-1 -ml-2"
               )}
               aria-label="Anitrack - Inicio"
             >
-              ANITRACK
+              Anitrack
             </Link>
           </div>
 
@@ -86,7 +84,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: HeaderP
                   "px-3 py-2 rounded-lg",
                   "text-body-sm font-medium text-text-secondary",
                   "hover:text-text-primary hover:bg-bg-tertiary",
-                  "transition-all duration-fast ease-out",
+                  "transition-colors duration-fast",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
                 )}
               >
@@ -106,33 +104,32 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: HeaderP
                       "text-body-sm font-medium text-text-primary",
                       "bg-bg-tertiary border border-border-default",
                       "hover:bg-bg-quaternary hover:border-border-strong",
-                      "transition-all duration-fast ease-out",
+                      "transition-colors duration-fast",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
                     )}
                   >
-                    Panel Admin
+                    Panel admin
                   </Link>
                 )}
                 <Link
                   href="/perfil"
                   className={clsx(
                     "ml-2 px-4 py-2 rounded-lg",
-                    "text-body-sm font-medium text-text-primary",
+                    "text-body-sm font-medium",
                     "bg-accent-primary text-text-light",
                     "hover:bg-accent-primary-hover",
-                    "shadow-md hover:shadow-glow",
-                    "transition-all duration-fast ease-out",
+                    "transition-colors duration-fast",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50"
                   )}
                 >
                   Mi Perfil
                 </Link>
-                <Button variant="ghost" size="sm" onClick={logout} className="ml-2">Cerrar Sesión</Button>
+                <Button variant="ghost" size="sm" onClick={logout} className="ml-2">Cerrar sesión</Button>
               </>
             ) : (
               <Link href="/iniciar-sesion" className="ml-2">
                 <Button variant="primary" size="sm">
-                  Iniciar Sesión
+                  Iniciar sesión
                 </Button>
               </Link>
             )}
@@ -154,7 +151,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: HeaderP
                 "p-2.5 rounded-lg",
                 "text-text-secondary hover:text-text-primary",
                 "hover:bg-bg-tertiary",
-                "transition-all duration-fast",
+                "transition-colors duration-fast",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
               )}
             >
