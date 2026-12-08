@@ -2,11 +2,11 @@
 import { Genre } from '@/types/anime/Genre';
 import { Tag } from '@/types/anime/Tag';
 import React, { useState, useRef, useEffect, useId } from "react";
-import { FaTags } from "react-icons/fa";
-import { FiChevronDown } from "react-icons/fi";
-import { RxCross2 } from "react-icons/rx";
-import { TbRating18Plus } from "react-icons/tb";
-import { FaCircleCheck } from "react-icons/fa6";
+
+import { FiCheck, FiChevronDown, FiTag, FiX } from "react-icons/fi";
+
+
+
 
 export interface FiltersProps {
   genres: Genre[] | null;
@@ -115,8 +115,8 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
 
   return (
 
-    <div ref={filterRef} className="flex flex-col gap-3 rounded-xl p-6 mb-4">
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+    <div ref={filterRef} className="flex flex-col gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
 
         {/* GENRES */}
         <div className='flex flex-col gap-1 relative'>
@@ -126,22 +126,22 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
             id={genreTriggerId}
             aria-expanded={openFilter === 'genres'}
             aria-controls={genreListId}
-            className='cursor-pointer w-full bg-bg-tertiary border border-border-default py-1.5 rounded-md items-center justify-between text-text-primary select-none flex gap-1 pr-2 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
+            className='cursor-pointer w-full bg-bg-tertiary border border-border-default h-9 rounded-md items-center justify-between text-text-primary select-none flex gap-1 pr-2 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
             onClick={() => toggleFilter('genres')}
           >
             <span className='flex items-center gap-1'>
               {!genreSelected[0] &&
-                <span className='text-text-tertiary text-sm font-semibold pl-2'>Cualquiera</span>
+                <span className='text-text-tertiary text-sm font-medium pl-2'>Cualquiera</span>
               }
 
               {genreSelected[0] &&
-                <span className='rounded-md bg-bg-quaternary text-sm font-semibold ml-2 px-1'>
+                <span className='rounded-md bg-bg-quaternary text-sm font-medium ml-2 px-1'>
                   {genreSelected[0]}
                 </span>
               }
 
               {genreSelected.length > 1 &&
-                <span className='rounded-md bg-bg-quaternary text-sm font-semibold px-1'>
+                <span className='rounded-md bg-bg-quaternary text-sm font-medium px-1'>
                   +{genreSelected.length - 1}
                 </span>
               }
@@ -154,10 +154,10 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
               id={genreListId}
               role="group"
               aria-labelledby={genreTriggerId}
-              className='absolute top-full mt-1 w-full z-50 bg-bg-secondary border border-border-default flex flex-col gap-2 overflow-scroll max-h-50 rounded-md px-1 py-2 animate-fade-in'
+              className='absolute top-full mt-1 w-full z-50 bg-bg-secondary border border-border-default flex flex-col gap-2 overflow-y-auto shadow-lg max-h-50 rounded-md px-1 py-2 animate-fade-in'
             >
               <div className="flex items-center justify-between px-1">
-                <span className='font-bold text-text-primary'>Géneros</span>
+                <span className='text-body-sm font-medium text-text-primary'>Géneros</span>
                 <button
                   type="button"
                   onClick={() => setOpenFilter(null)}
@@ -172,12 +172,12 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
                   type="button"
                   key={g.name}
                   aria-pressed={genreSelected.includes(g.name)}
-                  className='flex cursor-pointer items-center justify-between gap-2 px-4 hover:bg-accent-primary-subtle text-text-primary rounded-xs p-1 text-left focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset'
+                  className='flex cursor-pointer items-center justify-between gap-2 px-4 hover:bg-bg-tertiary text-text-primary rounded-md p-1 text-left focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset'
                   onClick={() => toggleArrayItem(g.name, genreSelected, setGenres)}
                 >
                   {g.name}
                   {genreSelected.includes(g.name) &&
-                    <FaCircleCheck className="text-accent-primary" aria-hidden="true" />}
+                    <FiCheck className="w-4 h-4 text-accent-ink" aria-hidden="true" />}
                 </button>
               ))}
             </div>
@@ -193,22 +193,22 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
             id={tagTriggerId}
             aria-expanded={openFilter === 'tags'}
             aria-controls={tagListId}
-            className='cursor-pointer w-full bg-bg-tertiary border border-border-default py-1.5 rounded-md items-center justify-between text-text-primary select-none flex gap-1 pr-2 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
+            className='cursor-pointer w-full bg-bg-tertiary border border-border-default h-9 rounded-md items-center justify-between text-text-primary select-none flex gap-1 pr-2 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
             onClick={() => toggleFilter('tags')}
           >
             <span className='flex items-center gap-1'>
               {!tagSelected[0] &&
-                <span className='text-text-tertiary text-sm font-semibold pl-2'>Cualquiera</span>
+                <span className='text-text-tertiary text-sm font-medium pl-2'>Cualquiera</span>
               }
 
               {tagSelected[0] &&
-                <span className='rounded-md bg-bg-quaternary text-sm font-semibold ml-2 px-1'>
+                <span className='rounded-md bg-bg-quaternary text-sm font-medium ml-2 px-1'>
                   {tagSelected[0]}
                 </span>
               }
 
               {tagSelected.length > 1 &&
-                <span className='rounded-md bg-bg-quaternary text-sm font-semibold px-1'>
+                <span className='rounded-md bg-bg-quaternary text-sm font-medium px-1'>
                   +{tagSelected.length - 1}
                 </span>
               }
@@ -221,10 +221,10 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
               id={tagListId}
               role="group"
               aria-labelledby={tagTriggerId}
-              className='absolute top-full mt-1 w-full z-50 bg-bg-secondary border border-border-default flex flex-col gap-2 overflow-scroll max-h-50 rounded-md px-1 py-2 animate-fade-in'
+              className='absolute top-full mt-1 w-full z-50 bg-bg-secondary border border-border-default flex flex-col gap-2 overflow-y-auto shadow-lg max-h-50 rounded-md px-1 py-2 animate-fade-in'
             >
               <div className="flex items-center justify-between px-1">
-                <span className='font-bold text-text-primary'>Tags</span>
+                <span className='text-body-sm font-medium text-text-primary'>Tags</span>
                 <button
                   type="button"
                   onClick={() => setOpenFilter(null)}
@@ -242,13 +242,13 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
                     key={t.name}
                     aria-pressed={tagSelected.includes(t.name)}
                     aria-describedby={descriptionId}
-                    className="group flex cursor-pointer relative items-center justify-between gap-2 px-4 hover:bg-accent-primary-subtle text-text-primary rounded-xs p-1 text-left focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset"
+                    className="group flex cursor-pointer relative items-center justify-between gap-2 px-4 hover:bg-bg-tertiary text-text-primary rounded-md p-1 text-left focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset"
                     onClick={() => toggleArrayItem(t.name, tagSelected, setTags)}
                   >
                     <span>{t.name}</span>
                     <span id={descriptionId} className="sr-only">{t.description}</span>
                     {tagSelected.includes(t.name) &&
-                      <FaCircleCheck className="text-accent-primary shrink-0" aria-hidden="true" />}
+                      <FiCheck className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />}
 
                     <span
                       aria-hidden="true"
@@ -257,21 +257,20 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
                         absolute top-full mt-1 left-0
                         w-full
                         rounded-md
-                        bg-bg-primary/95
-                        backdrop-blur-md
+                        bg-bg-primary border border-border-default
                         text-sm text-text-primary
                         px-3 py-2
                         opacity-0
                         group-hover:opacity-100
                         group-focus-visible:opacity-100
                         focus-visible:opacity-100
-                        transition
+                        transition-opacity duration-fast
                         z-50
                       "
                     >
                       {t.description}
 
-                      {t.isAdult && <TbRating18Plus className='absolute bottom-1 right-1' size={25} color='red'></TbRating18Plus>}
+                      {t.isAdult && <span className='absolute bottom-1 right-1 font-mono text-caption text-status-error'>+18</span>}
                     </span>
                   </button>
                 );
@@ -289,16 +288,16 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
             id={yearTriggerId}
             aria-expanded={openFilter === 'year'}
             aria-controls={yearListId}
-            className='cursor-pointer w-full bg-bg-tertiary border border-border-default py-1.5 rounded-md items-center justify-between text-text-primary select-none flex gap-1 pr-2 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
+            className='cursor-pointer w-full bg-bg-tertiary border border-border-default h-9 rounded-md items-center justify-between text-text-primary select-none flex gap-1 pr-2 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
             onClick={() => toggleFilter('year')}
           >
             <span className='flex items-center gap-1'>
               {!yearSelected &&
-                <span className='text-text-tertiary text-sm font-semibold pl-2'>Cualquiera</span>
+                <span className='text-text-tertiary text-sm font-medium pl-2'>Cualquiera</span>
               }
 
               {yearSelected &&
-                <span className='rounded-md bg-bg-quaternary text-sm font-semibold ml-2 px-1'>
+                <span className='rounded-md bg-bg-quaternary text-sm font-medium ml-2 px-1'>
                   {yearSelected}
                 </span>
               }
@@ -311,19 +310,19 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
               id={yearListId}
               role="group"
               aria-labelledby={yearTriggerId}
-              className='absolute top-full mt-1 w-full z-50 bg-bg-secondary border border-border-default flex flex-col gap-1 overflow-scroll max-h-50 rounded-md px-1 py-2 animate-fade-in'
+              className='absolute top-full mt-1 w-full z-50 bg-bg-secondary border border-border-default flex flex-col gap-1 overflow-y-auto shadow-lg max-h-50 rounded-md px-1 py-2 animate-fade-in'
             >
               {years.map(y => (
                 <button
                   type="button"
                   key={y}
                   aria-pressed={yearSelected === y.toString()}
-                  className='flex cursor-pointer items-center justify-between px-4 hover:bg-accent-primary-subtle text-text-primary rounded-xs p-1 text-left focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset'
+                  className='flex cursor-pointer items-center justify-between px-4 hover:bg-bg-tertiary text-text-primary rounded-md p-1 text-left focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset'
                   onClick={() => setYear(y.toString())}
                 >
                   {y}
                   {yearSelected === y.toString() &&
-                    <FaCircleCheck className="text-accent-primary" aria-hidden="true" />}
+                    <FiCheck className="w-4 h-4 text-accent-ink" aria-hidden="true" />}
                 </button>
               ))}
             </div>
@@ -339,16 +338,16 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
             id={seasonTriggerId}
             aria-expanded={openFilter === 'season'}
             aria-controls={seasonListId}
-            className='cursor-pointer w-full bg-bg-tertiary border border-border-default py-1.5 rounded-md items-center justify-between text-text-primary select-none flex gap-1 pr-2 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
+            className='cursor-pointer w-full bg-bg-tertiary border border-border-default h-9 rounded-md items-center justify-between text-text-primary select-none flex gap-1 pr-2 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
             onClick={() => toggleFilter('season')}
           >
             <span className='flex items-center gap-1'>
               {!seasonSelected &&
-                <span className='text-text-tertiary text-sm font-semibold pl-2'>Cualquiera</span>
+                <span className='text-text-tertiary text-sm font-medium pl-2'>Cualquiera</span>
               }
 
               {seasonSelected &&
-                <span className='rounded-md bg-bg-quaternary text-sm font-semibold ml-2 px-1'>
+                <span className='rounded-md bg-bg-quaternary text-sm font-medium ml-2 px-1'>
                   {seasonSelected}
                 </span>
               }
@@ -368,12 +367,12 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
                   type="button"
                   key={s.value}
                   aria-pressed={seasonSelected === s.value}
-                  className='flex cursor-pointer items-center justify-between px-4 hover:bg-accent-primary-subtle text-text-primary rounded-xs p-1 text-left focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset'
+                  className='flex cursor-pointer items-center justify-between px-4 hover:bg-bg-tertiary text-text-primary rounded-md p-1 text-left focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset'
                   onClick={() => setSeason(s.value)}
                 >
                   {s.label}
                   {seasonSelected === s.value &&
-                    <FaCircleCheck className="text-accent-primary" aria-hidden="true" />}
+                    <FiCheck className="w-4 h-4 text-accent-ink" aria-hidden="true" />}
                 </button>
               ))}
             </div>
@@ -389,16 +388,16 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
             id={statusTriggerId}
             aria-expanded={openFilter === 'status'}
             aria-controls={statusListId}
-            className='cursor-pointer w-full bg-bg-tertiary border border-border-default py-1.5 rounded-md items-center justify-between text-text-primary select-none flex gap-1 pr-2 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
+            className='cursor-pointer w-full bg-bg-tertiary border border-border-default h-9 rounded-md items-center justify-between text-text-primary select-none flex gap-1 pr-2 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
             onClick={() => toggleFilter('status')}
           >
             <span className='flex items-center gap-1'>
               {!statusSelected &&
-                <span className='text-text-tertiary text-sm font-semibold pl-2'>Cualquiera</span>
+                <span className='text-text-tertiary text-sm font-medium pl-2'>Cualquiera</span>
               }
 
               {statusSelected &&
-                <span className='rounded-md bg-bg-quaternary text-sm font-semibold ml-2 px-1'>
+                <span className='rounded-md bg-bg-quaternary text-sm font-medium ml-2 px-1'>
                   {statusSelected}
                 </span>
               }
@@ -418,12 +417,12 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
                   type="button"
                   key={s.value}
                   aria-pressed={statusSelected === s.value}
-                  className='flex cursor-pointer items-center justify-between px-4 hover:bg-accent-primary-subtle text-text-primary rounded-xs p-1 text-left focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset'
+                  className='flex cursor-pointer items-center justify-between px-4 hover:bg-bg-tertiary text-text-primary rounded-md p-1 text-left focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset'
                   onClick={() => setStatus(s.value)}
                 >
                   {s.label}
                   {statusSelected === s.value &&
-                    <FaCircleCheck className="text-accent-primary" aria-hidden="true" />}
+                    <FiCheck className="w-4 h-4 text-accent-ink" aria-hidden="true" />}
                 </button>
               ))}
             </div>
@@ -436,13 +435,13 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
       {/* Selected Filters */}
 
       <div className='flex gap-2 items-center w-fit flex-wrap'>
-        {hasActiveFilters && <FaTags className="text-text-secondary" aria-hidden="true" />}
+        {hasActiveFilters && <FiTag className="w-4 h-4 text-text-tertiary" aria-hidden="true" />}
         {genreSelected.filter((v): v is string => !!v).map((f, index) => (
           <button
             type="button"
             key={index}
             aria-label={`Quitar filtro ${f}`}
-            className="cursor-pointer bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-accent-primary-subtle focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+            className="cursor-pointer bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-bg-quaternary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
             onClick={() => toggleArrayItem(f, genreSelected, setGenres)}
           >
             {f}
@@ -454,7 +453,7 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
             type="button"
             key={index}
             aria-label={`Quitar filtro ${f}`}
-            className="cursor-pointer bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-accent-primary-subtle focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+            className="cursor-pointer bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-bg-quaternary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
             onClick={() => toggleArrayItem(f, tagSelected, setTags)}
           >
             {f}
@@ -465,7 +464,7 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
           <button
             type="button"
             aria-label={`Quitar filtro ${yearSelected}`}
-            className="cursor-pointer bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-accent-primary-subtle focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+            className="cursor-pointer bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-bg-quaternary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
             onClick={() => setYear("")}
           >
             {yearSelected}
@@ -476,7 +475,7 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
           <button
             type="button"
             aria-label={`Quitar filtro ${seasonSelected}`}
-            className="cursor-pointer bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-accent-primary-subtle focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+            className="cursor-pointer bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-bg-quaternary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
             onClick={() => setSeason("")}
           >
             {seasonSelected}
@@ -487,7 +486,7 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
           <button
             type="button"
             aria-label={`Quitar filtro ${statusSelected}`}
-            className="cursor-pointer bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-accent-primary-subtle focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+            className="cursor-pointer bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-bg-quaternary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
             onClick={() => setStatus("")}
           >
             {statusSelected}
@@ -498,10 +497,10 @@ export default function Filters({ genres, tags, genreSelected, tagSelected, year
           (tagSelected.length !== 0 || genreSelected.length !== 0 || yearSelected || seasonSelected || statusSelected) && (
             <button
               type="button"
-              className="cursor-pointer flex justify-center items-center gap-2 bg-bg-tertiary text-text-primary border border-border-default px-2 py-1 rounded-md text-sm hover:bg-accent-primary-subtle focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+              className="cursor-pointer flex justify-center items-center gap-2 text-text-secondary px-2 py-1 rounded-md text-sm hover:text-text-primary hover:bg-bg-tertiary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
               onClick={() => clearAllFilters()}
             >
-              Borrar Todo <RxCross2 aria-hidden="true" />
+              Borrar todo <FiX className="w-4 h-4" aria-hidden="true" />
             </button>
           )
         }

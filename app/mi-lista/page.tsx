@@ -8,6 +8,7 @@ import AnimeListWithFilters from "@/components/anime-general/animeList/AnimeList
 import EmptyState from "@/components/general-components/EmptyState";
 import Link from "next/link";
 import { FiInbox, FiAlertCircle } from "react-icons/fi";
+import { isListStatus } from "@/components/anime-general/animeList/listStatus";
 
 export const metadata: Metadata = {
   title: "Mi lista",
@@ -25,14 +26,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   }
 
   const { status } = await searchParams ?? "";
+  const initialListStatus = isListStatus(status) ? status : null;
 
-  const animeListResult = await getAnimeListEnriched(token, status);
+  const animeListResult = await getAnimeListEnriched(token);
   const genres = await getAllGenres();
   const tags = await getAllTags();
 
   if (!animeListResult) {
     return (
-      <div className="p-6 text-text-primary flex justify-center items-center min-h-[60vh]">
+      <div className="container py-12 flex justify-center items-center min-h-[60vh]">
         <EmptyState
           icon={<FiAlertCircle className="w-10 h-10" />}
           title="Error al cargar tu lista"
@@ -46,15 +48,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
 
   if (animeList.length === 0) {
     return (
-      <div className="p-6 text-text-primary flex justify-center items-center min-h-[60vh]">
+      <div className="container py-12 flex justify-center items-center min-h-[60vh]">
         <EmptyState
           icon={<FiInbox className="w-10 h-10" />}
           title="Tu lista está vacía"
-          description={status ? "No hay animes con ese estado." : "Todavía no agregaste ningún anime a tu lista."}
+          description="Todavía no agregaste ningún anime a tu lista."
           action={
             <Link
               href="/animes"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-body-sm font-medium bg-accent-primary text-text-light hover:bg-accent-primary-hover transition-all duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-body-sm font-medium bg-accent-primary text-text-light hover:bg-accent-primary-hover transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50"
             >
               Explorar animes
             </Link>
@@ -65,8 +67,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   }
 
   return (
-    <div className="p-6 text-text-primary flex justify-center items-center flex-col">
-      <AnimeListWithFilters animeList={animeListResult} genres={genres} tags={tags} />
-    </div>
+    <AnimeListWithFilters
+      animeList={animeListResult}
+      genres={genres}
+      tags={tags}
+      initialListStatus={initialListStatus}
+    />
   );
 }

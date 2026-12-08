@@ -438,7 +438,7 @@ export default function CsvImportPanel({ isOpen, onClose }: CsvImportPanelProps)
   return (
     <>
       <div
-        className="fixed inset-0 z-40 bg-bg-primary/60 backdrop-blur-sm animate-fade-in"
+        className="fixed inset-0 z-40 bg-overlay-dark/60 animate-fade-in"
         onClick={handleClose}
         aria-hidden="true"
       />
@@ -454,14 +454,14 @@ export default function CsvImportPanel({ isOpen, onClose }: CsvImportPanelProps)
         )}
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-border-default">
-          <h2 className="text-heading-md font-semibold text-text-primary">Importar CSV</h2>
+          <h2 className="text-heading-md font-medium text-text-primary">Importar CSV</h2>
           <button
             ref={closeButtonRef}
             onClick={handleClose}
             aria-label="Cerrar importador"
             className={clsx(
               "p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-tertiary",
-              "transition-all duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
+              "transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
             )}
           >
             <RxCross1 className="w-5 h-5" aria-hidden="true" />
@@ -537,7 +537,7 @@ Frieren`}
           {job && (job.phase === "PARSING" || job.phase === "RESOLVING") && (
             <div className="max-w-xl mx-auto py-12 text-center">
               <div className="mx-auto mb-6 h-12 w-12 rounded-full border-4 border-border-default border-t-accent-primary animate-spin" />
-              <p className="text-heading-sm font-semibold text-text-primary">{phaseLabels[job.phase]}</p>
+              <p className="text-heading-sm font-medium text-text-primary">{phaseLabels[job.phase]}</p>
               <p className="text-body-sm text-text-secondary mt-2">
                 {job.progress.total > 0
                   ? `${job.progress.done} de ${job.progress.total} procesados`
@@ -564,7 +564,7 @@ Frieren`}
 
               {derived.readyRows.length > 0 && (
                 <section className="mb-6">
-                  <h3 className="text-heading-sm font-semibold text-text-primary mb-3">Listos para sincronizar</h3>
+                  <h3 className="text-heading-sm font-medium text-text-primary mb-3">Listos para sincronizar</h3>
                   <div className="border border-border-default rounded-lg overflow-hidden max-h-[40vh] overflow-y-auto">
                     {derived.readyRows.map((row) => (
                       <PreviewRowCard
@@ -582,7 +582,7 @@ Frieren`}
 
               {(derived.ambiguousRows.length > 0 || derived.notFoundRows.length > 0) && (
                 <section className="mb-6">
-                  <h3 className="text-heading-sm font-semibold text-text-primary mb-3">
+                  <h3 className="text-heading-sm font-medium text-text-primary mb-3">
                     Pendiente de resolución
                   </h3>
                   <p className="text-body-sm text-text-secondary mb-3">
@@ -628,7 +628,7 @@ Frieren`}
 
               {derived.invalidRows.length > 0 && (
                 <section className="mb-6">
-                  <h3 className="text-heading-sm font-semibold text-text-primary mb-3">
+                  <h3 className="text-heading-sm font-medium text-text-primary mb-3">
                     Con error ({derived.invalidRows.length})
                   </h3>
                   <p className="text-body-sm text-text-secondary mb-3">
@@ -665,16 +665,16 @@ Frieren`}
 
           {job && job.phase === "SYNCING" && (
             <div className="max-w-xl mx-auto py-12 text-center">
-              <div className="mb-4 h-3 w-full rounded-full bg-bg-tertiary overflow-hidden">
+              <div className="mb-4 h-1.5 w-full rounded-full bg-bg-tertiary overflow-hidden">
                 <div
-                  className="h-full bg-accent-primary transition-all duration-normal"
+                  className="h-full origin-left bg-accent-primary transition-transform duration-normal"
                   style={{
-                    width: job.progress.total > 0 ? `${(job.progress.done / job.progress.total) * 100}%` : "0%",
+                    transform: `scaleX(${job.progress.total > 0 ? job.progress.done / job.progress.total : 0})`,
                   }}
                   aria-hidden="true"
                 />
               </div>
-              <p className="text-heading-sm font-semibold text-text-primary">{phaseLabels[job.phase]}</p>
+              <p className="text-heading-sm font-medium text-text-primary">{phaseLabels[job.phase]}</p>
               <p className="text-body-sm text-text-secondary mt-2">
                 {job.progress.done} de {job.progress.total}
               </p>
@@ -692,7 +692,7 @@ Frieren`}
             <div className="max-w-3xl mx-auto">
               <h3
                 className={clsx(
-                  "text-heading-sm font-semibold",
+                  "text-heading-sm font-medium",
                   job.phase === "FAILED" ? "text-status-error" : "text-text-primary"
                 )}
               >
@@ -718,7 +718,7 @@ Frieren`}
 
               {skippedEntries.length > 0 && (
                 <section className="mt-6">
-                  <h4 className="text-body-md font-semibold text-text-primary mb-2">
+                  <h4 className="text-body-md font-medium text-text-primary mb-2">
                     Omitidos ({skippedEntries.length})
                   </h4>
                   <div className="border border-border-default rounded-lg overflow-hidden max-h-[40vh] overflow-y-auto">
@@ -752,7 +752,7 @@ Frieren`}
 
               {derived.invalidRows.length > 0 && (
                 <section className="mt-6">
-                  <h4 className="text-body-md font-semibold text-text-primary mb-2">
+                  <h4 className="text-body-md font-medium text-text-primary mb-2">
                     Con error ({derived.invalidRows.length})
                   </h4>
                   <div className="border border-border-default rounded-lg overflow-hidden max-h-[30vh] overflow-y-auto">
@@ -765,7 +765,7 @@ Frieren`}
 
               {job.counts.failed > 0 && (
                 <section className="mt-6">
-                  <h4 className="text-body-md font-semibold text-text-primary mb-2">Fallidos</h4>
+                  <h4 className="text-body-md font-medium text-text-primary mb-2">Fallidos</h4>
                   <div className="border border-border-default rounded-lg overflow-hidden max-h-[30vh] overflow-y-auto">
                     {derived.problemRows.map((row) => (
                       <div
@@ -774,7 +774,7 @@ Frieren`}
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-body-sm font-medium text-text-primary">{row.title}</span>
-                          <span className={clsx("text-caption px-2 py-0.5 rounded-full", statusClasses[row.status])}>
+                          <span className={clsx("text-caption px-2 py-0.5 rounded-md", statusClasses[row.status])}>
                             {statusLabels[row.status]}
                           </span>
                         </div>
@@ -793,7 +793,7 @@ Frieren`}
 
               {(derived.ambiguousRows.length > 0 || derived.notFoundRows.length > 0) && (
                 <section className="mt-6">
-                  <h4 className="text-body-md font-semibold text-text-primary mb-2">Sin resolver</h4>
+                  <h4 className="text-body-md font-medium text-text-primary mb-2">Sin resolver</h4>
                   <div className="border border-border-default rounded-lg overflow-hidden max-h-[30vh] overflow-y-auto">
                     {derived.ambiguousRows.map((row) => (
                       <ResolutionRowCard
@@ -870,7 +870,7 @@ function ErrorRowCard({ row }: { row: PreviewRow }) {
           <p className="text-body-sm font-medium text-text-primary truncate">{row.title}</p>
           <p className="text-caption text-text-muted">Fila {row.rowNumber}</p>
         </div>
-        <span className={clsx("shrink-0 text-caption px-2 py-0.5 rounded-full", statusClasses[row.status])}>
+        <span className={clsx("shrink-0 text-caption px-2 py-0.5 rounded-md", statusClasses[row.status])}>
           {statusLabels[row.status]}
         </span>
       </div>
@@ -881,9 +881,9 @@ function ErrorRowCard({ row }: { row: PreviewRow }) {
 
 function SummaryPill({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex items-center gap-2 rounded-full border border-border-default bg-bg-tertiary px-3 py-1.5">
+    <div className="flex items-center gap-2 rounded-lg border border-border-default bg-bg-tertiary px-3 py-1.5">
       <span className="text-caption text-text-secondary">{label}</span>
-      <span className="text-body-sm font-semibold text-text-primary">{value}</span>
+      <span className="text-body-sm font-medium text-text-primary">{value}</span>
     </div>
   );
 }
@@ -912,7 +912,7 @@ function PreviewRowCard({ row, deselectedSeasonIds, overwriteMalIds, onSeasonTog
           <p className="text-body-sm font-medium text-text-primary truncate">{row.title}</p>
           <p className="text-caption text-text-muted">Fila {row.rowNumber}</p>
         </div>
-        <span className={clsx("shrink-0 text-caption px-2 py-0.5 rounded-full", statusClasses[row.status])}>
+        <span className={clsx("shrink-0 text-caption px-2 py-0.5 rounded-md", statusClasses[row.status])}>
           {statusLabels[row.status]}
         </span>
       </div>
@@ -953,7 +953,7 @@ function SeasonRow({ season, included, overwrite }: SeasonRowProps) {
           <p className="text-body-sm font-medium text-text-primary line-clamp-1">{season.title}</p>
         </div>
         <div className="flex items-center gap-2 mt-1">
-          <span className={clsx("text-caption px-2 py-0.5 rounded-full", actionClasses[season.action])}>
+          <span className={clsx("text-caption px-2 py-0.5 rounded-md", actionClasses[season.action])}>
             {actionLabels[season.action]}
           </span>
           <span className="text-caption text-text-secondary">
@@ -1037,7 +1037,7 @@ function ResolutionRowCard({
           <p className="text-body-sm font-medium text-text-primary truncate">{row.title}</p>
           <p className="text-caption text-text-muted">Fila {row.rowNumber}</p>
         </div>
-        <span className={clsx("shrink-0 text-caption px-2 py-0.5 rounded-full", statusClasses[row.status])}>
+        <span className={clsx("shrink-0 text-caption px-2 py-0.5 rounded-md", statusClasses[row.status])}>
           {statusLabels[row.status]}
         </span>
       </div>
