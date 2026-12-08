@@ -25,8 +25,8 @@ describe("refreshAnimeTranslation", () => {
     });
 
     it("expira los caches pendientes cuando la traducción ya está lista", async () => {
-        cachedById.mockResolvedValue({ id: 21, descriptionTranslationPending: true });
-        cachedByMal.mockResolvedValue({ id: 21, descriptionTranslationPending: true });
+        cachedById.mockResolvedValue({ id: 21, description: "A boy", descriptionTranslationPending: true });
+        cachedByMal.mockResolvedValue({ id: 21, description: "A boy", descriptionTranslationPending: true });
         (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ descriptionTranslated: true }) });
 
         await expect(refreshAnimeTranslation(21, 5)).resolves.toBe(true);
@@ -37,7 +37,7 @@ describe("refreshAnimeTranslation", () => {
     });
 
     it("no expira nada si la traducción sigue sin estar", async () => {
-        cachedById.mockResolvedValue({ id: 21, descriptionTranslationPending: true });
+        cachedById.mockResolvedValue({ id: 21, description: "A boy", descriptionTranslationPending: true });
         (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ descriptionTranslated: false }) });
 
         await expect(refreshAnimeTranslation(21, null)).resolves.toBe(false);
@@ -55,10 +55,18 @@ describe("refreshAnimeTranslation", () => {
 
     it("ignora el cache por MAL id si es de otro anime", async () => {
         cachedById.mockResolvedValue({ id: 21, descriptionTranslationPending: false });
-        cachedByMal.mockResolvedValue({ id: 99, descriptionTranslationPending: true });
+        cachedByMal.mockResolvedValue({ id: 99, description: "A boy", descriptionTranslationPending: true });
 
         await expect(refreshAnimeTranslation(21, 5)).resolves.toBe(false);
         expect(updateTagMock).not.toHaveBeenCalled();
+    });
+
+    it("trata como pendiente una copia cacheada sin el campo (respuesta del backend anterior)", async () => {
+        cachedById.mockResolvedValue({ id: 21, description: "A boy", descriptionTranslated: false });
+        (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ descriptionTranslated: true }) });
+
+        await expect(refreshAnimeTranslation(21, null)).resolves.toBe(true);
+        expect(updateTagMock).toHaveBeenCalledWith("anime:a-21");
     });
 
     it("rechaza ids inválidos", async () => {
@@ -68,7 +76,7 @@ describe("refreshAnimeTranslation", () => {
     });
 
     it("devuelve false si el backend falla", async () => {
-        cachedById.mockResolvedValue({ id: 21, descriptionTranslationPending: true });
+        cachedById.mockResolvedValue({ id: 21, description: "A boy", descriptionTranslationPending: true });
         (global.fetch as jest.Mock).mockRejectedValue(new Error("down"));
         jest.spyOn(console, "error").mockImplementation(() => {});
 

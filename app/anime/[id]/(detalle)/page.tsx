@@ -24,6 +24,7 @@ import TagList from "@/components/anime/TagList";
 import CharactersPreview from "@/components/anime/people/CharactersPreview";
 import StaffPreview from "@/components/anime/people/StaffPreview";
 import { canonicalAnimePath } from "@/utils/animeCanonical";
+import { isTranslationPending } from "@/utils/translationPending";
 
 interface Props {
     params: Promise<{ id: string }>;
@@ -180,7 +181,7 @@ export default async function page({ params }: Props) {
                                             description={anime.description}
                                             original={anime.descriptionTranslated ? anime.descriptionOriginal : undefined}
                                             translationPending={
-                                                anime.descriptionTranslationPending
+                                                isTranslationPending(anime)
                                                     ? { anilistId: anime.id, malId: anime.malId }
                                                     : undefined
                                             }

@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 
 import { animeCacheTag } from "@/utils/animeCacheTag";
+import { isTranslationPending } from "@/utils/translationPending";
 
 import { getAnimeById } from "./getAnimeById";
 import { getAnimeByMalId } from "./getAnimeByMalId";
@@ -24,12 +25,12 @@ export async function refreshAnimeTranslation(anilistId: number, malId: number |
         // can't be used to force regenerations of pages that are already fine.
         const staleTags: string[] = [];
         const cachedByAnilist = await getAnimeById(anilistId);
-        if (cachedByAnilist?.descriptionTranslationPending) {
+        if (cachedByAnilist && isTranslationPending(cachedByAnilist)) {
             staleTags.push(animeCacheTag("a", anilistId));
         }
         if (isValidId(malId)) {
             const cachedByMal = await getAnimeByMalId(malId);
-            if (cachedByMal?.id === anilistId && cachedByMal.descriptionTranslationPending) {
+            if (cachedByMal?.id === anilistId && isTranslationPending(cachedByMal)) {
                 staleTags.push(animeCacheTag("m", malId));
             }
         }
