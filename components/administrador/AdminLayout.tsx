@@ -17,6 +17,7 @@ export default function AdminLayout() {
                         <li className='text-sm text-text-secondary hover:text-text-primary cursor-pointer' ><button className='focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50 rounded' onClick={() => setSelector("dashboard")}>Dashboard</button></li>
                         <li className='text-sm text-text-secondary hover:text-text-primary cursor-pointer'><button className='focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50 rounded' onClick={() => setSelector("hero")}>Hero Images</button></li>
                         <li className='text-sm text-text-secondary hover:text-text-primary cursor-pointer'><button className='focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50 rounded' onClick={() => setSelector("users")}>Usuarios</button></li>
+                        <li className='text-sm text-text-secondary hover:text-text-primary cursor-pointer'><button className='focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50 rounded' onClick={() => setSelector("airing")}>En emisión</button></li>
                         <li className='text-sm text-text-secondary hover:text-text-primary cursor-pointer'><button className='focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50 rounded' onClick={() => setSelector("configuration")}>Configuracion</button></li>
                     </ul>
                 </div>
