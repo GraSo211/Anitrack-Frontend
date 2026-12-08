@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 
 export default function page() {
     return (
-        <div className="min-h-[calc(100dvh-var(--header-height))] w-full flex items-center justify-center px-4 py-10">
-            <div className="w-full max-w-md rounded-2xl border border-border-default bg-bg-secondary p-8 shadow-xl">
+        <div className="min-h-[calc(100dvh-var(--header-height))] w-full flex items-center justify-center px-4 py-12">
+            <div className="w-full max-w-md rounded-2xl border border-border-default bg-bg-secondary p-6 sm:p-8">
                 <LoginForm />
             </div>
         </div>
