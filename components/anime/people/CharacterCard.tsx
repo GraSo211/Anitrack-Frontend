@@ -22,7 +22,7 @@ export default function CharacterCard({ character, showRole = false }: Props) {
             <div className="flex min-w-0 items-center gap-3">
                 <PersonImage src={character.image} className={IMAGE_SIZE} />
                 <div className="min-w-0">
-                    <p title={character.name} className="line-clamp-2 text-sm font-semibold text-text-primary">{character.name}</p>
+                    <p title={character.name} className="line-clamp-2 text-sm font-medium text-text-primary">{character.name}</p>
                     {showRole && <p className="text-xs text-text-secondary">{ROLE_LABELS[character.role]}</p>}
                 </div>
             </div>

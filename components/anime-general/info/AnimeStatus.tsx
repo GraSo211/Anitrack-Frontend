@@ -38,7 +38,7 @@ export default function AnimeStatus({
 }: AnimeStatusProps) {
   const statusConfig: Record<string, StatusConfig> = {
     RELEASING: {
-      label: "En Emisión",
+      label: "En emisión",
       className: clsx(
         "bg-anime-releasing-subtle text-anime-releasing border-anime-releasing/30"
       ),
@@ -63,7 +63,7 @@ export default function AnimeStatus({
       ),
     },
     HIATUS: {
-      label: "En Pausa",
+      label: "En pausa",
       className: clsx(
         "bg-anime-paused-subtle text-anime-paused border-anime-paused/30"
       ),

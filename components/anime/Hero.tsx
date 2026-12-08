@@ -29,7 +29,7 @@ export default function Hero({ bannerImage, title, colorBg }: Props) {
             {!bannerImage && colorBg && (
                 <>
                     <div
-                        className="absolute -inset-[10%] animate-breathe pointer-events-none"
+                        className="absolute -inset-[10%] pointer-events-none"
                         style={{
                             background: `radial-gradient(60% 70% at 30% 30%, ${colorBg}, transparent 70%)`,
                         }}

@@ -29,7 +29,10 @@ const toPlainText = (html: string) =>
     html
         .replace(/<br\s*\/?>/gi, "\n")
         .replace(/<[^>]*>/g, "")
-        .replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (entity) => ENTITIES[entity] ?? entity);
+        .replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (entity) => ENTITIES[entity] ?? entity)
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
 
 export default function DescriptionSection({ description, original, translationPending }: Props) {
     const [showOriginal, setShowOriginal] = useState(false);
@@ -67,12 +70,12 @@ export default function DescriptionSection({ description, original, translationP
     const text = showOriginal && original ? original : description;
 
     return (
-        <section className="bg-bg-secondary border border-border-default rounded-xl p-4 my-2">
-            <div className="text-text-primary leading-relaxed whitespace-pre-line" lang={showOriginal ? "en" : undefined}>
+        <section className="max-w-[72ch]">
+            <div className="text-body-md leading-7 text-text-secondary whitespace-pre-line text-pretty" lang={showOriginal ? "en" : undefined}>
                 {toPlainText(text)}
             </div>
             {original && (
-                <div className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-text-secondary">
+                <div className="mt-3 flex flex-wrap items-center gap-x-2 text-caption text-text-tertiary">
                     <span>{showOriginal ? "Original en inglés" : "Traducción automática"}</span>
                     <span aria-hidden="true">·</span>
                     <button

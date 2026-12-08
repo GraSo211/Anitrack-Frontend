@@ -43,11 +43,13 @@ describe("AnimeExtrasSidebar", () => {
       { site: "YouTube", url: "https://y/2", icon: null, color: "#E50914", language: null },
       { site: "X", url: "https://y/3", icon: null, color: null, language: null },
     ]} />);
-    const [a, b, c] = screen.getAllByRole("link");
+    const links = screen.getAllByRole("link");
+    const [a, b, c] = links.map((l) => l.querySelector("[data-brand-tile]")!);
     expect(a).toHaveClass("text-black"); expect(a).not.toHaveClass("text-white");
     expect(b).toHaveClass("text-white"); expect(b).not.toHaveClass("text-black");
     expect(c).toHaveClass("text-text-primary"); expect(c).not.toHaveClass("text-white");
-    expect(a).toHaveTextContent("(se abre en una pestaña nueva)");
+    expect(a).toHaveStyle({ backgroundColor: "#1CE783" });
+    expect(links[0]).toHaveTextContent("(se abre en una pestaña nueva)");
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
   });

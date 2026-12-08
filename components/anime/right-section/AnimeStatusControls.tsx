@@ -2,19 +2,13 @@
 import { useEffect, useState } from "react";
 import { useAnimeStatus } from "./AnimeStatusContext";
 import { Status } from "@/types/anime/Anime";
-import { FaStar } from "react-icons/fa";
+import { FiStar } from "react-icons/fi";
 import Button from "@/components/general-components/Button";
+import { LIST_STATUS_LABELS as STATUS_LABELS } from "@/components/anime-general/animeList/listStatus";
 
-const STATUS_LABELS: Record<Status, string> = {
-    watching: "Viendo",
-    completed: "Completado",
-    on_hold: "En pausa",
-    dropped: "Abandonado",
-    plan_to_watch: "Pendiente",
-};
 
 const selectBase =
-    "bg-bg-tertiary border border-border-default text-text-primary text-sm rounded px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50 cursor-pointer";
+    "bg-bg-tertiary border border-border-default text-text-primary text-sm rounded-md px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50 cursor-pointer";
 
 export default function AnimeStatusControls() {
     const { status, score, numEpisodes, loading, total, handleAdd, sync } = useAnimeStatus();
@@ -66,7 +60,7 @@ export default function AnimeStatusControls() {
             </div>
 
             <div className="flex items-center gap-2 bg-bg-tertiary border border-border-default px-3 py-1.5 rounded-lg">
-                <FaStar className="text-text-secondary" aria-hidden="true" />
+                <FiStar className="w-4 h-4 text-text-tertiary" aria-hidden="true" />
                 <select
                     value={score}
                     onChange={(e) => {
@@ -86,7 +80,7 @@ export default function AnimeStatusControls() {
             </div>
 
             <div className="flex items-center gap-2 bg-bg-tertiary border border-border-default px-3 py-1.5 rounded-lg">
-                <span className="text-sm text-text-secondary">Episodios Vistos</span>
+                <span className="text-sm text-text-secondary">Episodios vistos</span>
                 <input
                     type="number"
                     value={episodeDraft}

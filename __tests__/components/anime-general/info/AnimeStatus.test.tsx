@@ -3,11 +3,11 @@ import AnimeStatus from '@/components/anime-general/info/AnimeStatus';
 
 describe('AnimeStatus Component', () => {
   it.each([
-    ['RELEASING', 'En Emisión', 'releasing'],
+    ['RELEASING', 'En emisión', 'releasing'],
     ['FINISHED', 'Finalizado', 'finished'],
     ['NOT_YET_RELEASED', 'Próximamente', 'upcoming'],
     ['CANCELLED', 'Cancelado', 'cancelled'],
-    ['HIATUS', 'En Pausa', 'paused'],
+    ['HIATUS', 'En pausa', 'paused'],
   ])('%s se muestra como "%s" con el color de estado %s', (status, label, token) => {
     render(<AnimeStatus status={status} />);
 

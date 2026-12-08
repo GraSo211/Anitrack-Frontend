@@ -21,26 +21,26 @@ export default function EpisodesPanel() {
     };
 
     return (
-        <section className="mt-6 w-full">
-            <div className="flex items-center justify-between gap-4 mb-2">
-                <h2 className="text-2xl font-bold text-text-primary">Episodios</h2>
+        <section className="w-full">
+            <div className="flex items-center justify-between gap-4 mb-3">
+                <h2 className="text-heading-md text-text-primary">Episodios</h2>
 
                 <button
                     type="button"
                     role="switch"
                     aria-checked={consecutive}
                     onClick={toggleConsecutive}
-                    className="flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50 rounded-full"
+                    className="flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50 rounded-md"
                 >
-                    <span className={`w-10 h-5 rounded-full relative transition ${consecutive ? "bg-accent-primary" : "bg-bg-tertiary"}`}>
-                        <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-text-primary transition ${consecutive ? "left-5" : "left-0.5"}`} />
+                    <span className={`w-9 h-5 rounded-full relative border border-border-default transition-colors duration-fast ${consecutive ? "bg-accent-primary" : "bg-bg-tertiary"}`}>
+                        <span className={`absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-surface-light transition-transform duration-fast ${consecutive ? "translate-x-4" : "translate-x-0"}`} />
                     </span>
-                    <span className="text-xs text-text-secondary">Modo consecutivo</span>
+                    <span className="text-caption text-text-secondary">Modo consecutivo</span>
                 </button>
             </div>
 
             {blocks.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-2 mb-2">
+                <div className="flex gap-1 overflow-x-auto pb-2 mb-2">
                     {blocks.map((b, i) => (
                         <Button
                             key={b.start}

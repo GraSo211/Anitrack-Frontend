@@ -17,28 +17,29 @@ export default function RelatedAnime({ relations }: Props) {
     const items = relations.items.slice(0, 6);
 
     return (
-        <section className="flex flex-col justify-center items-center">
-            <h2 className="text-xl font-bold text-text-primary mb-4">Animes relacionados</h2>
+        <section>
+            <h2 className="text-heading-md text-text-primary mb-3">Relacionados</h2>
 
-            <div className="grid grid-cols-2 gap-4 place-content-center w-full max-w-sm">
+            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-3">
                 {items.map((anime) => (
-                    <Link key={anime.relatedMediaId} href={`/anime/a-${anime.relatedMediaId}`} className="group">
-                        <div className="flex flex-col gap-2">
-                            <div className="relative aspect-2/3 overflow-hidden rounded-lg border border-border-default bg-bg-tertiary">
-                                <Image
-                                    src={anime.relatedImage}
-                                    alt={anime.relatedTitle}
-                                    fill
-                                    sizes="160px"
-                                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                                />
-                                <div className="absolute inset-0 bg-bg-primary/20 group-hover:bg-bg-primary/10 transition" />
-                            </div>
-
-                            <p className="text-sm text-center text-text-secondary leading-tight line-clamp-2 group-hover:text-text-primary transition">
-                                {anime.relatedTitle}
-                            </p>
+                    <Link
+                        key={anime.relatedMediaId}
+                        href={`/anime/a-${anime.relatedMediaId}`}
+                        className="group flex flex-col gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
+                    >
+                        <div className="relative aspect-2/3 overflow-hidden rounded-lg border border-border-default bg-bg-tertiary transition-colors duration-fast group-hover:border-border-strong">
+                            <Image
+                                src={anime.relatedImage}
+                                alt={anime.relatedTitle}
+                                fill
+                                sizes="(max-width: 1024px) 25vw, 100px"
+                                className="object-cover"
+                            />
                         </div>
+
+                        <p className="text-caption text-text-secondary leading-4 line-clamp-2 group-hover:text-text-primary transition-colors duration-fast">
+                            {anime.relatedTitle}
+                        </p>
                     </Link>
                 ))}
             </div>

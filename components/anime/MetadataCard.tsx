@@ -12,18 +12,62 @@ interface Props {
     nextAiringEpisode?: { airingAt?: number; episode?: number };
 }
 
-const formatDate = (d?: { day?: number; month?: number; year?: number }) => {
-    if (!d?.day || !d?.month || !d?.year) return "Desconocido";
-    return `${d.day}/${d.month}/${d.year}`;
+const SEASONS: Record<string, string> = {
+    WINTER: "Invierno",
+    SPRING: "Primavera",
+    SUMMER: "Verano",
+    FALL: "Otoño",
 };
 
-const formatAiringDate = (unix?: number) => {
-    if (!unix) return null;
-    return new Date(unix * 1000).toLocaleString("es-AR", {
-        dateStyle: "medium",
-        timeStyle: "short",
+const SOURCES: Record<string, string> = {
+    ORIGINAL: "Original",
+    MANGA: "Manga",
+    LIGHT_NOVEL: "Novela ligera",
+    VISUAL_NOVEL: "Novela visual",
+    VIDEO_GAME: "Videojuego",
+    NOVEL: "Novela",
+    WEB_NOVEL: "Novela web",
+    DOUJINSHI: "Doujinshi",
+    ANIME: "Anime",
+    LIVE_ACTION: "Live action",
+    GAME: "Juego",
+    COMIC: "Cómic",
+    MULTIMEDIA_PROJECT: "Proyecto multimedia",
+    PICTURE_BOOK: "Libro ilustrado",
+    OTHER: "Otro",
+};
+
+const COUNTRIES: Record<string, string> = {
+    JP: "Japón",
+    CN: "China",
+    KR: "Corea del Sur",
+    TW: "Taiwán",
+};
+
+const formatDate = (d?: { day?: number; month?: number; year?: number }) => {
+    if (!d?.day || !d?.month || !d?.year) return "Desconocido";
+    return new Date(d.year, d.month - 1, d.day).toLocaleDateString("es", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
     });
 };
+
+const formatAiringSlot = (unix: number) => {
+    const date = new Date(unix * 1000);
+    const day = date.toLocaleDateString("es", { weekday: "short", day: "numeric", month: "short" });
+    const time = date.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", hour12: false });
+    return `${day} · ${time}`;
+};
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+    return (
+        <div className="flex items-baseline justify-between gap-4 py-2 border-b border-border-subtle last:border-b-0">
+            <dt className="text-text-tertiary">{label}</dt>
+            <dd className="text-right text-text-primary tabular-nums">{value}</dd>
+        </div>
+    );
+}
 
 export default function MetadataCard({
     season,
@@ -38,60 +82,34 @@ export default function MetadataCard({
     endDate,
     nextAiringEpisode,
 }: Props) {
+    const seasonLabel = season && seasonYear ? `${SEASONS[season] ?? season} ${seasonYear}` : null;
+
     return (
-        <div className="bg-bg-secondary rounded-xl p-4 shadow-md border border-border-default space-y-4">
-            <div className="flex flex-wrap gap-2 text-xs">
-                {season && seasonYear && (
-                    <span className="px-2 py-1 rounded bg-accent-primary-subtle text-accent-primary">
-                        {season} {seasonYear}
-                    </span>
-                )}
-                {countryOfOrigin && <span className="px-2 py-1 rounded bg-bg-quaternary text-text-secondary">{countryOfOrigin}</span>}
-                {isAdult && <span className="px-2 py-1 rounded bg-status-error-subtle text-status-error font-semibold">+18 Adulto</span>}
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-text-secondary">
-                <div>
-                    <span className="font-semibold text-text-primary">Estudio</span>
-                    <p>{studio?.toUpperCase() || "Desconocido"}</p>
-                </div>
-
-                <div>
-                    <span className="font-semibold text-text-primary">Fuente</span>
-                    <p>{source || "Desconocida"}</p>
-                </div>
-
-                <div>
-                    <span className="font-semibold text-text-primary">Episodios</span>
-                    <p>{episodes ?? "—"}</p>
-                </div>
-
-                <div>
-                    <span className="font-semibold text-text-primary">Duración</span>
-                    <p>{duration ? `${duration} min` : "—"}</p>
-                </div>
-
-                <div>
-                    <span className="font-semibold text-text-primary">Inicio</span>
-                    <p>{formatDate(startDate)}</p>
-                </div>
-
-                {endDate && (
-                    <div>
-                        <span className="font-semibold text-text-primary">Fin</span>
-                        <p>{formatDate(endDate)}</p>
-                    </div>
-                )}
-            </div>
+        <section>
+            <h2 className="text-heading-md text-text-primary mb-3">Información</h2>
 
             {nextAiringEpisode?.airingAt && (
-                <div className="rounded-lg bg-accent-primary-subtle border border-accent-primary/30 p-3 text-sm">
-                    <span className="font-semibold text-accent-primary">Próximo episodio</span>
-                    <p className="text-text-primary">
-                        <span className="font-semibold">Episodio {nextAiringEpisode.episode} </span>· {formatAiringDate(nextAiringEpisode.airingAt)}
+                <div className="mb-3 rounded-lg bg-bg-tertiary border border-border-default px-3 py-2">
+                    <p className="text-caption text-text-tertiary">Próximo episodio</p>
+                    <p suppressHydrationWarning className="mt-0.5 font-mono text-body-sm text-text-primary tabular-nums">
+                        <span className="text-accent-ink">EP {String(nextAiringEpisode.episode ?? "").padStart(2, "0")}</span>
+                        {" · "}
+                        {formatAiringSlot(nextAiringEpisode.airingAt)}
                     </p>
                 </div>
             )}
-        </div>
+
+            <dl className="text-body-sm">
+                {seasonLabel && <Row label="Temporada" value={seasonLabel} />}
+                <Row label="Estudio" value={studio || "Desconocido"} />
+                <Row label="Fuente" value={source ? SOURCES[source] ?? source : "Desconocida"} />
+                <Row label="Episodios" value={episodes ?? "—"} />
+                <Row label="Duración" value={duration ? `${duration} min` : "—"} />
+                <Row label="Inicio" value={formatDate(startDate)} />
+                {endDate && <Row label="Fin" value={formatDate(endDate)} />}
+                {countryOfOrigin && <Row label="País" value={COUNTRIES[countryOfOrigin] ?? countryOfOrigin} />}
+                {isAdult && <Row label="Clasificación" value={<span className="text-status-error">+18</span>} />}
+            </dl>
+        </section>
     );
 }

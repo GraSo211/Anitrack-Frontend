@@ -1,3 +1,4 @@
+import { FiArrowRight } from "react-icons/fi";
 import Link from "next/link";
 import type { PageResult, StaffMember } from "@/types/anime/AnimeExtras";
 import StaffCard from "@/components/anime/people/StaffCard";
@@ -12,11 +13,12 @@ export default function StaffPreview({ animeId, staff }: Props) {
 
     return (
         <section>
-            <div className="mb-4 flex items-baseline justify-between">
-                <h2 className="text-xl font-bold text-text-primary">Staff</h2>
+            <div className="mb-3 flex items-baseline justify-between">
+                <h2 className="text-heading-md text-text-primary">Staff</h2>
                 {staff.hasNextPage && (
-                    <Link href={`/anime/a-${animeId}/staff`} className="text-sm text-text-secondary hover:text-text-primary">
-                        Ver todos →
+                    <Link href={`/anime/a-${animeId}/staff`} className="inline-flex items-center gap-2 text-body-sm text-text-secondary hover:text-text-primary transition-colors duration-fast">
+                        Ver todos
+                        <FiArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                 )}
             </div>

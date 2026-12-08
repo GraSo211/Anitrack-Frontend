@@ -23,7 +23,7 @@ export default function PeoplePageLayout({ heading, title, animePath, page, hasN
                 <Link href={animePath} className="text-sm text-text-secondary hover:text-text-primary">
                     ← Volver a {title}
                 </Link>
-                <h1 className="mt-2 text-2xl font-bold text-text-primary">{heading}</h1>
+                <h1 className="mt-2 text-heading-lg text-text-primary">{heading}</h1>
             </header>
 
             {children}

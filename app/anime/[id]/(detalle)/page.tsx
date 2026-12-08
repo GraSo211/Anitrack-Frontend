@@ -102,15 +102,15 @@ export default async function page({ params }: Props) {
             />
 
             <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="anime-detail-card mt-48 lg:mt-56 flex flex-col lg:flex-row gap-4 lg:gap-8 bg-bg-secondary border border-border-default rounded-2xl shadow-2xl p-6">
-                    <div className="contents lg:flex lg:flex-col lg:w-80 lg:shrink-0 gap-4">
+                <div className="anime-detail-card mt-48 lg:mt-56 flex flex-col lg:flex-row gap-8 lg:gap-12 bg-bg-secondary border border-border-default rounded-2xl p-6 lg:p-8">
+                    <div className="contents lg:flex lg:flex-col lg:w-72 lg:shrink-0 gap-10">
                         <div className="order-1 lg:order-none flex justify-center lg:justify-start">
                             {anime.coverImage?.extraLarge && (
                                 <CoverImage
                                     src={anime.coverImage.extraLarge}
                                     alt={title || "Desconocido"}
-                                    className="w-72 lg:w-full"
-                                    sizes="(max-width: 1024px) 300px, 320px"
+                                    className="w-60 lg:w-full"
+                                    sizes="(max-width: 1024px) 240px, 288px"
                                     viewTransitionName={`anime-cover-${anime.id}`}
                                 />
                             )}
@@ -151,7 +151,7 @@ export default async function page({ params }: Props) {
                         )}
                     </div>
 
-                    <div className="contents lg:flex lg:flex-col lg:flex-1 lg:min-w-0 gap-4">
+                    <div className="contents lg:flex lg:flex-col lg:flex-1 lg:min-w-0 gap-10">
                         <div className="order-2 lg:order-none min-w-0">
                             <AnimeHeader
                                 title={title}

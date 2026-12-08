@@ -6,9 +6,9 @@ interface Props {
 
 export default function Genres({ genres }: Props) {
   return (
-    <div className='flex gap-1 my-2 flex-wrap'>
+    <div className='flex gap-1.5 mt-4 flex-wrap'>
         {genres.map((genre, index) => 
-            <span key={index} className="bg-bg-tertiary px-2 border border-border-default rounded-2xl font-semibold text-text-secondary">{genre}</span>
+            <span key={index} className="rounded-md border border-border-default px-2 py-1 text-caption text-text-secondary">{genre}</span>
         )}
     
     </div>

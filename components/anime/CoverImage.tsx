@@ -12,7 +12,7 @@ interface Props {
 
 export default function CoverImage({ src, alt, className = "", preload, sizes = "320px", viewTransitionName }: Props) {
     return (
-        <div className={`relative overflow-hidden rounded-xl shadow-xl border border-border-default bg-bg-tertiary aspect-2/3 ${className}`}>
+        <div className={`relative overflow-hidden rounded-xl border border-border-default bg-bg-tertiary aspect-2/3 ${className}`}>
             <ViewTransition name={viewTransitionName}>
                 <Image
                     src={src}
