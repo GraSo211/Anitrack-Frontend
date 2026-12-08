@@ -1,5 +1,6 @@
 import { EnrichedAnimeItem } from "@/actions/anime-list/getAnimeListEnriched";
 import { User } from "@/types/user/User";
+import { LIST_STATUS_LABELS } from "@/components/anime-general/animeList/listStatus";
 
 const MONTH_NAMES = [
   "enero",
@@ -73,32 +74,32 @@ export type StatusDistributionItem = {
 const STATUS_ROWS = [
   {
     status: "watching",
-    label: "Viendo",
+    label: LIST_STATUS_LABELS.watching,
     bgClass: "bg-accent-primary",
     key: "numWatching" as const,
   },
   {
     status: "completed",
-    label: "Completado",
-    bgClass: "bg-status-success",
+    label: LIST_STATUS_LABELS.completed,
+    bgClass: "bg-text-secondary",
     key: "numCompleted" as const,
   },
   {
     status: "on_hold",
-    label: "En espera",
-    bgClass: "bg-status-warning",
+    label: LIST_STATUS_LABELS.on_hold,
+    bgClass: "bg-text-muted",
     key: "numOnHold" as const,
   },
   {
     status: "dropped",
-    label: "Abandonado",
-    bgClass: "bg-status-error",
+    label: LIST_STATUS_LABELS.dropped,
+    bgClass: "bg-text-muted/60",
     key: "numDropped" as const,
   },
   {
     status: "plan_to_watch",
-    label: "Planeado",
-    bgClass: "bg-accent-tertiary",
+    label: LIST_STATUS_LABELS.plan_to_watch,
+    bgClass: "bg-bg-quinary",
     key: "numPlanToWatch" as const,
   },
 ];

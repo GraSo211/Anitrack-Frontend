@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { FiStar } from "react-icons/fi";
 
 export default function ProfileAnimeCard({
   anime,
@@ -16,22 +17,23 @@ export default function ProfileAnimeCard({
   return (
     <Link
       href={`/anime/m-${anime.id}`}
-      className="group block rounded-xl overflow-hidden bg-bg-tertiary border border-border-default hover:border-accent-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30 transition"
+      className="group flex flex-col overflow-hidden rounded-xl border border-border-default bg-bg-tertiary transition-colors duration-fast hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
     >
-      <div className="relative aspect-[2/3] overflow-hidden">
+      <div className="relative aspect-[2/3]">
         <Image
           src={anime.cover}
           alt={`Portada de ${anime.title}`}
           fill
-          sizes="(max-width: 640px) 50vw, 16vw"
-          className="object-cover transition-transform duration-slower group-hover:scale-105"
+          sizes="(max-width: 640px) 33vw, 120px"
+          className="object-cover"
         />
-        <div className="absolute top-2 right-2 rounded-md bg-accent-primary text-text-light text-caption font-bold px-1.5 py-0.5 shadow-md">
+        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded bg-overlay-dark/75 px-1.5 py-0.5 font-mono text-caption leading-4 text-text-light tabular-nums">
+          <FiStar className="h-3 w-3" aria-hidden="true" />
           {anime.score}
-        </div>
+        </span>
       </div>
-      <div className="p-2.5">
-        <h3 className="text-body-sm font-medium text-text-primary line-clamp-2 leading-snug group-hover:text-accent-primary transition">
+      <div className="p-2">
+        <h3 className="text-caption font-medium leading-4 text-text-primary line-clamp-2">
           {anime.title}
         </h3>
       </div>
