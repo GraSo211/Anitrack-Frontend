@@ -190,10 +190,11 @@ describe("AiringAnimeDay", () => {
         render(<AiringAnimeDay animes={animes} />);
 
         const active = getActiveDayPill();
-        const todayShort =
-            AIRING_DAYS.find((day) => day.key === todayKey())?.short ?? "";
+        const todaySlug =
+            AIRING_DAYS.find((day) => day.key === todayKey())?.slug ?? "";
         expect(active).toBeInTheDocument();
-        expect(within(active!).getByText(todayShort)).toBeInTheDocument();
+        expect(active).toHaveAttribute("href", `/en-emision?day=${todaySlug}`);
+        expect(within(active!).getByText("hoy")).toBeInTheDocument();
     });
 
     it("resolves accented and non-accented day slugs to the same day", () => {

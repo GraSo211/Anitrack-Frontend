@@ -7,7 +7,7 @@ import { AnimeList, AnimeReleasing } from "@/types/anime/Anime";
 import { connection } from "next/server";
 import React, { Suspense } from "react";
 import Link from "next/link";
-import { FiAlertTriangle, FiCalendar, FiInbox } from "react-icons/fi";
+import { FiAlertTriangle, FiInbox } from "react-icons/fi";
 import EmptyState from "@/components/general-components/EmptyState";
 import AnimatedNumber from "@/components/general-components/AnimatedNumber";
 import {
@@ -47,65 +47,40 @@ export default async function page() {
         : 0;
 
     return (
-        <div className="w-full flex justify-center">
-            <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-6 lg:py-10">
-                <header className="relative overflow-hidden rounded-2xl border border-border-default glass p-5 sm:p-7 mb-6">
-                    <div
-                        className="pointer-events-none absolute inset-0"
-                        style={{
-                            background:
-                                "linear-gradient(135deg, var(--accent-primary-subtle), var(--accent-secondary-subtle))",
-                        }}
-                        aria-hidden="true"
-                    />
-                    <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-start gap-4">
-                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-primary/20 text-accent-primary border border-accent-primary/30">
-                                <FiCalendar className="h-6 w-6" />
-                            </span>
-                            <div>
-                                <h1 className="text-display-md lg:text-heading-xl font-bold text-text-primary mb-1">
-                                    Animes{" "}
-                                    <span className="gradient-text">
-                                        en emisión
-                                    </span>
-                                </h1>
-                                <p className="text-body-sm text-text-secondary max-w-xl">
-                                    Seguí los estrenos semanales y no te pierdas
-                                    el próximo episodio de tus series favoritas.
-                                </p>
-                            </div>
-                        </div>
-
-                        <dl className="flex gap-3 shrink-0">
-                            <div className="flex flex-col rounded-xl border border-border-default bg-bg-secondary/60 px-3.5 py-2 min-w-[72px]">
-                                <dt className="text-caption uppercase tracking-wider text-text-tertiary">
-                                    Esta semana
-                                </dt>
-                                <dd className="text-heading-md font-bold text-text-primary leading-none mt-1">
-                                    <AnimatedNumber value={weekCount} />
-                                </dd>
-                            </div>
-                            <div className="flex flex-col rounded-xl border border-border-default bg-bg-secondary/60 px-3.5 py-2 min-w-[72px]">
-                                <dt className="text-caption uppercase tracking-wider text-text-tertiary">
-                                    Hoy
-                                </dt>
-                                <dd className="text-heading-md font-bold text-accent-primary leading-none mt-1">
-                                    <AnimatedNumber value={todayCount} />
-                                </dd>
-                            </div>
-                            {userAnimeList ? (
-                                <div className="flex flex-col rounded-xl border border-border-default bg-bg-secondary/60 px-3.5 py-2 min-w-[72px]">
-                                    <dt className="text-caption uppercase tracking-wider text-text-tertiary">
-                                        En tu lista
-                                    </dt>
-                                    <dd className="text-heading-md font-bold text-accent-secondary leading-none mt-1">
-                                        <AnimatedNumber value={userAnimeList.animeList.length} />
-                                    </dd>
-                                </div>
-                            ) : null}
-                        </dl>
+        <div className="w-full">
+            <div className="container py-12">
+                <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <h1 className="text-display-md text-text-primary">
+                            En emisión esta semana
+                        </h1>
+                        <p className="mt-1 text-body-md text-text-secondary">
+                            Qué episodio sale cada día, a tu hora local
+                        </p>
                     </div>
+
+                    <dl className="flex flex-wrap gap-x-6 gap-y-2 text-body-sm">
+                        <div className="flex items-baseline gap-2">
+                            <dd className="font-mono text-body-md text-text-primary tabular-nums">
+                                <AnimatedNumber value={weekCount} />
+                            </dd>
+                            <dt className="text-text-tertiary">episodios</dt>
+                        </div>
+                        <div className="flex items-baseline gap-2">
+                            <dd className="font-mono text-body-md text-accent-ink tabular-nums">
+                                <AnimatedNumber value={todayCount} />
+                            </dd>
+                            <dt className="text-text-tertiary">hoy</dt>
+                        </div>
+                        {userAnimeList ? (
+                            <div className="flex items-baseline gap-2">
+                                <dd className="font-mono text-body-md text-text-primary tabular-nums">
+                                    <AnimatedNumber value={userAnimeList.animeList.length} />
+                                </dd>
+                                <dt className="text-text-tertiary">en tu lista</dt>
+                            </div>
+                        ) : null}
+                    </dl>
                 </header>
 
                 {animes === null ? (
@@ -117,7 +92,7 @@ export default async function page() {
                         action={
                             <Link
                                 href="/animes"
-                                className="inline-flex h-10 items-center justify-center px-4 text-body-sm font-medium rounded-md bg-accent-primary text-text-light hover:bg-accent-primary-hover transition-all"
+                                className="inline-flex h-10 items-center justify-center px-4 text-body-sm font-medium rounded-lg bg-accent-primary text-text-light hover:bg-accent-primary-hover transition-colors duration-fast"
                             >
                                 Explorar catálogo
                             </Link>
@@ -132,7 +107,7 @@ export default async function page() {
                         action={
                             <Link
                                 href="/animes"
-                                className="inline-flex h-10 items-center justify-center px-4 text-body-sm font-medium rounded-md bg-accent-primary text-text-light hover:bg-accent-primary-hover transition-all"
+                                className="inline-flex h-10 items-center justify-center px-4 text-body-sm font-medium rounded-lg bg-accent-primary text-text-light hover:bg-accent-primary-hover transition-colors duration-fast"
                             >
                                 Explorar catálogo
                             </Link>
@@ -141,7 +116,7 @@ export default async function page() {
                 ) : (
                     <Suspense
                         fallback={
-                            <div className="animate-pulse py-20 text-center text-text-tertiary">
+                            <div className="py-20 text-center text-text-tertiary">
                                 Cargando calendario…
                             </div>
                         }

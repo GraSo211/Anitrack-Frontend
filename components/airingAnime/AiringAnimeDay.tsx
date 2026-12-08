@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import CoverImageWithFallback from "@/components/general-components/CoverImageWithFallback";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { CiCalendar, CiClock2 } from "react-icons/ci";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { FiCheck } from "react-icons/fi";
+import { FiCalendar, FiCheck, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { AnimeList, AnimeReleasing } from "@/types/anime/Anime";
 import AiringSwitch from "@/components/anime-general/table/AiringSwitch";
 import Button from "@/components/general-components/Button";
@@ -17,7 +15,7 @@ import {
     filterAnimesByUserList,
 } from "@/components/airingAnime/filterAnimesByUserList";
 import {
-    AIRING_DAYS,
+    daysStartingToday,
     adjacentKey,
     airingDayKeyFromTimestamp,
     getDateNumberForDay,
@@ -44,9 +42,10 @@ const formatCountdown = (seconds: number) => {
 };
 
 const formatHHMM = (unix: number) =>
-    new Date(unix * 1000).toLocaleTimeString("es-AR", {
+    new Date(unix * 1000).toLocaleTimeString("es", {
         hour: "2-digit",
         minute: "2-digit",
+        hour12: false,
     });
 
 export default function AiringAnimeDay({
@@ -108,60 +107,24 @@ export default function AiringAnimeDay({
 
     return (
         <div
-            className="flex flex-col gap-5"
+            className="flex flex-col gap-6"
             role="region"
             aria-label="Calendario de estrenos"
             tabIndex={0}
             onKeyDown={handleKeyDown}
         >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                    <h2 className="text-heading-md text-text-primary font-bold">
-                        {activeDay.label}
-                    </h2>
-                    <span className="text-body-sm text-text-tertiary">
-                        · {animesOfDay.length} estreno
-                        {animesOfDay.length !== 1 ? "s" : ""}
-                    </span>
-                    {isToday && (
-                        <span className="text-caption font-semibold uppercase tracking-wider bg-accent-primary-subtle text-accent-primary px-2 py-0.5 rounded-full">
-                            Hoy
-                        </span>
-                    )}
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={isToday}
-                        onClick={() => navigateTo(todayKey())}
-                    >
-                        Ir a hoy
-                    </Button>
-                    {showToggle && (
-                        <AiringSwitch
-                            onChange={(value) =>
-                                setMode(value === "following" ? "mine" : "all")
-                            }
-                        />
-                    )}
-                </div>
-            </div>
-
             <div className="flex items-center gap-2">
                 <Button
                     variant="ghost"
                     size="icon"
                     aria-label="Día anterior"
                     onClick={() => navigateTo(adjacentKey(activeKey, -1))}
-                >
-                    <FaChevronLeft />
-                </Button>
+                    leftIcon={<FiChevronLeft className="w-[18px] h-[18px]" aria-hidden="true" />}
+                />
 
-                <div className="flex-1 overflow-x-auto py-1">
-                    <div className="flex w-max gap-2">
-                        {AIRING_DAYS.map((day) => {
+                <div className="flex-1 overflow-x-auto">
+                    <div className="flex w-max min-w-full justify-between gap-1">
+                        {daysStartingToday().map((day) => {
                             const isActive = day.key === activeKey;
                             const isTodayDay = day.key === todayKey();
                             const count = countByDay(day.key);
@@ -171,53 +134,25 @@ export default function AiringAnimeDay({
                                     key={day.key}
                                     href={`/en-emision?day=${day.slug}`}
                                     aria-current={isActive ? "page" : undefined}
-                                    className={`
-                                        relative flex flex-col items-center justify-center w-16 sm:w-20 py-2 rounded-xl
-                                        border transition-all duration-200 shrink-0
-                                        ${
-                                            isActive
-                                                ? "bg-linear-to-b from-accent-primary to-accent-secondary text-text-light border-accent-primary shadow-glow"
-                                                : "bg-bg-secondary text-text-secondary border-border-default hover:bg-bg-tertiary hover:text-text-primary"
-                                        }
-                                        ${
-                                            isTodayDay && !isActive
-                                                ? "border-accent-primary/40"
-                                                : ""
-                                        }
-                                    `}
+                                    className={`relative flex w-20 shrink-0 flex-col items-center gap-1 rounded-lg border py-2 transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60 ${
+                                        isActive
+                                            ? "bg-bg-tertiary border-border-strong shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+                                            : "border-transparent hover:bg-bg-tertiary/60"
+                                    }`}
                                 >
-                                    <span
-                                        className={`text-caption font-semibold leading-none uppercase ${
-                                            isActive
-                                                ? "text-text-light"
-                                                : "text-text-tertiary"
-                                        }`}
-                                    >
-                                        {day.short}
+                                    <span className={`text-caption leading-none ${isActive ? "text-text-secondary" : "text-text-tertiary"}`}>
+                                        {isTodayDay ? <span className="font-mono text-accent-ink">hoy</span> : day.short}
                                     </span>
-                                    <span
-                                        className={`text-lg font-bold leading-tight ${
-                                            isActive
-                                                ? "text-text-light"
-                                                : "text-text-primary"
-                                        }`}
-                                    >
+                                    <span className={`text-lg leading-tight font-medium tabular-nums ${isActive ? "text-text-primary" : "text-text-secondary"}`}>
                                         {getDateNumberForDay(day.key)}
                                     </span>
-                                    <span
-                                        className={`text-caption font-semibold leading-none mt-0.5 ${
-                                            isActive
-                                                ? "text-text-light/80"
-                                                : count > 0
-                                                  ? "text-accent-primary"
-                                                  : "text-text-muted"
-                                        }`}
-                                    >
+                                    <span className={`font-mono text-caption leading-none tabular-nums ${count > 0 ? "text-text-secondary" : "text-text-muted"}`}>
                                         {count} ep
                                     </span>
-                                    {isTodayDay && !isActive && (
-                                        <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-accent-primary" />
-                                    )}
+                                    <span
+                                        aria-hidden="true"
+                                        className={`absolute inset-x-3 bottom-0 h-0.5 rounded-full ${isActive ? "bg-accent-primary" : "bg-transparent"}`}
+                                    />
                                 </Link>
                             );
                         })}
@@ -229,13 +164,46 @@ export default function AiringAnimeDay({
                     size="icon"
                     aria-label="Día siguiente"
                     onClick={() => navigateTo(adjacentKey(activeKey, 1))}
-                >
-                    <FaChevronRight />
-                </Button>
+                    leftIcon={<FiChevronRight className="w-[18px] h-[18px]" aria-hidden="true" />}
+                />
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                {animesOfDay.map((anime, index) => {
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-baseline gap-2">
+                    <h2 className="text-heading-md text-text-primary">
+                        {activeDay.label}
+                    </h2>
+                    {isToday && (
+                        <span className="font-mono text-caption text-accent-ink">hoy</span>
+                    )}
+                    <span className="text-body-sm text-text-tertiary tabular-nums">
+                        · {animesOfDay.length} estreno
+                        {animesOfDay.length !== 1 ? "s" : ""}
+                    </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                    {!isToday && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => navigateTo(todayKey())}
+                        >
+                            Ir a hoy
+                        </Button>
+                    )}
+                    {showToggle && (
+                        <AiringSwitch
+                            onChange={(value) =>
+                                setMode(value === "following" ? "mine" : "all")
+                            }
+                        />
+                    )}
+                </div>
+            </div>
+
+            <div key={activeKey} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 animate-fade-in motion-reduce:animate-none">
+                {animesOfDay.map((anime) => {
                     const title =
                         anime.title.english ??
                         anime.title.romaji ??
@@ -248,85 +216,71 @@ export default function AiringAnimeDay({
                         "/coverImagePlaceholder.png";
 
                     const airing = anime.nextAiringEpisode;
-                    const isSoon = !!airing && airing.timeUntilAiring < 86400;
+                    const isSoon = !!airing && airing.timeUntilAiring < 3600;
                     const item =
                         anime.idMal != null
                             ? watchingMap.get(anime.idMal)
                             : undefined;
                     const inList = !!item;
-                    const color = anime.coverImage.color;
 
                     return (
                         <div
                             key={anime.id}
-                            className="group relative aspect-[2/3] rounded-xl overflow-hidden border border-border-default card-hover hover:border-border-strong animate-fade-in-up"
-                            style={{
-                                backgroundColor: color
-                                    ? `${color}22`
-                                    : undefined,
-                                animationDelay: `${index * 40}ms`,
-                            }}
+                            className="group relative flex flex-col overflow-hidden rounded-xl border border-border-default bg-bg-secondary card-hover"
                         >
                             <Link
                                 href={`/anime/a-${anime.id}`}
                                 aria-label={title}
-                                className="block absolute inset-0"
+                                className="flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-primary/60"
                             >
-                                <Image
-                                    src={cover}
-                                    alt={title}
-                                    fill
-                                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
-                                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                                />
+                                <div className="relative aspect-[2/3] w-full bg-bg-tertiary">
+                                    <CoverImageWithFallback
+                                        src={cover}
+                                        alt={title}
+                                        fill
+                                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
+                                        className="object-cover text-transparent"
+                                    />
 
-                                <div className="airing-card-overlay absolute inset-0 bg-linear-to-t from-bg-primary via-bg-primary/25 to-transparent" />
+                                    {airing && (
+                                        <span
+                                            suppressHydrationWarning
+                                            className="airing-ep-badge absolute top-2 left-2 rounded bg-overlay-dark/75 px-1.5 py-0.5 font-mono text-caption leading-4 text-text-light tabular-nums"
+                                        >
+                                            EP {String(airing.episode).padStart(2, "0")}
+                                            <span className="text-text-light/70">
+                                                {" · "}
+                                                {formatHHMM(airing.airingAt)}
+                                            </span>
+                                        </span>
+                                    )}
 
-                                {airing && (
-                                    <span className="airing-ep-badge absolute top-1.5 left-1.5 z-10 inline-flex items-center gap-1 rounded-md bg-bg-primary/85 px-1.5 py-0.5 text-caption font-semibold text-text-primary backdrop-blur-sm">
-                                        <CiClock2 aria-hidden="true" />
-                                        EP {airing.episode}
-                                    </span>
-                                )}
+                                    {inList && (
+                                        <span
+                                            className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-overlay-dark/75 text-status-success"
+                                            title="En tu lista"
+                                        >
+                                            <FiCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                                            <span className="sr-only">En tu lista</span>
+                                        </span>
+                                    )}
+                                </div>
 
-                                {inList && (
-                                    <span className="absolute top-1.5 right-1.5 z-10 inline-flex items-center gap-1 rounded-md bg-status-success/90 px-1.5 py-0.5 text-caption font-semibold text-text-light backdrop-blur-sm">
-                                        <FiCheck aria-hidden="true" />
-                                        En tu lista
-                                    </span>
-                                )}
-
-                                <div className="absolute bottom-0 inset-x-0 z-10 p-2.5 flex flex-col gap-1.5">
+                                <div className="flex flex-col gap-1 p-3">
                                     <h3
-                                        className="airing-card-title text-body-sm font-semibold text-text-primary line-clamp-2 drop-shadow-md"
+                                        className="text-body-sm font-medium leading-5 text-text-primary line-clamp-2"
                                         title={title}
                                     >
                                         {title}
                                     </h3>
 
                                     {airing && (
-                                        <div className="flex flex-wrap items-center gap-1.5">
-                                            <span
-                                                className={`airing-countdown-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-semibold backdrop-blur-sm ${
-                                                    isSoon
-                                                        ? "bg-accent-tertiary/25 text-accent-tertiary"
-                                                        : "bg-accent-primary/25 text-accent-primary"
-                                                }`}
-                                            >
-                                                <CiClock2
-                                                    aria-hidden="true"
-                                                />
-                                                {isSoon
-                                                    ? "Estreno pronto · "
-                                                    : "Se emite en "}
-                                                {formatCountdown(
-                                                    airing.timeUntilAiring,
-                                                )}
-                                            </span>
-                                            <span className="airing-time-pill inline-flex items-center gap-1 rounded-full bg-bg-primary/70 px-2 py-0.5 text-caption font-semibold text-text-secondary backdrop-blur-sm">
-                                                {formatHHMM(airing.airingAt)}
-                                            </span>
-                                        </div>
+                                        <p
+                                            suppressHydrationWarning
+                                            className={`font-mono text-caption tabular-nums ${isSoon ? "text-accent-ink" : "text-text-tertiary"}`}
+                                        >
+                                            en {formatCountdown(airing.timeUntilAiring)}
+                                        </p>
                                     )}
                                 </div>
                             </Link>
@@ -340,7 +294,7 @@ export default function AiringAnimeDay({
                                     status={item?.status ?? "watching"}
                                     score={item?.score ?? 0}
                                     nextEpisode={airing.episode}
-                                    className="absolute bottom-2 right-2 z-20"
+                                    className="absolute bottom-3 right-3 z-20"
                                 />
                             )}
                         </div>
@@ -349,10 +303,8 @@ export default function AiringAnimeDay({
             </div>
 
             {animesOfDay.length === 0 && (
-                <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-primary-subtle text-accent-primary border border-accent-primary/30">
-                        <CiCalendar className="w-8 h-8" aria-hidden="true" />
-                    </span>
+                <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+                    <FiCalendar className="w-6 h-6 text-text-tertiary" aria-hidden="true" />
                     <p className="text-body-md text-text-secondary">
                         {mode === "mine"
                             ? "No tenés animes en emisión en tu lista para este día"
@@ -360,7 +312,7 @@ export default function AiringAnimeDay({
                     </p>
                     <Link
                         href="/animes"
-                        className="inline-flex h-9 items-center justify-center px-4 text-caption font-medium rounded-md bg-accent-primary text-text-light hover:bg-accent-primary-hover transition-all"
+                        className="mt-1 inline-flex h-9 items-center justify-center px-4 text-body-sm font-medium rounded-lg bg-bg-tertiary border border-border-default text-text-primary hover:bg-bg-quaternary transition-colors duration-fast"
                     >
                         Explorar catálogo
                     </Link>
