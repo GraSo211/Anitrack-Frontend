@@ -5,7 +5,7 @@ import { getSiteUrl } from "@/utils/siteUrl";
 
 export const revalidate = 86400; // 1 day
 
-const POPULAR_ANIME_COUNT = 100;
+const POPULAR_ANIME_COUNT = 50;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const siteUrl = getSiteUrl();
