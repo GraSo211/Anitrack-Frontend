@@ -8,7 +8,11 @@ export type Anime = {
         english?: string;
     } | null;
     status?: string;
+    /** En español si el backend pudo traducirla; si no, el original en inglés. */
     description?: string;
+    /** Original de AniList (inglés). */
+    descriptionOriginal?: string;
+    descriptionTranslated?: boolean;
     startDate?: {
         year?: number;
         month?: number;

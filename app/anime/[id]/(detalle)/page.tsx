@@ -176,7 +176,10 @@ export default async function page({ params }: Props) {
 
                                 {anime.description && (
                                     <div className="order-6 lg:order-none min-w-0">
-                                        <DescriptionSection description={anime.description} />
+                                        <DescriptionSection
+                                            description={anime.description}
+                                            original={anime.descriptionTranslated ? anime.descriptionOriginal : undefined}
+                                        />
                                     </div>
                                 )}
 
