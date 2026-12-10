@@ -12,7 +12,7 @@
 [![Node.js](https://img.shields.io/badge/Node.js-%3E=20-3c873a?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![pnpm](https://img.shields.io/badge/pnpm-preferred-f69220?style=flat-square&logo=pnpm&logoColor=white)](https://pnpm.io)
 
-[Overview](#overview) • [Features](#features) • [Getting started](#getting-started) • [Project layout](#project-layout) • [Pages](#pages) • [Conventions](#conventions) • [Testing](#testing)
+[Overview](#overview) • [Features](#features) • [Getting started](#getting-started) • [Project layout](#project-layout) • [Pages](#pages) • [SEO](#seo-and-social-previews) • [Conventions](#conventions) • [Testing](#testing)
 
 </div>
 
@@ -34,7 +34,12 @@ The app is built with the **Next.js App Router** and leans on **React Server Com
 - **Per-anime detail page** with cover, banner, synopsis, episodes, trailer, score, popularity, studio, source and related media.
 - **Personal list management** across the standard MAL statuses: `watching`, `completed`, `on_hold`, `dropped`, `plan_to_watch`.
 - **Catalog browsing** with full-text search, genre and tag filters.
-- **User profiles** with watching/completed/days/episodes statistics and a public user directory.
+- **Characters and staff** pages per anime (`/anime/[id]/personajes`, `/anime/[id]/staff`) with pagination.
+- **Episode tracking** per anime, with a "mark all previous" switch, synced to MyAnimeList.
+- **CSV import** of an existing list, resolved against the catalog before it is saved.
+- **Profile** with watching/completed/days/episodes statistics.
+- **Admin panel** (`/administrador`) to manage admin users, home hero images and anime hidden from the airing calendar.
+- **SEO** — per-page metadata, canonical URLs for anime, JSON-LD, sitemap, robots and generated Open Graph images.
 - **Design system v2.0** — dark/light theme via CSS variables, Tailwind v4 `@theme` mapping, Montserrat typography.
 - **Accessibility-first** — skip links, focus traps in the mobile sidebar, ARIA landmarks, reduced-motion support.
 
@@ -50,6 +55,7 @@ The app is built with the **Next.js App Router** and leans on **React Server Com
 | Forms | [react-hook-form](https://react-hook-form.com) |
 | Icons | [react-icons](https://react-icons.github.io/react-icons) |
 | Carousels | [Swiper](https://swiperjs.com) |
+| Images | `next/image` with a custom CDN loader (`utils/imageLoader.ts`) |
 | Tests | Jest 30 + Testing Library + jsdom |
 | Backend | Separate Spring service ([Graso211/AniTrack](https://github.com/Graso211/AniTrack)) |
 
@@ -76,9 +82,10 @@ Create a `.env` file at the repository root:
 ```env
 BACKEND_URL=http://localhost:8080
 NEXT_PUBLIC_BACKEND_URL=http://localhost:8080
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-Both variables point to the same backend; `BACKEND_URL` is read by server actions and `NEXT_PUBLIC_BACKEND_URL` by client components that need to talk to it directly (login redirect, profile fetch).
+`NEXT_PUBLIC_SITE_URL` is optional in development and should be the public URL in production (canonicals, sitemap, Open Graph). Both backend variables point to the same backend; `BACKEND_URL` is read by server actions and `NEXT_PUBLIC_BACKEND_URL` by client components that need to talk to it directly (login redirect, profile fetch).
 
 ### Run
 
@@ -119,9 +126,15 @@ app/                   App Router routes (pages live here)
   mi-lista/            Authenticated user list (per status)
   iniciar-sesion/      MyAnimeList OAuth + email form
   perfil/              Authenticated user profile + stats
-  usuarios/, /[user]/  Public user directory and profiles
+  administrador/       Admin panel (guarded client-side by AdminGuard)
+  api/session/         Session route handler
+  opengraph-image.tsx  Generated 1200x630 social preview (also used by twitter:image)
+  apple-icon.tsx       Generated apple touch icon
+  sitemap.ts, robots.ts
 actions/               Server actions ("use server") grouped by domain
-  anime/               Single-anime reads (by id, MAL id, or any id)
+  admin/               Admin users, hero images, hidden airing animes
+  anime/               Single-anime reads (by id, MAL id, any id), characters, staff
+  import/              CSV import jobs (create, resolve, start, retry, cancel)
   anime-list/          List CRUD (add, modify, get, status)
   animes/              Listing, search, filters, categories, releasing schedule
   auth/mal/            MyAnimeList OAuth helpers
@@ -131,7 +144,7 @@ components/            Feature-grouped components
   airingAnime/         Calendar widgets + shared user-list filter
   anime/               Anime detail page sections
   anime-general/       Cross-cutting anime widgets (list, table, info, ...)
-  animes/, login/, user/, examples/
+  animes/, administrador/, login/, user/, seo/, examples/
 stores/                Zustand stores (user, sidebar, theme)
 types/                 Shared TypeScript types
 utils/                 Pure helpers (buildTrailerUrl, formatDate, getActualSeason)
@@ -146,11 +159,21 @@ __tests__/             Mirrors source tree (Jest)
 | `/en-emision` | optional | Per-day airing schedule with all/mine filter |
 | `/animes` | none | Catalog with search, genre and tag filters |
 | `/anime/[id]` | none | Anime detail (cover, banner, episodes, trailer, relations) |
+| `/anime/[id]/personajes` | none | Paginated characters (`?pagina=`) |
+| `/anime/[id]/staff` | none | Paginated staff (`?pagina=`) |
 | `/mi-lista` | **required** | The signed-in user's list, filtered by status via `?status=` |
 | `/iniciar-sesion` | none | MyAnimeList OAuth (primary) + placeholder email form |
 | `/perfil` | required (client) | Profile summary and statistics |
-| `/usuarios` | none | Public user directory |
-| `/usuarios/[user]` | none | Public user profile |
+| `/administrador` | admin | Admin panel: users, hero images, hidden airing animes |
+
+## SEO and social previews
+
+- **Base URL** comes from `NEXT_PUBLIC_SITE_URL`, falling back to `VERCEL_PROJECT_PRODUCTION_URL`, then `http://localhost:3000` (`utils/siteUrl.ts`). Set it in production or links will point to localhost.
+- **Metadata** is defined in `app/layout.tsx` (title template `%s | Anitrack`, description, keywords, theme color, Twitter card) and overridden per page. Anime pages build title, description and image from the anime itself.
+- **Open Graph**: Next replaces `openGraph` instead of merging it, so pages build it through `openGraph()` in `utils/openGraph.ts`, which fills in `type`, `locale`, `siteName` and the default image.
+- **Preview image**: `app/opengraph-image.tsx` renders the 1200x630 card shown when a link is shared. It is also set as `twitter:image` in the root layout. Anime pages use their own banner or cover instead. To preview it, open `/opengraph-image` in the dev server.
+- **Cached previews**: WhatsApp, Slack, X and Facebook cache the image per URL. After changing it, refresh it with each platform's debugger.
+- `robots.ts` blocks `/mi-lista`, `/perfil` and `/administrador`; `sitemap.ts` lists static pages plus airing and popular anime.
 
 ## Conventions
 

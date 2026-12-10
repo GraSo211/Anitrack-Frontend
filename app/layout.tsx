@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   applicationName: "Anitrack",
   creator: "Anitrack",
   category: "entertainment",
-  keywords: ["anime", "tracker", "anilist", "myanimelist", "lista de anime"],
+  keywords: ["anime", "tracker", "rastreador de anime", "lista de anime", "anime en emisión", "calendario de anime", "estrenos de temporada", "anilist", "myanimelist"],
   authors: [{ name: "Anitrack" }],
   robots: {
     index: true,
@@ -43,6 +43,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Anitrack - Tu rastreador de anime",
     description: SITE_DESCRIPTION,
+    images: ["/opengraph-image"],
   },
 };
 
