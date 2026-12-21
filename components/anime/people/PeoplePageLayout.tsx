@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { peoplePagePath } from "@/utils/peopleMetadata";
 
 interface Props {
     heading: string;
@@ -15,7 +16,7 @@ const navLink =
     "rounded-lg border border-border-default bg-bg-secondary px-4 py-2 text-sm text-text-primary hover:bg-bg-tertiary";
 
 export default function PeoplePageLayout({ heading, title, animePath, page, hasNextPage, basePath, children }: Props) {
-    const prevHref = page > 2 ? `${basePath}?pagina=${page - 1}` : basePath;
+    const prevHref = peoplePagePath(basePath, page - 1);
 
     return (
         <div className="mx-auto min-h-screen max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -36,7 +37,7 @@ export default function PeoplePageLayout({ heading, title, animePath, page, hasN
                 )}
                 <span className="text-sm text-text-secondary">Página {page}</span>
                 {hasNextPage && (
-                    <Link href={`${basePath}?pagina=${page + 1}`} className={navLink}>
+                    <Link href={peoplePagePath(basePath, page + 1)} className={navLink}>
                         Siguiente
                     </Link>
                 )}

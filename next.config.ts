@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+    async redirects() {
+        return ["personajes", "staff"].map((segment) => ({
+            source: `/anime/:id/${segment}`,
+            has: [{ type: "query" as const, key: "pagina", value: "(?<pagina>\\d+)" }],
+            destination: `/anime/:id/${segment}/:pagina`,
+            permanent: true,
+        }));
+    },
     experimental: {
         serverActions: {
             bodySizeLimit: "50mb",

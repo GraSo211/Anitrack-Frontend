@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { openGraph } from "@/utils/openGraph";
 
-/** Canonical path of a people sub-page: page 1 has no query, later pages self-reference `?pagina=N`. */
+/** Canonical path of a people sub-page: page 1 is the base path, later pages live at `/N`. */
 export function peoplePagePath(basePath: string, pagina: number): string {
-    return pagina > 1 ? `${basePath}?pagina=${pagina}` : basePath;
+    return pagina > 1 ? `${basePath}/${pagina}` : basePath;
 }
 
 export function peopleMetadata(label: string, animeTitle: string, basePath: string, pagina: number, noindex = false): Metadata {

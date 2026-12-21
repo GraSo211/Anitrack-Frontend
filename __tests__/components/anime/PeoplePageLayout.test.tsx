@@ -9,11 +9,11 @@ const renderLayout = (page: number, hasNextPage: boolean) =>
     );
 
 describe("PeoplePageLayout", () => {
-    it("en la página 1 no hay 'Anterior' y 'Siguiente' apunta a ?pagina=2", () => {
+    it("en la página 1 no hay 'Anterior' y 'Siguiente' apunta a /2", () => {
         renderLayout(1, true);
         expect(screen.queryByText("Anterior")).toBeNull();
         expect(screen.getByText("Página 1")).toBeInTheDocument();
-        expect(screen.getByText("Siguiente").closest("a")).toHaveAttribute("href", "/anime/a-1/personajes?pagina=2");
+        expect(screen.getByText("Siguiente").closest("a")).toHaveAttribute("href", "/anime/a-1/personajes/2");
         expect(screen.getByText("← Volver a Frieren").closest("a")).toHaveAttribute("href", "/anime/a-1");
     });
 
@@ -22,14 +22,14 @@ describe("PeoplePageLayout", () => {
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Personajes de Frieren");
     });
 
-    it("en la página 2 'Anterior' apunta a basePath sin query", () => {
+    it("en la página 2 'Anterior' apunta a basePath", () => {
         renderLayout(2, true);
         expect(screen.getByText("Anterior").closest("a")).toHaveAttribute("href", "/anime/a-1/personajes");
     });
 
-    it("en la página 3 'Anterior' apunta a ?pagina=2", () => {
+    it("en la página 3 'Anterior' apunta a /2", () => {
         renderLayout(3, false);
-        expect(screen.getByText("Anterior").closest("a")).toHaveAttribute("href", "/anime/a-1/personajes?pagina=2");
+        expect(screen.getByText("Anterior").closest("a")).toHaveAttribute("href", "/anime/a-1/personajes/2");
     });
 
     it("sin hasNextPage no hay 'Siguiente'", () => {

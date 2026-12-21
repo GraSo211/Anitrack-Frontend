@@ -4,14 +4,21 @@ import CharacterCard from "@/components/anime/people/CharacterCard";
 import {
     loadPeoplePage,
     peopleGenerateMetadata,
-    type PeopleRouteProps,
 } from "@/components/anime/people/loadPeoplePage";
 
-export function generateMetadata(props: PeopleRouteProps) {
+interface Props {
+    params: Promise<{ id: string }>;
+}
+
+export function generateStaticParams() {
+    return [];
+}
+
+export function generateMetadata(props: Props) {
     return peopleGenerateMetadata(props, "personajes", "Personajes", getAnimeCharacters);
 }
 
-export default async function page(props: PeopleRouteProps) {
+export default async function page(props: Props) {
     const { title, pagina, result, basePath, animePath } = await loadPeoplePage(
         props,
         "personajes",
