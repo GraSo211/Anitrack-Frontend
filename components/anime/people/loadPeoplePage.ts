@@ -10,22 +10,30 @@ import { peopleMetadata, peoplePagePath } from "@/utils/peopleMetadata";
 import type { Metadata } from "next";
 
 export interface PeopleRouteProps {
-    params: Promise<{ id: string }>;
-    searchParams: Promise<{ pagina?: string | string[] }>;
+    params: Promise<{ id: string; pagina?: string }>;
 }
 
 const getAnime = cache(getAnimeByAnyId);
 
+function pageFromSegment(raw: string | undefined): number | null {
+    if (raw === undefined) return 1;
+    const n = parsePageParam(raw);
+    return String(n) === raw ? n : null;
+}
+
 const animeTitleOf = (anime: Anime) => anime.title?.romaji || anime.title?.english || "Anime";
 
 export async function peopleGenerateMetadata(
-    { params, searchParams }: PeopleRouteProps,
+    { params }: PeopleRouteProps,
     segment: string,
     label: string,
     fetchPage: (animeId: number, page: number) => Promise<PageResult<unknown> | null>,
 ): Promise<Metadata> {
-    const { id } = await params;
-    const pagina = parsePageParam((await searchParams).pagina);
+    const { id, pagina: rawPagina } = await params;
+    const pagina = pageFromSegment(rawPagina);
+    if (pagina === null) {
+        notFound();
+    }
     const anime = await getAnime(id);
 
     if (!anime) {
@@ -38,12 +46,15 @@ export async function peopleGenerateMetadata(
 }
 
 export async function loadPeoplePage<T>(
-    { params, searchParams }: PeopleRouteProps,
+    { params }: PeopleRouteProps,
     segment: string,
     fetchPage: (animeId: number, page: number) => Promise<PageResult<T> | null>,
 ) {
-    const { id } = await params;
-    const pagina = parsePageParam((await searchParams).pagina);
+    const { id, pagina: rawPagina } = await params;
+    const pagina = pageFromSegment(rawPagina);
+    if (pagina === null) {
+        notFound();
+    }
     const anime = await getAnime(id);
 
     if (!anime) {
@@ -52,7 +63,7 @@ export async function loadPeoplePage<T>(
 
     const animePath = canonicalAnimePath(anime, id);
     const basePath = `${animePath}/${segment}`;
-    if (animePath !== `/anime/${id}`) {
+    if (animePath !== `/anime/${id}` || rawPagina === "1") {
         permanentRedirect(peoplePagePath(basePath, pagina));
     }
 
