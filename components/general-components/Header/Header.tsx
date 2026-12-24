@@ -4,6 +4,7 @@ import Link from "next/link";
 import React from "react";
 import Search from "./Search";
 import { IoMenu } from "react-icons/io5";
+import { FiThumbsUp } from "react-icons/fi";
 import { clsx } from "clsx";
 import { useSidebarStore } from "@/stores/sidebar";
 import { useCurrentUser } from "../useCurrentUser";
@@ -67,13 +68,13 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: HeaderP
           </div>
 
           {/* Desktop Search */}
-          <div className="hidden lg:flex flex-1 max-w-lg mx-8">
+          <div className="hidden lg:flex flex-1 min-w-0 max-w-lg mx-4 xl:mx-8">
             <Search />
           </div>
 
           {/* Desktop Navigation */}
           <nav
-            className="hidden lg:flex items-center gap-1"
+            className="hidden lg:flex items-center gap-1 whitespace-nowrap"
             aria-label="Navegación principal"
           >
             {navLinks.map((link) => (
@@ -91,6 +92,23 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: HeaderP
                 {link.label}
               </Link>
             ))}
+
+            {isAuthenticated && (
+              <Link
+                href="/recomendaciones"
+                title="Recomendaciones"
+                className={clsx(
+                  "px-3 py-2 rounded-lg",
+                  "text-body-sm font-medium text-text-secondary",
+                  "hover:text-text-primary hover:bg-bg-tertiary",
+                  "transition-colors duration-fast",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
+                )}
+              >
+                <FiThumbsUp className="w-5 h-5 xl:hidden" aria-hidden="true" />
+                <span className="max-xl:sr-only">Recomendaciones</span>
+              </Link>
+            )}
 
             {sessionLoading ? (
               <div className="ml-2 h-8 w-32 rounded-lg bg-bg-tertiary animate-pulse" aria-hidden="true" />

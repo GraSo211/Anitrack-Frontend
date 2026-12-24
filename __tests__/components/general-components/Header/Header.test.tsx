@@ -61,6 +61,14 @@ describe('Header Component', () => {
     expect(screen.getByText('En emisión')).toBeInTheDocument();
   });
 
+  it('muestra Recomendaciones solo con sesión', () => {
+    const { rerender } = render(<Header isAuthenticated={false} />);
+    expect(screen.queryByText('Recomendaciones')).not.toBeInTheDocument();
+
+    rerender(<Header isAuthenticated={true} />);
+    expect(screen.getByText('Recomendaciones').closest('a')).toHaveAttribute('href', '/recomendaciones');
+  });
+
   it('should render search on large screens', () => {
     render(<Header isAuthenticated={false} />);
 

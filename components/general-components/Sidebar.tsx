@@ -8,7 +8,7 @@ import { useSidebarStore } from "@/stores/sidebar";
 import { useCurrentUser } from "./useCurrentUser";
 import { useSession } from "./useSession";
 import { clsx } from "clsx";
-import { FiHome, FiFilm, FiLogIn, FiUser, FiCalendar, FiList, FiShield, FiLogOut } from "react-icons/fi";
+import { FiHome, FiFilm, FiLogIn, FiUser, FiCalendar, FiList, FiShield, FiLogOut, FiThumbsUp } from "react-icons/fi";
 import { logout } from "@/utils/logout";
 
 interface SidebarProps {
@@ -186,6 +186,21 @@ export default function Sidebar({ isAuthenticated: isAuthenticatedProp }: Sideba
                   >
                     <FiList className="w-5 h-5" aria-hidden="true" />
                     <span>Mi Lista</span>
+                  </Link>
+                  <Link
+                    href="/recomendaciones"
+                    onClick={toggle}
+                    className={clsx(
+                      "flex items-center gap-3",
+                      "px-4 py-3 rounded-lg mb-1",
+                      "text-body-sm font-medium text-text-secondary",
+                      "hover:text-text-primary hover:bg-bg-tertiary",
+                      "transition-colors duration-fast",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/30"
+                    )}
+                  >
+                    <FiThumbsUp className="w-5 h-5" aria-hidden="true" />
+                    <span>Recomendaciones</span>
                   </Link>
                   <Link
                     href="/perfil"

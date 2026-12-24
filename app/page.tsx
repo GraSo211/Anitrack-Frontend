@@ -5,6 +5,8 @@ import AiringAnimeTable from "@/components/anime-general/table/AiringAnimeTable"
 import AnimeCategories from "@/components/general-components/AnimeCategories";
 import HeroSection from "@/components/general-components/HeroSection";
 import Skeleton from "@/components/general-components/Skeleton";
+import HomeRecommendations from "@/components/recommendations/HomeRecommendations";
+import SimilarAnimeSearch from "@/components/recommendations/SimilarAnimeSearch";
 import JsonLd from "@/components/seo/JsonLd";
 import { websiteJsonLd } from "@/utils/jsonLd";
 import { getSiteUrl } from "@/utils/siteUrl";
@@ -60,6 +62,14 @@ export default async function Home() {
                 <Suspense fallback={<SectionSkeleton lines={2} />}>
                     <AiringAnimeTable />
                 </Suspense>
+            </section>
+
+            <section className="w-full min-w-0 empty:hidden">
+                <HomeRecommendations />
+            </section>
+
+            <section id="animes-similares" className="w-full min-w-0 scroll-mt-[calc(var(--header-height)+24px)]">
+                <SimilarAnimeSearch />
             </section>
 
             <section className="w-full">

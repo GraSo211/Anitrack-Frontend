@@ -33,6 +33,18 @@ describe('Sidebar Component', () => {
     expect(screen.getByText('Animes')).toBeInTheDocument();
   });
 
+  it('muestra Recomendaciones solo con sesión', () => {
+    (useSidebarStore as unknown as jest.Mock).mockImplementation((selector) =>
+      selector({ isOpen: true, toggle: jest.fn() })
+    );
+
+    const { rerender } = render(<Sidebar isAuthenticated={false} />);
+    expect(screen.queryByText('Recomendaciones')).not.toBeInTheDocument();
+
+    rerender(<Sidebar isAuthenticated={true} />);
+    expect(screen.getByText('Recomendaciones').closest('a')).toHaveAttribute('href', '/recomendaciones');
+  });
+
   it('should render search input', () => {
     (useSidebarStore as unknown as jest.Mock).mockImplementation((selector) =>
       selector({ isOpen: true, toggle: jest.fn() })

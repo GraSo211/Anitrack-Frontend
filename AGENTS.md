@@ -28,11 +28,12 @@ Recommended pre-commit order: `npx tsc --noEmit && npx eslint . && npx jest`.
 
 ## Layout
 ```
-app/                   App Router routes (/, /en-emision, /anime/[id], /anime/[id]/personajes, /anime/[id]/staff, /animes, /mi-lista, /iniciar-sesion, /perfil)
+app/                   App Router routes (/, /en-emision, /anime/[id], /anime/[id]/personajes, /anime/[id]/staff, /animes, /mi-lista, /recomendaciones, /iniciar-sesion, /perfil)
 actions/anime/         per-anime reads (by id, by MAL id, by any id)
 actions/anime-list/    user list CRUD; `getAnimeList(token, status?)` is the entry point
 actions/animes/        listing/search/filter endpoints (`getReleasingAnimes` is the calendar data source)
 actions/auth/          login (MAL OAuth)
+actions/recommendations/  `getRecommendations` (redirects on 401, `/recomendaciones`). `fetchRecommendations.ts` and `animes/getSimilarAnimes.ts` are not `"use server"`: the home reads through GET Route Handlers in `app/api/` (abortable, not queued like server actions)
 actions/user/          empty — user reads happen client-side in `app/perfil/page.tsx` via `NEXT_PUBLIC_BACKEND_URL` + `credentials: "include"`
 components/            feature-grouped; `general-components/` holds shared design-system widgets
 stores/                zustand stores
