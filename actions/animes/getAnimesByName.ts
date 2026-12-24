@@ -9,7 +9,8 @@ export const getAnimesByName = async (cant:number, name: string) : Promise<Anime
   }
 
   try{
-    const response = await fetch(`${process.env.BACKEND_URL}/api/v1/anime/filtered?cant=${cant}&name=${name}`,
+    const params = new URLSearchParams({ cant: String(cant), name });
+    const response = await fetch(`${process.env.BACKEND_URL}/api/v1/anime/filtered?${params.toString()}`,
       {method: "GET"}
     )
     if(!response.ok){
