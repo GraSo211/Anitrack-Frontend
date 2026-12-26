@@ -21,6 +21,7 @@ interface HeaderProps {
 const navLinks = [
   { href: "/animes", label: "Animes" },
   { href: "/en-emision", label: "En emisión" },
+  { href: "/juegos", label: "Juegos" },
 ];
 
 /**

@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import Hero from './hero/AdminHero'
 import AdminUsers from './users/AdminUsers'
 import AdminHiddenAiring from './airing/AdminHiddenAiring'
+import AdminGames from './games/AdminGames'
 import { ADMINSELECTOR } from '@/types/admin/AdminSelector';
 
 
@@ -30,6 +31,10 @@ export default function ConfigSelector({ selector }: Props) {
             }
             {
                 selector == "airing" && <AdminHiddenAiring></AdminHiddenAiring>
+
+            }
+            {
+                selector == "games" && <AdminGames></AdminGames>
 
             }
             {

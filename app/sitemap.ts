@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: `${siteUrl}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
         { url: `${siteUrl}/en-emision`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
         { url: `${siteUrl}/animes`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+        { url: `${siteUrl}/juegos`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     ];
 
     const [releasing, popular] = await Promise.all([
