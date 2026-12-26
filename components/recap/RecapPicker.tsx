@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { FiList } from "react-icons/fi";
 import Button from "@/components/general-components/Button";
 import CoverImageWithFallback from "@/components/general-components/CoverImageWithFallback";
-import EmptyState from "@/components/general-components/EmptyState";
 import type { RecapOption } from "@/types/user/Recap";
 import { normalize } from "@/utils/myList";
 
@@ -17,10 +14,10 @@ interface Props {
   saving: boolean;
   failed: boolean;
   onSave: (animeIds: number[]) => void;
-  onCancel?: () => void;
+  onCancel: () => void;
 }
 
-/** MyAnimeList rarely knows when something was watched, so the owner confirms the year's anime. */
+/** MyAnimeList rarely knows when something was watched, so the automatic choice can be corrected here. */
 export default function RecapPicker({ year, options, saving, failed, onSave, onCancel }: Props) {
   const [picked, setPicked] = useState(() => new Set(options.filter(({ selected }) => selected).map(({ id }) => id)));
   const [query, setQuery] = useState("");
@@ -43,28 +40,15 @@ export default function RecapPicker({ year, options, saving, failed, onSave, onC
     if (reason === "OTHER") setListed(new Set(listed).add(id));
   };
 
-  if (options.length === 0) {
-    return (
-      <div className="container py-16">
-        <EmptyState
-          icon={<FiList className="h-10 w-10" />}
-          title="Todavía no hay recap"
-          description="Marcá al menos un anime como completado en tu lista y volvé a entrar."
-          action={<Link href="/mi-lista" className="rounded-md text-body-sm text-accent-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60">Ir a mi lista</Link>}
-        />
-      </div>
-    );
-  }
-
   const count = picked.size;
   const section = { picked, disabled: saving, onToggle: toggle, onSetAll: setAll };
 
   return (
     <div className="container flex flex-col gap-10 pt-12 text-text-primary">
       <header className="max-w-2xl">
-        <h1 className="text-display-md">¿Qué anime viste en {year}?</h1>
+        <h1 className="text-display-md">Tus animes de {year}</h1>
         <p className="mt-3 text-body-md text-text-secondary">
-          MyAnimeList casi nunca sabe cuándo terminaste algo, así que confirmalo antes de ver tu recap. Esto no cambia nada en tu lista.
+          El recap se arma solo con lo que terminaste o se estrenó en {year}. Acá podés corregirlo, sin cambiar nada en tu lista.
         </p>
       </header>
 
@@ -95,7 +79,7 @@ export default function RecapPicker({ year, options, saving, failed, onSave, onC
         <Button size="lg" isLoading={saving} disabled={count === 0} onClick={() => onSave([...picked].sort((a, b) => a - b))}>
           {count === 0 ? "Ver mi recap" : `Ver mi recap con ${count} ${count === 1 ? "anime" : "animes"}`}
         </Button>
-        {onCancel && <Button size="lg" variant="ghost" disabled={saving} onClick={onCancel}>Cancelar</Button>}
+        <Button size="lg" variant="ghost" disabled={saving} onClick={onCancel}>Cancelar</Button>
         {failed && <p role="alert" className="text-body-sm text-status-error">No se pudo guardar. Intentá de nuevo.</p>}
       </div>
     </div>

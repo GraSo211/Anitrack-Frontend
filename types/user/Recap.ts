@@ -37,8 +37,12 @@ export type Recap = {
 export type RecapView = {
     year: number;
     username: string;
-    /** The owner already checked which anime belong to the year. */
-    confirmed: boolean;
     options: RecapOption[];
+    /** Null when the list has no anime of that year. */
     recap: Recap | null;
 };
+
+export type RecapTrack = { song: string; artist: string | null; token: string };
+
+/** Extras by MyAnimeList id. An anime may have no banner or no opening. */
+export type RecapMedia = { banners: Record<number, string>; tracks: Record<number, RecapTrack> };

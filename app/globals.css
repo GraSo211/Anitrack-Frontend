@@ -996,3 +996,36 @@ input[type="date"] {
 [data-theme="light"] input[type="date"] {
   color-scheme: light;
 }
+
+/* ========================================
+   YEAR RECAP
+   Each slide plays its entrance when it becomes the current one.
+   ======================================== */
+
+@keyframes recap-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes recap-bar {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+
+@keyframes recap-drift {
+  from { transform: scale(1.18) translateX(2%); }
+  to { transform: scale(1.04) translateX(-1%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .recap-slide .recap-in { opacity: 0; }
+  .recap-slide .recap-bar { transform: scaleX(0); transform-origin: left; }
+  .recap-slide .recap-art { transform: scale(1.18) translateX(2%); }
+  .recap-slide[data-active="true"] .recap-in {
+    animation: recap-in 700ms var(--ease-out) calc(var(--i, 0) * 110ms + 120ms) both;
+  }
+  .recap-slide[data-active="true"] .recap-bar {
+    animation: recap-bar 900ms var(--ease-out) calc(var(--i, 0) * 110ms + 300ms) both;
+  }
+  .recap-slide[data-active="true"] .recap-art { animation: recap-drift 14s ease-out both; }
+}

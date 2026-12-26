@@ -82,7 +82,12 @@ export default function RecapShare({ year, active, summary, onEdit }: {
           {failed && <Button size="lg" onClick={() => setFailed(false)}>Reintentar</Button>}
         </div>
         {error && <p role="alert" className="text-body-sm text-status-error">No se pudo compartir. Probá descargarla.</p>}
-        <Button variant="ghost" size="sm" className="-ml-3" onClick={onEdit}>Cambiar mis animes</Button>
+        <p className="text-body-sm text-text-secondary">
+          ¿Falta o sobra algo?{" "}
+          <button type="button" onClick={onEdit} className="cursor-pointer rounded text-accent-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60">
+            Cambiar mis animes
+          </button>
+        </p>
       </div>
     </div>
   );

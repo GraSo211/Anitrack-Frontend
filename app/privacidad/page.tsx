@@ -34,8 +34,8 @@ export default function Page() {
 
             <h2>Recap del año</h2>
             <p>
-                Tu recap solo lo ves vos. Anitrack lo arma con tu lista cada vez que lo abrís y guarda únicamente tu
-                identificador de MyAnimeList y los animes que agregaste o sacaste a mano. La imagen para compartir no se guarda
+                Tu recap solo lo ves vos. Anitrack lo arma con tu lista cada vez que lo abrís y, si lo corregís, guarda tu
+                identificador de MyAnimeList y los animes que agregaste o sacaste. La imagen para compartir no se guarda
                 y solo la ven otros si se la mandás.
             </p>
 
