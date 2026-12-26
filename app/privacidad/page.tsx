@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import LegalPage from "@/components/legal/LegalPage";
+import { pageMetadata } from "@/utils/pageMetadata";
+
+export const metadata: Metadata = pageMetadata({
+    path: "/privacidad",
+    title: "Política de privacidad",
+    description: "Qué datos guarda Anitrack, para qué los usa y cómo quitarle el acceso a tu cuenta.",
+});
+
+export default function Page() {
+    return (
+        <LegalPage title="Política de privacidad" updated="26 de diciembre de 2026">
+            <h2>Tu cuenta de MyAnimeList</h2>
+            <p>
+                Iniciás sesión en MyAnimeList y ese sitio le da a Anitrack un permiso para leer tu perfil y para leer y
+                cambiar tu lista. Anitrack nunca ve tu contraseña. Tu lista se guarda en MyAnimeList, no en la base de
+                datos de Anitrack.
+            </p>
+
+            <h2>Qué guarda Anitrack</h2>
+            <p>
+                Si jugás a los juegos diarios, se guardan tus partidas y puntajes. Si lo hacés con tu cuenta, también
+                tu identificador, nombre y foto de MyAnimeList, porque el nombre y la foto aparecen en los rankings.
+            </p>
+
+            <h2>Qué guarda tu navegador</h2>
+            <ul>
+                <li><code>access_token</code>: mantiene tu sesión iniciada.</li>
+                <li><code>refresh_token</code>: renueva la sesión sin que vuelvas a entrar. Dura 30 días.</li>
+                <li><code>session_fresh</code>: indica que la sesión se renovó hace poco. Dura 7 días.</li>
+                <li><code>game_guest</code>: identifica tus partidas cuando jugás sin cuenta.</li>
+                <li>El tema visual y el volumen de los juegos, que quedan solo en tu dispositivo.</li>
+            </ul>
+
+            <h2>Servicios de terceros</h2>
+            <p>
+                Anitrack usa datos de MyAnimeList, AniList y AnimeThemes. Las imágenes y los tráilers de YouTube se
+                cargan desde los servidores de esos servicios, que pueden recibir tu dirección IP. Los proveedores de
+                alojamiento también procesan datos técnicos de cada visita.
+            </p>
+
+            <h2>Cómo quitar el acceso</h2>
+            <p>
+                Cerrar sesión borra las cookies de tu sesión. Para retirar el permiso por completo, revocá el acceso de
+                Anitrack desde la configuración de tu cuenta de MyAnimeList.
+            </p>
+
+            <h2>Contacto</h2>
+            <p>
+                Para pedir que se borren tus partidas o hacer una consulta, escribí en{" "}
+                <a href="https://github.com/GraSo211/Anitrack-Frontend" target="_blank" rel="noopener noreferrer">
+                    el GitHub del proyecto
+                </a>
+                . Es un espacio público: no compartas datos personales ahí.
+            </p>
+        </LegalPage>
+    );
+}

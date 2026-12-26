@@ -69,6 +69,8 @@ export const FIXED_CARDS: Record<string, FixedCard> = {
     "mi-lista": { title: "Mi lista de anime", subtitle: "Lo que estás viendo, lo pendiente y lo terminado.", layout: "covers", art: popularCovers(22) },
     perfil: { title: "Mi perfil de anime", subtitle: "Tus estadísticas y los géneros que más mirás.", layout: "covers", art: popularCovers(26) },
     recomendaciones: { title: "Recomendaciones para vos", subtitle: "Animes sugeridos a partir de los que te gustaron.", layout: "covers", art: popularCovers(30) },
+    terminos: { title: "Términos de uso", subtitle: "Las condiciones para usar Anitrack.", layout: "covers", art: popularCovers(12) },
+    privacidad: { title: "Política de privacidad", subtitle: "Qué datos guarda Anitrack y para qué los usa.", layout: "covers", art: popularCovers(15) },
 };
 
 type Person = { name: string; image: string | null };
