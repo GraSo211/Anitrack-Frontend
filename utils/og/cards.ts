@@ -40,8 +40,15 @@ const popularCovers = (offset: number) => async () => {
 
 const airingCovers = async () => toTiles(((await getReleasingAnimes()) ?? []).map(coverOf)).slice(0, WALL_SIZE);
 
-/** Banners of popular anime. Never today's challenge: the preview would give the answer away. */
-const popularScenes = async () => toTiles((await popular()).map((anime) => anime.bannerImage)).slice(0, 3);
+/**
+ * Banners of popular anime, read from each detail because the list doesn't include them.
+ * Never today's challenge: the preview would give the answer away.
+ */
+const popularScenes = async () => {
+    const animes = (await popular()).slice(0, 4);
+    const details = await Promise.all(animes.map(({ id }) => getAnimeByAnyId(`a-${id}`).catch(() => null)));
+    return toTiles(details.map((anime) => anime?.bannerImage));
+};
 
 const popularFaces = async () => {
     const animes = (await popular()).slice(0, 4);

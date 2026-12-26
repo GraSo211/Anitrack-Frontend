@@ -31,6 +31,15 @@ describe("getShareCard", () => {
     expect((await getShareCard(["mi-lista"]))?.tiles.map(({ src }) => src)).toEqual(["2.jpg", "3.jpg", "1.jpg"]);
   });
 
+  it("escena toma los banners de las fichas, porque la lista no los trae, y tolera que una falle", async () => {
+    (getFilteredAnimes as jest.Mock).mockResolvedValue([{ id: 1 }, { id: 2 }, { id: 3 }]);
+    (getAnimeByAnyId as jest.Mock).mockImplementation(async (id: string) => {
+      if (id === "a-2") throw new Error("down");
+      return { bannerImage: `${id}.jpg` };
+    });
+    expect((await getShareCard(["juegos", "escena"]))?.tiles).toEqual([{ src: "a-1.jpg" }, { src: "a-3.jpg" }]);
+  });
+
   it("la ficha usa portada y banner del anime", async () => {
     (getAnimeByAnyId as jest.Mock).mockResolvedValue(anime);
     expect(await getShareCard(["anime", "a-1"])).toEqual({
