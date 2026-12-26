@@ -5,7 +5,7 @@ import type { EnrichedAnimeItem } from "@/actions/anime-list/getAnimeListEnriche
 import { getMyAnimeStatus } from "@/actions/anime-list/getMyAnimeStatus";
 import { modifyAnimeToList } from "@/actions/anime-list/modifyAnimeToList";
 import Button from "@/components/general-components/Button";
-import type { ListStatusUpdate } from "@/types/anime/Anime";
+import { markListChanged } from "@/utils/listFreshness";
 import { nextEpisodeUpdate } from "@/utils/nextEpisodeUpdate";
 
 interface Props {
@@ -13,21 +13,13 @@ interface Props {
   onChange: (id: number, changes: Partial<EnrichedAnimeItem>) => void;
 }
 
-async function saveNextEpisode(anime: EnrichedAnimeItem): Promise<ListStatusUpdate> {
-  let update = nextEpisodeUpdate(anime);
-  if (update?.rewatching === false) {
-    const saved = await getMyAnimeStatus(anime.id);
-    if (!saved?.status) throw new Error("rewatch count unavailable");
-    update = nextEpisodeUpdate(anime, saved.timesRewatched);
-  }
-  if (!update || !(await modifyAnimeToList(anime.id, update))) throw new Error("modify failed");
-  return update;
-}
+const REMOVED = "Ya no está en tu lista. Recargá la página.";
+const SAVE_ERROR = "No se pudo guardar. Intentá de nuevo.";
 
 export default function PlusOneButton({ anime, onChange }: Props) {
   const busy = useRef(false);
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!nextEpisodeUpdate(anime)) return null;
 
@@ -35,17 +27,34 @@ export default function PlusOneButton({ anime, onChange }: Props) {
     if (busy.current) return;
     busy.current = true;
     setSaving(true);
-    setFailed(false);
+    setError(null);
     try {
-      const update = await saveNextEpisode(anime);
+      const saved = await getMyAnimeStatus(anime.id);
+      if (!saved) throw new Error("status unavailable");
+      if (!saved.status) {
+        setError(REMOVED);
+        return;
+      }
+      const current = {
+        status: saved.status,
+        score: saved.score,
+        episodesWatched: saved.numEpisodes,
+        isRewatching: saved.rewatching,
+      };
+      const update = nextEpisodeUpdate({ ...current, episodes: anime.episodes }, saved.timesRewatched);
+      if (update) {
+        if (!(await modifyAnimeToList(anime.id, update))) throw new Error("modify failed");
+        markListChanged();
+      }
       onChange(anime.id, {
-        episodesWatched: update.numEpisodes,
-        status: update.status ?? anime.status,
-        isRewatching: update.rewatching ?? anime.isRewatching,
+        ...current,
+        status: update?.status ?? current.status,
+        episodesWatched: update?.numEpisodes ?? current.episodesWatched,
+        isRewatching: update?.rewatching ?? current.isRewatching,
       });
-    } catch (error) {
-      console.error("Fallo al sumar un episodio:", error);
-      setFailed(true);
+    } catch (cause) {
+      console.error("Fallo al sumar un episodio:", cause);
+      setError(SAVE_ERROR);
     } finally {
       busy.current = false;
       setSaving(false);
@@ -65,7 +74,7 @@ export default function PlusOneButton({ anime, onChange }: Props) {
       >
         1 episodio
       </Button>
-      {failed && <p role="alert" className="mt-2 text-caption text-status-error">No se pudo guardar. Intentá de nuevo.</p>}
+      {error && <p role="alert" className="mt-2 text-caption text-status-error">{error}</p>}
     </div>
   );
 }

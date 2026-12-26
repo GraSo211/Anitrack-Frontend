@@ -1,11 +1,13 @@
 "use client";
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { Genre } from '@/types/anime/Genre';
 import { Tag } from '@/types/anime/Tag';
 import type { Status } from '@/types/anime/Anime';
 import type { EnrichedAnimeItem, EnrichedAnimeList } from '@/actions/anime-list/getAnimeListEnriched';
 import Filters from '@/components/anime-general/filters/Filters';
 import ListToolbar from '@/components/anime-general/animeList/ListToolbar';
+import { consumeListChanged } from '@/utils/listFreshness';
 import { matchesTitle, sortList, type ListSort } from '@/utils/myList';
 import EmptyState from '@/components/general-components/EmptyState';
 import Button from '@/components/general-components/Button';
@@ -38,6 +40,11 @@ export default function AnimeListWithFilters({ animeList, genres, tags, initialL
     setSource(animeList.animeList);
     setItems(animeList.animeList);
   }
+
+  const router = useRouter();
+  useEffect(() => {
+    if (consumeListChanged()) router.refresh();
+  }, [router]);
 
   const changeItem = (id: number, changes: Partial<EnrichedAnimeItem>) =>
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...changes } : item)));

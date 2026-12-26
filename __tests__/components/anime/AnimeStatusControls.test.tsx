@@ -3,6 +3,7 @@ import { AnimeStatusProvider, useAnimeStatus } from "@/components/anime/right-se
 import AnimeStatusControls from "@/components/anime/right-section/AnimeStatusControls";
 import { modifyAnimeToList } from "@/actions/anime-list/modifyAnimeToList";
 import { removeAnimeFromList } from "@/actions/anime-list/removeAnimeFromList";
+import { consumeListChanged } from "@/utils/listFreshness";
 import type { AnimeStatus } from "@/types/anime/Anime";
 
 jest.mock("@/actions/anime-list/getMyAnimeStatus", () => ({ getMyAnimeStatus: jest.fn() }));
@@ -162,5 +163,26 @@ describe("AnimeStatusControls", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guardar notas" }));
     await screen.findByRole("alert");
     expect(screen.getByLabelText("Notas")).toHaveValue("nueva");
+  });
+
+  it("tocar un episodio mientras se quita no lo vuelve a agregar", async () => {
+    let finish: (v: boolean) => void = () => {};
+    remove.mockReturnValue(new Promise((r) => { finish = r; }));
+    renderControls();
+    fireEvent.click(screen.getByRole("button", { name: "Quitar de la lista" }));
+    fireEvent.click(screen.getByRole("button", { name: "Quitar" }));
+    fireEvent.click(screen.getByText("episodio 5"));
+    await act(async () => finish(true));
+    expect(await screen.findByRole("button", { name: "Agregar a la lista" })).toBeInTheDocument();
+    expect(modify).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("un cambio guardado avisa que la lista quedo vieja", async () => {
+    consumeListChanged();
+    renderControls();
+    fireEvent.change(score(), { target: { value: "9" } });
+    await waitFor(() => expect(score()).toBeEnabled());
+    expect(consumeListChanged()).toBe(true);
   });
 });

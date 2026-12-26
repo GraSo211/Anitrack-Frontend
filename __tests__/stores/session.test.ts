@@ -56,4 +56,16 @@ describe("useSessionStore", () => {
     await Promise.all([useSessionStore.getState().load(), useSessionStore.getState().load()]);
     expect(refreshCalls()).toHaveLength(1);
   });
+
+  it("si otra pestaña ya renovo no vuelve a usar el token viejo", async () => {
+    const request = jest.fn((_name: string, run: () => Promise<unknown>) => run());
+    Object.defineProperty(navigator, "locks", { value: { request }, configurable: true });
+    let sessions = 0;
+    fetchMock.mockImplementation(async () => ({ ok: true, json: async () => ({ authenticated: true, renew: sessions++ === 0 }) }));
+    await useSessionStore.getState().load();
+    Reflect.deleteProperty(navigator, "locks");
+    expect(request).toHaveBeenCalledWith("session-renew", expect.any(Function));
+    expect(refreshCalls()).toHaveLength(0);
+    expect(useSessionStore.getState().status).toBe("authenticated");
+  });
 });

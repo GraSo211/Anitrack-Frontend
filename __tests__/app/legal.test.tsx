@@ -13,7 +13,7 @@ describe("paginas legales", () => {
     const { container } = render(<PrivacyPage />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Política de privacidad");
-    for (const cookie of ["access_token", "refresh_token", "session_fresh", "game_guest"]) {
+    for (const cookie of ["access_token", "refresh_token", "session_fresh", "game_guest", "Cloudinary"]) {
       expect(container).toHaveTextContent(cookie);
     }
   });

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FiCheck } from "react-icons/fi";
 import { addAnimeToList } from "@/actions/anime-list/addAnimeToList";
 import { modifyAnimeToList } from "@/actions/anime-list/modifyAnimeToList";
+import { markListChanged } from "@/utils/listFreshness";
 import type { Status } from "@/types/anime/Anime";
 
 interface Props {
@@ -50,6 +51,7 @@ export default function MarkPreviousEpisodeButton({
                 numEpisodes: newNum,
             });
             if (!res) throw new Error("modify failed");
+            markListChanged();
             setWatchedUpTo(newNum);
             setFeedback("success");
         } catch (error) {

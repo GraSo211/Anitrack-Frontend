@@ -35,9 +35,9 @@ export default function Page() {
 
             <h2>Servicios de terceros</h2>
             <p>
-                Anitrack usa datos de MyAnimeList, AniList y AnimeThemes. Las imágenes y los tráilers de YouTube se
-                cargan desde los servidores de esos servicios, que pueden recibir tu dirección IP. Los proveedores de
-                alojamiento también procesan datos técnicos de cada visita.
+                Anitrack usa datos de MyAnimeList, AniList y AnimeThemes. Las imágenes se cargan desde MyAnimeList,
+                AniList, YouTube y Cloudinary, que pueden recibir tu dirección IP. Los tráilers se abren en el sitio que
+                los publica. Los proveedores de alojamiento también procesan datos técnicos de cada visita.
             </p>
 
             <h2>Cómo quitar el acceso</h2>

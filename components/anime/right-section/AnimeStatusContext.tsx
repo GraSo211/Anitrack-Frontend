@@ -6,6 +6,7 @@ import { getMyAnimeStatus } from "@/actions/anime-list/getMyAnimeStatus";
 import { removeAnimeFromList } from "@/actions/anime-list/removeAnimeFromList";
 import { useSession } from "@/components/general-components/useSession";
 import { AnimeStatus, ListStatusUpdate, Status } from "@/types/anime/Anime";
+import { markListChanged } from "@/utils/listFreshness";
 
 interface Props {
     /** Omitted, the user's status is loaded on the client once the session is known. */
@@ -102,8 +103,12 @@ export function AnimeStatusProvider({ animeStatus: animeStatusProp, isAuthentica
         setPending(queued.current);
         const run = queue.current.then(async () => {
             const result = await request().catch(() => null);
-            if (result) saved.current = result;
-            else setError(SAVE_ERROR);
+            if (result) {
+                saved.current = result;
+                markListChanged();
+            } else {
+                setError(SAVE_ERROR);
+            }
             queued.current -= 1;
             setPending(queued.current);
             if (queued.current === 0) show(saved.current);
@@ -120,7 +125,10 @@ export function AnimeStatusProvider({ animeStatus: animeStatusProp, isAuthentica
             changes.numEpisodes = total;
         }
         show({ ...entry, ...changes });
-        return enqueue(async () => ((await modifyAnimeToList(id, changes)) ? { ...saved.current, ...changes } : null));
+        return enqueue(async () => {
+            if (!saved.current.status) return saved.current;
+            return (await modifyAnimeToList(id, changes)) ? { ...saved.current, ...changes } : null;
+        });
     };
 
     const remove = async () => {
