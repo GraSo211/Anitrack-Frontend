@@ -18,6 +18,13 @@ describe("peopleMetadata", () => {
         expect(peopleMetadata("Staff", "F", "/x", 5).robots).toBeUndefined();
     });
 
+    it("nombra hasta cuatro personas en la descripción", () => {
+        const description = (names: string[]) => peopleMetadata("Staff", "F", "/x", 1, false, names).description;
+        expect(description(["A", "B"])).toBe("Staff de F: A, B. Mirá la lista completa en Anitrack.");
+        expect(description(["A", "B", "C", "D", "E"])).toContain("A, B, C, D y más.");
+        expect(description([])).toBe("Staff de F en Anitrack.");
+    });
+
     it("peoplePagePath usa la ruta base en página 1", () => {
         expect(peoplePagePath("/x", 1)).toBe("/x");
         expect(peoplePagePath("/x", 2)).toBe("/x/2");

@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import OpeningGame from "@/components/games/openings/OpeningGame";
-import { openGraph } from "@/utils/openGraph";
+import { pageMetadata } from "@/utils/pageMetadata";
 
-const TITLE = "Adiviná el anime por su opening";
-const DESCRIPTION = "Cinco openings por día, de fácil a difícil. Reconocé el anime con la menor cantidad de segundos.";
-
-export const metadata: Metadata = {
-    title: TITLE,
-    description: DESCRIPTION,
-    alternates: { canonical: "/juegos/openings" },
-    openGraph: openGraph({ url: "/juegos/openings", title: `${TITLE} | Anitrack`, description: DESCRIPTION }),
-};
+export const metadata: Metadata = pageMetadata({
+    path: "/juegos/openings",
+    title: "Adiviná el anime por su opening",
+    description: "Cinco openings por día, de fácil a difícil. Reconocé el anime con la menor cantidad de segundos.",
+});
 
 export default function Page() {
     return <OpeningGame />;

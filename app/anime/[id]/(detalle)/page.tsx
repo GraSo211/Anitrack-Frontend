@@ -63,16 +63,13 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
             ? `${plain.slice(0, 157).trimEnd()}...`
             : plain
         : `Información, episodios y estado de ${title} en Anitrack.`;
-    const image = anime.bannerImage || anime.coverImage?.extraLarge || anime.coverImage?.large;
-    const images = image ? [{ url: image, alt: title }] : undefined;
     const canonical = canonicalAnimePath(anime, id);
 
     return {
         title,
         description,
         alternates: { canonical },
-        openGraph: openGraph({ title, description, url: canonical, images }),
-        twitter: { card: "summary_large_image", title, description, images },
+        openGraph: openGraph({ title: `${title} | Anitrack`, description, url: canonical }),
     };
 }
 

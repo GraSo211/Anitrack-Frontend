@@ -1,17 +1,17 @@
 import { openGraph } from "@/utils/openGraph";
 
 describe("openGraph", () => {
-  it("repite los campos comunes y usa la imagen por defecto", () => {
+  it("repite los campos comunes y usa la tarjeta de la propia pagina", () => {
     expect(openGraph({ url: "/animes", title: "T", description: "D" })).toMatchObject({
       type: "website",
       locale: "es_419",
       siteName: "Anitrack",
       url: "/animes",
-      images: [expect.objectContaining({ url: "/opengraph-image" })],
+      images: [expect.objectContaining({ url: "/og/animes", alt: "T" })],
     });
   });
 
-  it("respeta la imagen propia de la pagina", () => {
-    expect(openGraph({ url: "/anime/a-1", title: "T", description: "D", images: [{ url: "x.jpg" }] }).images).toEqual([{ url: "x.jpg" }]);
+  it("la home usa la tarjeta de inicio", () => {
+    expect(openGraph({ url: "/", title: "T", description: "D" }).images).toEqual([expect.objectContaining({ url: "/og/inicio" })]);
   });
 });

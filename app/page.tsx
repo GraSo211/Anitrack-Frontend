@@ -13,7 +13,7 @@ import { getSiteUrl } from "@/utils/siteUrl";
 import { openGraph } from "@/utils/openGraph";
 
 const TITLE = "Anitrack - Tu rastreador de anime";
-const DESCRIPTION = "Lleva el control de tus animes vistos, descubre los estrenos de la temporada y organiza tu lista de pendientes en un solo lugar. Regístrate y personaliza tu perfil.";
+const DESCRIPTION = "Llevá el control de los animes que ves, descubrí los estrenos de la temporada y organizá tus pendientes en un solo lugar.";
 
 export const metadata: Metadata = {
     title: { absolute: TITLE },

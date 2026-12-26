@@ -3,19 +3,16 @@ import { getAllTags } from '@/actions/animes/getAllTags';
 import { getFilteredAnimes } from '@/actions/animes/getFilteredAnimes';
 import AnimesPage from '@/components/animes/AnimesPage'
 import { CATALOG_PAGE_SIZE, parseAnimeFilters } from '@/utils/animeFilters';
-import { openGraph } from '@/utils/openGraph';
+import { pageMetadata } from "@/utils/pageMetadata";
 
-const TITLE = "Catálogo de animes";
-const DESCRIPTION = "Explora el catálogo completo de animes y filtra por género, temporada, año y estado de emisión para encontrar tu próxima serie favorita.";
 import type { Metadata } from 'next'
 import React from 'react'
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/animes" },
-  openGraph: openGraph({ url: "/animes", title: `${TITLE} | Anitrack`, description: DESCRIPTION }),
-}
+export const metadata: Metadata = pageMetadata({
+    path: "/animes",
+    title: "Catálogo de animes",
+    description: "Explorá el catálogo completo de animes y filtrá por género, temporada, año y estado de emisión para encontrar tu próxima serie favorita.",
+});
 
 interface Props {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

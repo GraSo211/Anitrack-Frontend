@@ -128,7 +128,7 @@ app/                   App Router routes (pages live here)
   perfil/              Authenticated user profile + stats
   administrador/       Admin panel (guarded client-side by AdminGuard)
   api/session/         Session route handler
-  opengraph-image.tsx  Generated 1200x630 social preview (also used by twitter:image)
+  og/[...path]/        Generated 1200x630 share card of each page (og:image and twitter:image)
   apple-icon.tsx       Generated apple touch icon
   sitemap.ts, robots.ts
 actions/               Server actions ("use server") grouped by domain
@@ -169,9 +169,9 @@ __tests__/             Mirrors source tree (Jest)
 ## SEO and social previews
 
 - **Base URL** comes from `NEXT_PUBLIC_SITE_URL`, falling back to `VERCEL_PROJECT_PRODUCTION_URL`, then `http://localhost:3000` (`utils/siteUrl.ts`). Set it in production or links will point to localhost.
-- **Metadata** is defined in `app/layout.tsx` (title template `%s | Anitrack`, description, keywords, theme color, Twitter card) and overridden per page. Anime pages build title, description and image from the anime itself.
-- **Open Graph**: Next replaces `openGraph` instead of merging it, so pages build it through `openGraph()` in `utils/openGraph.ts`, which fills in `type`, `locale`, `siteName` and the default image.
-- **Preview image**: `app/opengraph-image.tsx` renders the 1200x630 card shown when a link is shared. It is also set as `twitter:image` in the root layout. Anime pages use their own banner or cover instead. To preview it, open `/opengraph-image` in the dev server.
+- **Metadata** is defined in `app/layout.tsx` (title template `%s | Anitrack`, description, keywords, theme color, Twitter card) and overridden per page. Fixed pages build it with `pageMetadata()` in `utils/pageMetadata.ts`; anime pages build title and description from the anime itself. Twitter tags are filled by Next from each page's `openGraph`, so don't set them by hand.
+- **Open Graph**: Next replaces `openGraph` instead of merging it, so pages build it through `openGraph()` in `utils/openGraph.ts`, which fills in `type`, `locale`, `siteName` and the page's own share card.
+- **Preview image**: each page's card lives at `/og` + its path (`/og/juegos/anidle`, `/og/anime/a-1/personajes`; the home is `/og/inicio`). `utils/og/cards.ts` holds the title, subtitle and artwork of every card, and `components/og/ShareCard.tsx` draws it. A new fixed page needs an entry in `FIXED_CARDS`. Game cards use popular anime, never the daily challenge. Cards are JPEG to stay light enough for WhatsApp.
 - **Cached previews**: WhatsApp, Slack, X and Facebook cache the image per URL. After changing it, refresh it with each platform's debugger.
 - `robots.ts` blocks `/mi-lista`, `/perfil` and `/administrador`; `sitemap.ts` lists static pages plus airing and popular anime.
 

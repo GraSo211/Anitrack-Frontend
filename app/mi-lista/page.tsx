@@ -1,5 +1,6 @@
 import { cookies } from "next/headers"
 import type { Metadata } from "next"
+import { pageMetadata } from "@/utils/pageMetadata";
 import { getAnimeListEnriched } from "@/actions/anime-list/getAnimeListEnriched"
 import { getAllGenres } from '@/actions/animes/getAllGenres';
 import { getAllTags } from '@/actions/animes/getAllTags';
@@ -10,12 +11,12 @@ import Link from "next/link";
 import { FiInbox, FiAlertCircle } from "react-icons/fi";
 import { isListStatus } from "@/components/anime-general/animeList/listStatus";
 
-export const metadata: Metadata = {
-  title: "Mi lista",
-  description: "Gestiona los animes que estás viendo, los que tenés pendientes y los ya terminados. Tu progreso, tus puntuaciones y tu historial en un solo lugar.",
-  alternates: { canonical: "/mi-lista" },
-  robots: { index: false, follow: false },
-}
+export const metadata: Metadata = pageMetadata({
+    path: "/mi-lista",
+    title: "Mi lista",
+    description: "Gestioná los animes que estás viendo, los pendientes y los terminados, con tu progreso y tus puntuaciones en un solo lugar.",
+    robots: { index: false, follow: false },
+});
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const cookieStore = await cookies();
