@@ -85,6 +85,7 @@ describe('getAnimeListEnriched', () => {
           seasonYear: 2020,
           animeStatus: 'FINISHED',
           episodes: 24,
+          titleEnglish: null,
           averageScore: 85,
           studio: 'MAPPA',
         },
@@ -96,10 +97,25 @@ describe('getAnimeListEnriched', () => {
           seasonYear: 2023,
           animeStatus: 'RELEASING',
           episodes: null,
+          titleEnglish: null,
           averageScore: null,
           studio: null,
         },
       ],
     });
+  });
+});
+
+describe('getAnimeListEnriched: título en inglés', () => {
+  it('lo toma del detalle y queda en null si no hay', async () => {
+    (getAnimeList as jest.Mock).mockResolvedValue({ animeList: mockItems });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [{ malId: 1, title: { english: 'First!' }, genres: [] }],
+    });
+
+    const result = await getAnimeListEnriched('tok');
+
+    expect(result?.animeList.slice(0, 2).map((item) => item.titleEnglish)).toEqual(['First!', null]);
   });
 });

@@ -132,6 +132,7 @@ export type AnimeItem = {
   score: number;
   episodesWatched: number | null;
   isRewatching: boolean;
+  updatedAt?: string | null;
 };
 
 export type Picture = {

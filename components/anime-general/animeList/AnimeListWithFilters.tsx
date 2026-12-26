@@ -3,8 +3,10 @@ import React, { useState, useMemo } from 'react';
 import { Genre } from '@/types/anime/Genre';
 import { Tag } from '@/types/anime/Tag';
 import type { Status } from '@/types/anime/Anime';
-import type { EnrichedAnimeList } from '@/actions/anime-list/getAnimeListEnriched';
+import type { EnrichedAnimeItem, EnrichedAnimeList } from '@/actions/anime-list/getAnimeListEnriched';
 import Filters from '@/components/anime-general/filters/Filters';
+import ListToolbar from '@/components/anime-general/animeList/ListToolbar';
+import { matchesTitle, sortList, type ListSort } from '@/utils/myList';
 import EmptyState from '@/components/general-components/EmptyState';
 import Button from '@/components/general-components/Button';
 import CsvImportPanel from '@/components/anime-general/animeList/import/CsvImportPanel';
@@ -28,13 +30,25 @@ export default function AnimeListWithFilters({ animeList, genres, tags, initialL
   const [listStatus, setListStatus] = useState<Status | null>(initialListStatus);
   const [importOpen, setImportOpen] = useState(false);
 
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<ListSort>('updated');
+  const [items, setItems] = useState(animeList.animeList);
+  const [source, setSource] = useState(animeList.animeList);
+  if (source !== animeList.animeList) {
+    setSource(animeList.animeList);
+    setItems(animeList.animeList);
+  }
+
+  const changeItem = (id: number, changes: Partial<EnrichedAnimeItem>) =>
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, ...changes } : item)));
+
   const countByStatus = useMemo(() => {
     const counts = new Map<Status, number>();
-    for (const item of animeList.animeList) {
+    for (const item of items) {
       counts.set(item.status, (counts.get(item.status) ?? 0) + 1);
     }
     return counts;
-  }, [animeList.animeList]);
+  }, [items]);
 
   const selectListStatus = (next: Status | null) => {
     setListStatus(next);
@@ -45,7 +59,8 @@ export default function AnimeListWithFilters({ animeList, genres, tags, initialL
   };
 
   const filteredItems = useMemo(() => {
-    return animeList.animeList.filter((item) => {
+    const matching = items.filter((item) => {
+      if (!matchesTitle(item, query)) return false;
       if (listStatus && item.status !== listStatus) return false;
 
       if (genreSelected.length > 0) {
@@ -66,9 +81,10 @@ export default function AnimeListWithFilters({ animeList, genres, tags, initialL
 
       return true;
     });
-  }, [animeList.animeList, listStatus, genreSelected, tagSelected, seasonSelected, yearSelected, statusSelected]);
+    return sortList(matching, sort);
+  }, [items, query, sort, listStatus, genreSelected, tagSelected, seasonSelected, yearSelected, statusSelected]);
 
-  const total = animeList.animeList.length;
+  const total = items.length;
   const tabs: { value: Status | null; label: string; count: number }[] = [
     { value: null, label: 'Todos', count: total },
     ...LIST_STATUS_ORDER.map((s) => ({ value: s, label: LIST_STATUS_LABELS[s], count: countByStatus.get(s) ?? 0 })),
@@ -121,7 +137,8 @@ export default function AnimeListWithFilters({ animeList, genres, tags, initialL
         })}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-col gap-4">
+        <ListToolbar query={query} sort={sort} onQueryChange={setQuery} onSortChange={setSort} />
         <Filters
           genres={genres}
           tags={tags}
@@ -145,14 +162,14 @@ export default function AnimeListWithFilters({ animeList, genres, tags, initialL
           description={
             listStatus && (countByStatus.get(listStatus) ?? 0) === 0
               ? 'Todavía no tenés animes con ese estado.'
-              : 'No hay animes en tu lista que coincidan con esos filtros.'
+              : 'No hay animes en tu lista que coincidan con esa búsqueda.'
           }
           className="mt-6"
         />
       ) : (
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 xl:gap-6">
           {filteredItems.map((anime) => (
-            <MyListCard key={anime.id} anime={anime} />
+            <MyListCard key={anime.id} anime={anime} onChange={changeItem} />
           ))}
         </div>
       )}

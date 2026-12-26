@@ -4,6 +4,7 @@ import { Anime, AnimeItem } from "@/types/anime/Anime";
 import { getAnimeList } from "./getAnimeList";
 
 export type EnrichedAnimeItem = AnimeItem & {
+  titleEnglish?: string | null;
   genres: string[];
   tags?: string[];
   season: string;
@@ -62,6 +63,7 @@ async function enrichItems(items: AnimeItem[]): Promise<EnrichedAnimeItem[]> {
     const detail = details.get(item.id);
     return {
       ...item,
+      titleEnglish: detail?.title?.english ?? null,
       genres: detail?.genres ?? [],
       tags: (detail?.tags ?? []).map((t) => t.name),
       season: detail?.season ?? "",

@@ -89,4 +89,21 @@ describe("AnimeListWithFilters", () => {
     expect(screen.queryByText("Naruto")).not.toBeInTheDocument();
     expect(screen.queryByText("Bleach")).not.toBeInTheDocument();
   });
+
+  const titles = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+
+  it("busca por titulo dentro de la pestaña elegida", () => {
+    render(<AnimeListWithFilters animeList={list} genres={[]} tags={[]} initialListStatus="watching" />);
+    fireEvent.change(screen.getByLabelText("Buscar en tu lista"), { target: { value: "blea" } });
+    expect(screen.queryByText("Bleach")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Todos/ }));
+    expect(titles()).toEqual(["Bleach"]);
+  });
+
+  it("ordena la lista", () => {
+    render(<AnimeListWithFilters animeList={list} genres={[]} tags={[]} />);
+    expect(titles()).toEqual(["Bleach", "Monster", "Naruto"]);
+    fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "score" } });
+    expect(titles()).toEqual(["Naruto", "Bleach", "Monster"]);
+  });
 });
