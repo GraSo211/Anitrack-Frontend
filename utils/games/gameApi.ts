@@ -8,6 +8,8 @@ const HEADERS = { "Cache-Control": "private, no-store" };
 interface Options {
     /** Crea un invitado si no hay ninguno. Solo al empezar a jugar: mirar no registra a nadie. */
     createGuest?: boolean;
+    /** Deja que el navegador guarde la respuesta, si salió bien, según indique el backend. */
+    cacheable?: boolean;
 }
 
 /**
@@ -15,7 +17,7 @@ interface Options {
  * session token and an anonymous id, which lets the backend hand today's guest plays over to
  * the account after logging in.
  */
-export async function forwardGameRequest(path: string, init: RequestInit = {}, { createGuest = false }: Options = {}): Promise<Response> {
+export async function forwardGameRequest(path: string, init: RequestInit = {}, { createGuest = false, cacheable = false }: Options = {}): Promise<Response> {
     const store = await cookies();
     const token = store.get("access_token")?.value;
     const stored = store.get(GUEST_COOKIE)?.value;
@@ -37,9 +39,14 @@ export async function forwardGameRequest(path: string, init: RequestInit = {}, {
 
     try {
         const response = await fetch(`${process.env.BACKEND_URL}/api/v1/games${path}`, { ...init, headers, cache: "no-store" });
+        const cacheControl = cacheable && response.ok ? response.headers.get("Cache-Control") : null;
         return new Response(response.body, {
             status: response.status,
-            headers: { ...HEADERS, "Content-Type": response.headers.get("Content-Type") ?? "application/json" },
+            headers: {
+                "Cache-Control": cacheControl ?? HEADERS["Cache-Control"],
+                "Content-Type": response.headers.get("Content-Type") ?? "application/json",
+                "X-Content-Type-Options": "nosniff",
+            },
         });
     } catch (error) {
         console.error("Fallo de fetch en juegos:", error);

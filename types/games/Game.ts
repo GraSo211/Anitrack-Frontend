@@ -88,3 +88,25 @@ export interface AnidleView {
 export interface AnimeSolution {
     anime: AnimeOption;
 }
+
+export interface CharactersView {
+    portraits: string[];
+}
+
+export interface CharactersSolution {
+    characters: { name: string; anime: AnimeOption; nameCorrect: boolean; animeCorrect: boolean; points: number }[];
+}
+
+/** Lo que tienen en común las rondas con pistas (Escena y Openings). */
+export interface LevelView {
+    level: number;
+    pointsAvailable: number;
+    guesses: AnimeOption[];
+    year: number | null;
+    titleMask: string | null;
+}
+
+export interface SceneView extends LevelView {
+    frames: string[];
+    genres: string[];
+}
