@@ -8,7 +8,7 @@ import { useSidebarStore } from "@/stores/sidebar";
 import { useCurrentUser } from "./useCurrentUser";
 import { useSession } from "./useSession";
 import { clsx } from "clsx";
-import { FiHome, FiFilm, FiLogIn, FiUser, FiCalendar, FiList, FiShield, FiLogOut, FiThumbsUp } from "react-icons/fi";
+import { FiHome, FiFilm, FiLogIn, FiUser, FiCalendar, FiList, FiShield, FiLogOut, FiThumbsUp, FiTarget } from "react-icons/fi";
 import { logout } from "@/utils/logout";
 
 interface SidebarProps {
@@ -19,6 +19,7 @@ const navLinks = [
   { href: "/", label: "Inicio", icon: FiHome },
   { href: "/animes", label: "Animes", icon: FiFilm },
   { href: "/en-emision", label: "En emisión", icon: FiCalendar },
+  { href: "/juegos", label: "Juegos", icon: FiTarget },
 ];
 
 /**

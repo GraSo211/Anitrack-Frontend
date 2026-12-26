@@ -23,6 +23,7 @@ describe("sitemap", () => {
       "https://anitrack.app/",
       "https://anitrack.app/en-emision",
       "https://anitrack.app/animes",
+      "https://anitrack.app/juegos",
       "https://anitrack.app/anime/a-1",
       "https://anitrack.app/anime/a-2",
       "https://anitrack.app/anime/a-3",
@@ -33,6 +34,6 @@ describe("sitemap", () => {
     mockedReleasing.mockRejectedValue(new Error("down"));
     mockedFiltered.mockResolvedValue(null);
 
-    expect(await sitemap()).toHaveLength(3);
+    expect(await sitemap()).toHaveLength(4);
   });
 });
