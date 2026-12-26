@@ -3,7 +3,6 @@
 import CoverImageWithFallback from "@/components/general-components/CoverImageWithFallback";
 import Link from "next/link";
 import React from "react";
-import type { Status } from "@/types/anime/Anime";
 import MarkPreviousEpisodeButton from "@/components/airingAnime/MarkPreviousEpisodeButton";
 
 interface Props {
@@ -16,7 +15,6 @@ interface Props {
     idMal?: number | null;
     inList?: boolean;
     episodesWatched?: number | null;
-    status?: Status;
     nextEpisode?: number;
 }
 
@@ -37,7 +35,6 @@ export default function AnimeLi({
     idMal,
     inList = false,
     episodesWatched,
-    status = "watching",
     nextEpisode,
 }: Props) {
     return (
@@ -81,7 +78,6 @@ export default function AnimeLi({
                     idMal={idMal}
                     inList={inList}
                     episodesWatched={episodesWatched}
-                    status={status}
                     nextEpisode={nextEpisode}
                     className="absolute bottom-3 right-3 z-10"
                 />

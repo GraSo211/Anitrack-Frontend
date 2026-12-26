@@ -3,6 +3,11 @@ import AnimeWeek from "@/components/anime-general/table/AnimeWeek";
 import { AnimeList, AnimeReleasing } from "@/types/anime/Anime";
 import { modifyAnimeToList } from "@/actions/anime-list/modifyAnimeToList";
 
+jest.mock("@/actions/anime-list/getMyAnimeStatus", () => ({
+    getMyAnimeStatus: jest.fn().mockResolvedValue({
+        status: "watching", score: 7, numEpisodes: 3, rewatching: false, timesRewatched: 0, comments: "", startDate: "2026-01-01", finishDate: null,
+    }),
+}));
 jest.mock("@/actions/anime-list/modifyAnimeToList");
 jest.mock("@/actions/anime-list/addAnimeToList");
 

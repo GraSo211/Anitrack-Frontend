@@ -6,6 +6,7 @@ import { getMyAnimeStatus } from "@/actions/anime-list/getMyAnimeStatus";
 import { removeAnimeFromList } from "@/actions/anime-list/removeAnimeFromList";
 import { useSession } from "@/components/general-components/useSession";
 import { AnimeStatus, ListStatusUpdate, Status } from "@/types/anime/Anime";
+import { localToday, withAutoDates } from "@/utils/autoDates";
 import { markListChanged } from "@/utils/listFreshness";
 
 interface Props {
@@ -124,10 +125,11 @@ export function AnimeStatusProvider({ animeStatus: animeStatusProp, isAuthentica
 
     const update = async (requested: ListStatusUpdate) => {
         if (!isAuthenticated) return false;
-        const changes = { ...requested };
+        let changes = { ...requested };
         if (changes.status === "completed" && !(changes.rewatching ?? entry.rewatching) && total > 0) {
             changes.numEpisodes = total;
         }
+        changes = withAutoDates(entry, changes);
         show({ ...entry, ...changes });
         return enqueue(async () => {
             if (!saved.current.status) return saved.current;
@@ -144,7 +146,11 @@ export function AnimeStatusProvider({ animeStatus: animeStatusProp, isAuthentica
         if (!isAuthenticated) return;
         await enqueue(async () => {
             const added = await addAnimeToList(id);
-            return added && toEntry(added);
+            if (!added) return null;
+            const startDate = localToday();
+            const starts = added.status === "watching" && added.numEpisodes === 0 && !added.startDate;
+            const dated = starts && (await modifyAnimeToList(id, { startDate }).catch(() => null));
+            return { ...toEntry(added), ...(dated && { startDate }) };
         });
     };
 

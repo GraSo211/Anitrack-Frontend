@@ -3,16 +3,16 @@
 import { useState } from "react";
 import { FiCheck } from "react-icons/fi";
 import { addAnimeToList } from "@/actions/anime-list/addAnimeToList";
+import { getMyAnimeStatus } from "@/actions/anime-list/getMyAnimeStatus";
 import { modifyAnimeToList } from "@/actions/anime-list/modifyAnimeToList";
+import { withAutoDates } from "@/utils/autoDates";
 import { markListChanged } from "@/utils/listFreshness";
-import type { Status } from "@/types/anime/Anime";
 
 interface Props {
     isAuthenticated?: boolean;
     idMal?: number | null;
     inList: boolean;
     episodesWatched?: number | null;
-    status: Status;
     nextEpisode: number;
     className?: string;
 }
@@ -22,7 +22,6 @@ export default function MarkPreviousEpisodeButton({
     idMal,
     inList,
     episodesWatched,
-    status,
     nextEpisode,
     className,
 }: Props) {
@@ -41,18 +40,17 @@ export default function MarkPreviousEpisodeButton({
         if (marking || upToDate || !isAuthenticated || !idMal) return;
         setMarking(true);
         try {
-            if (!inList) {
-                const added = await addAnimeToList(idMal);
-                if (!added) throw new Error("add failed");
+            const saved = inList ? await getMyAnimeStatus(idMal) : await addAnimeToList(idMal);
+            if (!saved?.status) throw new Error("status unavailable");
+            if (saved.numEpisodes < target) {
+                const update = withAutoDates(saved, {
+                    status: inList ? saved.status : "watching",
+                    numEpisodes: target,
+                });
+                if (!(await modifyAnimeToList(idMal, update))) throw new Error("modify failed");
             }
-            const newNum = Math.max(watchedUpTo ?? 0, target);
-            const res = await modifyAnimeToList(idMal, {
-                status: inList ? status : "watching",
-                numEpisodes: newNum,
-            });
-            if (!res) throw new Error("modify failed");
             markListChanged();
-            setWatchedUpTo(newNum);
+            setWatchedUpTo(Math.max(saved.numEpisodes, target));
             setFeedback("success");
         } catch (error) {
             console.error("Fallo al marcar episodio:", error);

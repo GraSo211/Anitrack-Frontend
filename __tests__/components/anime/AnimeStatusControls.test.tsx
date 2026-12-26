@@ -3,6 +3,8 @@ import { AnimeStatusProvider, useAnimeStatus } from "@/components/anime/right-se
 import AnimeStatusControls from "@/components/anime/right-section/AnimeStatusControls";
 import { modifyAnimeToList } from "@/actions/anime-list/modifyAnimeToList";
 import { removeAnimeFromList } from "@/actions/anime-list/removeAnimeFromList";
+import { addAnimeToList } from "@/actions/anime-list/addAnimeToList";
+import { localToday } from "@/utils/autoDates";
 import { consumeListChanged } from "@/utils/listFreshness";
 import type { AnimeStatus } from "@/types/anime/Anime";
 
@@ -54,8 +56,9 @@ describe("AnimeStatusControls", () => {
     renderControls();
     fireEvent.change(status(), { target: { value: "completed" } });
     await waitFor(() => expect(status()).toBeEnabled());
-    expect(modify).toHaveBeenCalledWith(100, { status: "completed", numEpisodes: 12 });
+    expect(modify).toHaveBeenCalledWith(100, { status: "completed", numEpisodes: 12, finishDate: localToday() });
     expect(episodes()).toHaveValue(12);
+    expect(screen.getByLabelText("Fecha de fin")).toHaveValue(localToday());
   });
 
   it("completar durante un rewatch no toca los episodios", async () => {
@@ -240,5 +243,27 @@ describe("AnimeStatusControls", () => {
     expect(screen.getByText("Guardada como 2017-10")).toBeInTheDocument();
     fireEvent.blur(screen.getByLabelText("Fecha de inicio"));
     expect(modify).not.toHaveBeenCalled();
+  });
+
+  const add = async (added: Partial<AnimeStatus>) => {
+    (addAnimeToList as jest.Mock).mockResolvedValue({ ...watching, numEpisodes: 0, ...added });
+    renderControls({ status: null });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar a la lista" }));
+    await screen.findByLabelText("Estado del anime");
+    await saves();
+  };
+
+  it("si al agregarlo queda en viendo pone la fecha de inicio", async () => {
+    await add({ status: "watching" });
+    expect(modify.mock.calls).toEqual([[100, { startDate: localToday() }]]);
+    expect(screen.getByLabelText("Fecha de inicio")).toHaveValue(localToday());
+  });
+
+  it("agregarlo como pendiente no pone fechas, y pasarlo a viendo si", async () => {
+    await add({ status: "plan_to_watch" });
+    expect(modify).not.toHaveBeenCalled();
+    fireEvent.change(status(), { target: { value: "watching" } });
+    await saves();
+    expect(modify).toHaveBeenCalledWith(100, { status: "watching", startDate: localToday() });
   });
 });

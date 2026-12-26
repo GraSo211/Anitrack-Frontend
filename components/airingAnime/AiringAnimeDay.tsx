@@ -291,7 +291,6 @@ export default function AiringAnimeDay({
                                     idMal={anime.idMal}
                                     inList={inList}
                                     episodesWatched={item?.episodesWatched}
-                                    status={item?.status ?? "watching"}
                                     nextEpisode={airing.episode}
                                     className="absolute bottom-3 right-3 z-20"
                                 />

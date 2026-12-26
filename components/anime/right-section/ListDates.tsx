@@ -1,6 +1,7 @@
 "use client";
 import { FocusEvent, useState } from "react";
 import type { ListStatusUpdate } from "@/types/anime/Anime";
+import { localToday } from "@/utils/autoDates";
 import { useAnimeStatus } from "./AnimeStatusContext";
 
 type DateKey = "startDate" | "finishDate";
@@ -11,7 +12,6 @@ const FIELDS: { key: DateKey; label: string }[] = [
 ];
 
 const isFull = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date);
-const today = () => new Date().toLocaleDateString("en-CA");
 
 export default function ListDates({ fieldClassName }: { fieldClassName: string }) {
     const { startDate, finishDate, update } = useAnimeStatus();
@@ -30,7 +30,7 @@ export default function ListDates({ fieldClassName }: { fieldClassName: string }
         );
         const keys = Object.keys(changes) as DateKey[];
 
-        if (keys.some((name) => next[name] > today())) return setError("La fecha no puede ser futura");
+        if (keys.some((name) => next[name] > localToday())) return setError("La fecha no puede ser futura");
         if (isFull(next.startDate) && isFull(next.finishDate) && next.finishDate < next.startDate) {
             return setError("La fecha de fin no puede ser anterior a la de inicio");
         }
@@ -48,7 +48,7 @@ export default function ListDates({ fieldClassName }: { fieldClassName: string }
                         <input
                             id={`list-${key}`}
                             type="date"
-                            max={today()}
+                            max={localToday()}
                             value={drafts[key] ?? (isFull(saved[key]) ? saved[key] : "")}
                             onChange={(e) => setDrafts({ ...drafts, [key]: e.target.value })}
                             onBlur={(e) => commit(key, e)}

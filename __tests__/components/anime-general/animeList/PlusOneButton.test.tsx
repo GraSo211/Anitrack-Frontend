@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import AnimeListWithFilters from "@/components/anime-general/animeList/AnimeListWithFilters";
+import { localToday } from "@/utils/autoDates";
 import { consumeListChanged, markListChanged } from "@/utils/listFreshness";
 import type { EnrichedAnimeItem } from "@/actions/anime-list/getAnimeListEnriched";
 import type { AnimeStatus } from "@/types/anime/Anime";
@@ -22,7 +23,7 @@ const modify = modifyAnimeToList as jest.Mock;
 const readStatus = getMyAnimeStatus as jest.Mock;
 
 const saved = (changes: Partial<AnimeStatus> = {}): AnimeStatus =>
-  ({ status: "watching", score: 8, numEpisodes: 11, rewatching: false, timesRewatched: 0, comments: "", startDate: null, finishDate: null, ...changes });
+  ({ status: "watching", score: 8, numEpisodes: 11, rewatching: false, timesRewatched: 0, comments: "", startDate: "2026-01-01", finishDate: "2026-02-01", ...changes });
 
 const renderList = (extra: Partial<EnrichedAnimeItem> = {}) =>
   render(
@@ -133,5 +134,19 @@ describe("PlusOneButton", () => {
     renderList().unmount();
     renderList().unmount();
     expect(mockRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("pone las fechas al empezar y al terminar", async () => {
+    readStatus.mockResolvedValue(saved({ status: "plan_to_watch", numEpisodes: 0, startDate: null }));
+    const { unmount } = renderList({ status: "plan_to_watch", episodesWatched: 0 });
+    fireEvent.click(plusOne());
+    await waitFor(() => expect(modify).toHaveBeenCalledWith(20, { status: "watching", numEpisodes: 1, startDate: localToday() }));
+    await screen.findByText("01 / 12 ep");
+    unmount();
+    readStatus.mockResolvedValue(saved({ finishDate: null }));
+    renderList();
+    fireEvent.click(plusOne());
+    await waitFor(() => expect(modify).toHaveBeenLastCalledWith(20, { status: "completed", numEpisodes: 12, finishDate: localToday() }));
+    await screen.findByText("12 / 12 ep");
   });
 });

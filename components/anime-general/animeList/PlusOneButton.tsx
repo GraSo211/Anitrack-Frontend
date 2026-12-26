@@ -5,6 +5,7 @@ import type { EnrichedAnimeItem } from "@/actions/anime-list/getAnimeListEnriche
 import { getMyAnimeStatus } from "@/actions/anime-list/getMyAnimeStatus";
 import { modifyAnimeToList } from "@/actions/anime-list/modifyAnimeToList";
 import Button from "@/components/general-components/Button";
+import { withAutoDates } from "@/utils/autoDates";
 import { markListChanged } from "@/utils/listFreshness";
 import { nextEpisodeUpdate } from "@/utils/nextEpisodeUpdate";
 
@@ -43,7 +44,7 @@ export default function PlusOneButton({ anime, onChange }: Props) {
       };
       const update = nextEpisodeUpdate({ ...current, episodes: anime.episodes }, saved.timesRewatched);
       if (update) {
-        if (!(await modifyAnimeToList(anime.id, update))) throw new Error("modify failed");
+        if (!(await modifyAnimeToList(anime.id, withAutoDates(saved, update)))) throw new Error("modify failed");
         markListChanged();
       }
       onChange(anime.id, {
