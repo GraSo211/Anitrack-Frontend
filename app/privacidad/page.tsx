@@ -24,6 +24,14 @@ export default function Page() {
                 tu identificador, nombre y foto de MyAnimeList, porque el nombre y la foto aparecen en los rankings.
             </p>
 
+            <h2>Perfil público</h2>
+            <p>
+                Tu perfil solo es público si lo activás. En ese caso Anitrack guarda tu identificador, nombre y foto de
+                MyAnimeList, y si querés mostrar tus juegos. Cualquiera con el enlace puede ver tus estadísticas, géneros,
+                favoritos y lo que estás viendo; nunca tu cumpleaños, tu ubicación ni lo que escribís en las notas. Al apagarlo se borran esos
+                datos y la página deja de existir, aunque otras apps pueden conservar por un tiempo la vista previa del enlace.
+            </p>
+
             <h2>Calendario de episodios</h2>
             <p>
                 Si agregás tus episodios a un calendario, el enlace lleva tu nombre de usuario de MyAnimeList y muestra los

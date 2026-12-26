@@ -105,7 +105,7 @@ const STATUS_ROWS = [
 ];
 
 export function statusDistribution(
-  stats: NonNullable<User["statistics"]>
+  stats: Pick<NonNullable<User["statistics"]>, "numTotal" | (typeof STATUS_ROWS)[number]["key"]>
 ): StatusDistributionItem[] {
   const total = stats.numTotal || 1;
   return STATUS_ROWS.map((row) => {

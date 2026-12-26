@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { getAnimeByAnyId } from "@/actions/anime/getAnimeByAnyId";
 import { getAnimeCharacters } from "@/actions/anime/getAnimeCharacters";
 import { getFilteredAnimes } from "@/actions/animes/getFilteredAnimes";
+import { getPublicProfile } from "@/actions/user/getPublicProfile";
 import { FIXED_CARDS, getShareCard } from "@/utils/og/cards";
 
 jest.mock("@/actions/anime/getAnimeByAnyId", () => ({ getAnimeByAnyId: jest.fn() }));
@@ -9,6 +10,7 @@ jest.mock("@/actions/anime/getAnimeCharacters", () => ({ getAnimeCharacters: jes
 jest.mock("@/actions/anime/getAnimeStaff", () => ({ getAnimeStaff: jest.fn() }));
 jest.mock("@/actions/animes/getFilteredAnimes", () => ({ getFilteredAnimes: jest.fn() }));
 jest.mock("@/actions/animes/getReleasingAnimes", () => ({ getReleasingAnimes: jest.fn() }));
+jest.mock("@/actions/user/getPublicProfile", () => ({ getPublicProfile: jest.fn() }));
 
 const anime = { id: 1, title: { romaji: "Frieren" }, genres: ["Drama"], episodes: 28, seasonYear: 2023, bannerImage: "b.jpg", coverImage: { extraLarge: "c.jpg" } };
 
@@ -64,5 +66,22 @@ describe("getShareCard", () => {
     expect(await getShareCard(["constructor"])).toBeNull();
     (getAnimeByAnyId as jest.Mock).mockResolvedValue(null);
     expect(await getShareCard(["anime", "a-9"])).toBeNull();
+  });
+
+  it("la tarjeta de un perfil lleva sus numeros y favoritos", async () => {
+    (getPublicProfile as jest.Mock).mockResolvedValue({
+      username: "Graso", picture: "p.jpg", games: null,
+      list: { statistics: { numCompleted: 1500, episodesWatched: 9000, meanScore: 7.8 }, topRated: [{ cover: "a.jpg" }, { cover: null }], watching: [{ cover: "a.jpg" }, { cover: "b.jpg" }] },
+    });
+    expect(await getShareCard(["u", "Graso"])).toEqual({
+      title: "Graso", subtitle: "1.500 completados · 9.000 episodios · nota media 7,8", layout: "people", tiles: [{ src: "a.jpg" }, { src: "b.jpg" }],
+    });
+  });
+
+  it("un perfil que no se comparte no tiene tarjeta", async () => {
+    (getPublicProfile as jest.Mock).mockResolvedValue(null);
+    expect(await getShareCard(["u", "Graso"])).toBeNull();
+    expect(await getShareCard(["u"])).toBeNull();
+    expect(await getShareCard(["u", "Graso", "otra"])).toBeNull();
   });
 });

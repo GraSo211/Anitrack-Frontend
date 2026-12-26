@@ -3,6 +3,7 @@ import { getAnimeCharacters } from "@/actions/anime/getAnimeCharacters";
 import { getAnimeStaff } from "@/actions/anime/getAnimeStaff";
 import { getFilteredAnimes } from "@/actions/animes/getFilteredAnimes";
 import { getReleasingAnimes } from "@/actions/animes/getReleasingAnimes";
+import { getPublicProfile } from "@/actions/user/getPublicProfile";
 import type { Anime, AnimeCard } from "@/types/anime/Anime";
 
 export type Tile = { src: string; label?: string };
@@ -111,9 +112,26 @@ async function animeCard(id: string, view: string | undefined): Promise<ShareCar
         : { ...card, layout: "cover", tiles: cover, background };
 }
 
+async function profileCard(username: string): Promise<ShareCardData | null> {
+    const profile = await getPublicProfile(username);
+    if (!profile) return null;
+
+    const stats = profile.list?.statistics;
+    const subtitle = stats
+        ? [
+              `${stats.numCompleted.toLocaleString("es-AR")} completados`,
+              `${stats.episodesWatched.toLocaleString("es-AR")} episodios`,
+              stats.meanScore > 0 && `nota media ${stats.meanScore.toLocaleString("es-AR")}`,
+          ].filter(Boolean).join(" · ")
+        : "Mi perfil de anime en Anitrack.";
+    const covers = new Set([...(profile.list?.topRated ?? []), ...(profile.list?.watching ?? [])].map(({ cover }) => cover));
+    return { title: profile.username, subtitle, layout: "people", tiles: toTiles([...covers]).slice(0, 4) };
+}
+
 /** Card for a page path split in segments, or null when the page has none. */
 export async function getShareCard(path: string[]): Promise<ShareCardData | null> {
     if (path[0] === "anime" && path[1]) return animeCard(path[1], path[2]);
+    if (path[0] === "u") return path[1] && path.length === 2 ? profileCard(path[1]) : null;
 
     const key = path.join("/");
     if (!Object.hasOwn(FIXED_CARDS, key)) return null;

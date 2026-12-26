@@ -14,9 +14,10 @@ import {
   FiUser,
 } from "react-icons/fi";
 import { EnrichedAnimeItem } from "@/actions/anime-list/getAnimeListEnriched";
-import AnimatedNumber from "@/components/general-components/AnimatedNumber";
 import EmptyState from "@/components/general-components/EmptyState";
+import { GenreBars, KpiCard, Panel, ScoreHistogram, StatusList, formatPercent } from "@/components/user/ProfileCharts";
 import ProfileAnimeCard from "@/components/user/ProfileAnimeCard";
+import ShareProfile from "@/components/user/ShareProfile";
 import { User } from "@/types/user/User";
 import {
   completionRate,
@@ -30,8 +31,6 @@ import {
   topRated,
 } from "@/utils/profileStats";
 import { LIST_STATUS_LABELS } from "@/components/anime-general/animeList/listStatus";
-
-const formatPercent = (value: number) => `${value.toLocaleString("es")}%`;
 
 const GENDER_LABELS: Record<string, string> = {
   male: "Masculino",
@@ -65,7 +64,6 @@ export default function ProfileView({
       ]
     : [];
   const maxDays = Math.max(...daysByStatus.map((d) => d.value), 1);
-  const histogramMax = Math.max(...histogram.map((b) => b.count), 1);
   const birthday = formatBirthday(user.birthday);
   const joined = formatDate(user.joinedAt);
   const metaItems = [
@@ -120,6 +118,8 @@ export default function ProfileView({
         </Link>
       </section>
 
+      <ShareProfile />
+
       {stats === null ? (
         <EmptyState
           icon={<FiAlertCircle className="w-10 h-10" />}
@@ -160,81 +160,11 @@ export default function ProfileView({
                     </Link>
                   }
                 >
-                  <div
-                    className="flex h-2 w-full gap-px overflow-hidden rounded-full bg-bg-tertiary"
-                    role="img"
-                    aria-label="Distribución por estado de la lista"
-                  >
-                    {statusDist.map(
-                      (s) =>
-                        s.count > 0 && (
-                          <div
-                            key={s.status}
-                            className={`h-full ${s.bgClass}`}
-                            style={{ width: `${s.percent}%` }}
-                            aria-hidden="true"
-                          />
-                        )
-                    )}
-                  </div>
-                  <p className="sr-only">
-                    {statusDist.map((s) => `${s.label}: ${s.count} (${s.percent}%)`).join(", ")}
-                  </p>
-                  <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6">
-                    {statusDist.map((s) => (
-                      <li key={s.status}>
-                        <Link
-                          href={`/mi-lista?status=${s.status}`}
-                          className="group -mx-2 flex h-10 items-center gap-3 rounded-lg px-2 hover:bg-bg-tertiary transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
-                        >
-                          <span className={`h-2 w-2 shrink-0 rounded-full ${s.bgClass}`} aria-hidden="true" />
-                          <span className="flex-1 text-body-sm text-text-primary">{s.label}</span>
-                          <span className="font-mono text-body-sm text-text-primary tabular-nums">{s.count}</span>
-                          <span className="w-12 text-right font-mono text-caption text-text-tertiary tabular-nums">{formatPercent(s.percent)}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  <StatusList items={statusDist} linked />
                 </Panel>
 
                 <Panel title="Distribución de notas" subtitle={mode ? `La nota que más ponés es ${mode}` : undefined}>
-                  <div className="relative" role="img" aria-label="Histograma de puntajes del 1 al 10">
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-48 flex flex-col justify-between" aria-hidden="true">
-                      {[0, 1, 2, 3].map((i) => (
-                        <div key={i} className="border-t border-border-subtle" />
-                      ))}
-                    </div>
-                    <div className="relative flex h-48 items-end gap-2 sm:gap-3">
-                      {histogram.map((bucket) => {
-                        const isMode = mode === bucket.score;
-                        const pct = bucket.count > 0 ? (bucket.count / histogramMax) * 100 : 0;
-                        return (
-                          <div key={bucket.score} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                            {bucket.count > 0 && (
-                              <span className={`font-mono text-caption tabular-nums ${isMode ? "text-text-primary" : "text-text-tertiary"}`}>
-                                {bucket.count}
-                              </span>
-                            )}
-                            <div
-                              className={`w-full rounded-t-[4px] ${isMode ? "bg-accent-primary" : "bg-bg-quinary"}`}
-                              style={{ height: `${pct}%`, minHeight: bucket.count > 0 ? 2 : 0 }}
-                              aria-hidden="true"
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="mt-2 flex gap-2 sm:gap-3 border-t border-border-default pt-2" aria-hidden="true">
-                      {histogram.map((bucket) => (
-                        <span
-                          key={bucket.score}
-                          className={`flex-1 text-center font-mono text-caption tabular-nums ${mode === bucket.score ? "text-accent-ink" : "text-text-tertiary"}`}
-                        >
-                          {bucket.score}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                  <ScoreHistogram histogram={histogram} mode={mode} />
                 </Panel>
 
                 <Panel title="Mejor puntuados">
@@ -248,26 +178,7 @@ export default function ProfileView({
 
               <aside className="flex flex-col gap-6">
                 <Panel title="Gustos" subtitle="Porcentaje de tu lista con cada género">
-                  {genres.length > 0 ? (
-                    <ul className="flex flex-col gap-3">
-                      {genres.map((g) => (
-                        <li key={g.name}>
-                          <div className="mb-1 flex justify-between text-body-sm">
-                            <span className="text-text-primary">{g.name}</span>
-                            <span className="font-mono text-caption text-text-tertiary tabular-nums">{formatPercent(g.percent)}</span>
-                          </div>
-                          <div className="h-1 w-full overflow-hidden rounded-full bg-bg-tertiary">
-                            <div className="h-full rounded-full bg-text-tertiary" style={{ width: `${g.percent}%` }} aria-hidden="true" />
-                          </div>
-                          <span className="sr-only">
-                            {g.name}: {g.count} animes, {g.percent}%
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-body-sm text-text-secondary">No hay géneros disponibles.</p>
-                  )}
+                  <GenreBars genres={genres} />
                 </Panel>
 
                 <Panel title="Tiempo" subtitle="Días de anime por estado">
@@ -321,43 +232,6 @@ export default function ProfileView({
           )}
         </>
       )}
-    </div>
-  );
-}
-
-function Panel({
-  title,
-  subtitle,
-  action,
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="rounded-2xl border border-border-default bg-bg-secondary p-5 md:p-6">
-      <div className="mb-5 flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-heading-md text-text-primary">{title}</h2>
-          {subtitle && <p className="mt-1 text-body-sm text-text-tertiary">{subtitle}</p>}
-        </div>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function KpiCard({ label, value, note }: { label: string; value: number; note?: string }) {
-  return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-border-default bg-bg-secondary p-4 md:p-5">
-      <span className="text-body-sm text-text-secondary">{label}</span>
-      <span className="font-mono text-[28px] leading-none text-text-primary tabular-nums">
-        <AnimatedNumber value={value} />
-      </span>
-      {note && <span className="text-caption text-text-tertiary">{note}</span>}
     </div>
   );
 }
