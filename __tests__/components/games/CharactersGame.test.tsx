@@ -54,6 +54,20 @@ describe("CharactersGame", () => {
     expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("submit"))).toHaveLength(0);
   });
 
+  it("sugiere nombres al escribir y también acepta texto libre", async () => {
+    render(<CharactersGame />);
+    const [first, second] = await screen.findAllByRole("combobox", { name: "Nombre" });
+    fetchMock.mockImplementation(async (url: string) => reply(url.includes("/characters?q=tats") ? ["Tatsumaki", "Tatsuya Shiba"] : []));
+    await userEvent.type(first, "tats");
+    await userEvent.click(await screen.findByRole("option", { name: "Tatsumaki" }));
+    expect(first).toHaveValue("Tatsumaki");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    await userEvent.type(second, "alguien");
+    await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith("/api/games/characters?q=alguien", expect.anything()));
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(second).toHaveValue("alguien");
+  });
+
   it("conserva lo escrito si falla la conexión", async () => {
     render(<CharactersGame />);
     const name = (await screen.findAllByLabelText("Nombre"))[0];

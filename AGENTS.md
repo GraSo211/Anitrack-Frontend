@@ -76,6 +76,7 @@ Both server components fetch `getReleasingAnimes()` + (if `access_token` exists)
 - The browser only talks to `app/api/games/*`, which forwards through `utils/games/gameApi.ts` with the session cookie and `X-Guest-Id`. The `game_guest` cookie is created only by `POST /api/games/[game]/play`; logging in moves today's guest plays to the account.
 - Anime ids inside the games are **AniList ids**. Link to them as `/anime/a-<id>`.
 - Never send or render anything that reveals the answer while a round is open. Images and audio are requested by opaque token (`mediaUrl`), never by their source URL.
+- `SuggestInput` is the shared autocomplete. Character names are only suggestions (free text is valid) and must never say which anime they belong to; `AnimePicker` only accepts a chosen option.
 - `useGame(slug)` owns the play. Resending after a network failure reuses the same `requestId`, so an answer is never counted twice.
 - Clip audio comes from AnimeThemes, whose terms only allow **non-commercial** use; keep the visible credit.
 - Admin review lives in `components/administrador/games/`.

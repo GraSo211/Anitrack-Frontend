@@ -1,18 +1,19 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import Button from "@/components/general-components/Button";
 import AnimePicker from "@/components/games/AnimePicker";
 import CharactersReveal from "@/components/games/characters/CharactersReveal";
 import GameImage from "@/components/games/GameImage";
 import GameShell from "@/components/games/GameShell";
 import RoundFooter from "@/components/games/RoundFooter";
+import SuggestInput from "@/components/games/SuggestInput";
 import { useGame } from "@/components/games/useGame";
 import type { AnimeOption, CharactersSolution, CharactersView, Submission } from "@/types/games/Game";
 
 const RULES = (
     <>
-        <p>En cada ronda ves cuatro personajes de animes distintos. Escribí el nombre y elegí el anime de los que reconozcas, y respondé todo junto.</p>
+        <p>En cada ronda ves cuatro personajes de animes distintos. Escribí el nombre (te sugerimos algunos) y elegí el anime de los que reconozcas, y respondé todo junto.</p>
         <p>Cada nombre suma 400 puntos y cada anime 225. Alcanza con el nombre o el apellido, y se perdona algún error de tipeo.</p>
     </>
 );
@@ -24,7 +25,6 @@ interface RoundFormProps {
 }
 
 function RoundForm({ portraits, submitting, onSubmit }: RoundFormProps) {
-    const id = useId();
     const [answers, setAnswers] = useState<{ name: string; anime: AnimeOption | null }[]>(() => portraits.map(() => ({ name: "", anime: null })));
     const update = (index: number, change: Partial<{ name: string; anime: AnimeOption | null }>) =>
         setAnswers((current) => current.map((answer, i) => (i === index ? { ...answer, ...change } : answer)));
@@ -42,18 +42,18 @@ function RoundForm({ portraits, submitting, onSubmit }: RoundFormProps) {
                 {portraits.map((portrait, index) => (
                     <li key={portrait}>
                         <GameImage token={portrait} alt={`Personaje ${index + 1}`} className="aspect-[2/3] w-full rounded-lg bg-bg-tertiary" />
-                        <label htmlFor={`${id}-${index}`} className="mb-1 mt-3 block text-caption text-text-secondary">Nombre</label>
-                        <input
-                            id={`${id}-${index}`}
-                            type="text"
-                            autoComplete="off"
-                            spellCheck={false}
-                            maxLength={80}
-                            disabled={submitting}
-                            value={answers[index].name}
-                            onChange={(event) => update(index, { name: event.target.value })}
-                            className="mb-2 h-12 w-full rounded-lg border border-border-strong bg-bg-tertiary px-3 text-body-md text-text-primary focus:outline-none focus-visible:border-accent-primary focus-visible:ring-2 focus-visible:ring-accent-primary/30 disabled:opacity-60"
-                        />
+                        <div className="mb-2 mt-3">
+                            <SuggestInput<string>
+                                label="Nombre"
+                                text={answers[index].name}
+                                onTextChange={(name) => update(index, { name })}
+                                onChoose={(name) => update(index, { name })}
+                                source="/api/games/characters"
+                                optionKey={(name) => name}
+                                renderOption={(name) => <span className="block text-body-sm text-text-primary">{name}</span>}
+                                disabled={submitting}
+                            />
+                        </div>
                         <AnimePicker label="Anime" placeholder="" value={answers[index].anime} onChange={(anime) => update(index, { anime })} disabled={submitting} />
                     </li>
                 ))}
