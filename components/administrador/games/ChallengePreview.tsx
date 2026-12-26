@@ -9,7 +9,7 @@ import type { AdminChallenge, AdminRound } from "@/types/admin/AdminGame";
 import { DIFFICULTY_LABELS, GAMES } from "@/utils/games/games";
 
 const answer = ({ solution }: AdminRound) =>
-    solution.anime?.title ?? solution.characters?.map((c) => `${c.name} (${c.anime.title})`).join(", ") ?? "";
+    (solution.anime && [solution.anime.title, solution.song].filter(Boolean).join(" · ")) ?? solution.characters?.map((c) => `${c.name} (${c.anime.title})`).join(", ") ?? "";
 
 /** Retos de hoy y de mañana con sus respuestas. Los de mañana todavía se pueden cambiar. */
 export default function ChallengePreview() {

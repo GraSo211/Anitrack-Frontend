@@ -9,7 +9,7 @@ export interface GameMaterial {
     difficulty: GameDifficulty;
     lastUsedOn: string | null;
     anime: AnimeOption;
-    preview: { label: string | null; images: string[] };
+    preview: { label: string | null; images: string[]; audio: string | null };
 }
 
 export interface MaterialPage {
@@ -29,8 +29,8 @@ export interface AdminRound {
     automatic: boolean;
     voided: boolean;
     replaceable: boolean;
-    view: { frames?: string[]; portraits?: string[] };
-    solution: { anime?: AnimeOption; characters?: CharactersSolution["characters"] };
+    view: { frames?: string[]; portraits?: string[]; clip?: string };
+    solution: { anime?: AnimeOption; song?: string; characters?: CharactersSolution["characters"] };
 }
 
 export interface AdminChallenge {

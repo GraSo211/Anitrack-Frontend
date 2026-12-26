@@ -11,7 +11,7 @@ const save = setMaterialStatus as jest.Mock;
 
 const material = (id: string, title: string) => ({
   id, status: "PENDING", difficulty: "EASY", lastUsedOn: null,
-  anime: { id: 1, title, english: null, year: 2020 }, preview: { label: null, images: ["a", "b"] },
+  anime: { id: 1, title, english: null, year: 2020 }, preview: { label: null, images: ["a", "b"], audio: null },
 });
 
 beforeEach(() => {

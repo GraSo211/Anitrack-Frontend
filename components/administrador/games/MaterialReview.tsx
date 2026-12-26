@@ -5,6 +5,7 @@ import { FiCheck, FiX } from "react-icons/fi";
 import { getMaterials } from "@/actions/admin/games/getMaterials";
 import { setMaterialStatus } from "@/actions/admin/games/setMaterialStatus";
 import Button from "@/components/general-components/Button";
+import ClipPlayer from "@/components/games/openings/ClipPlayer";
 import GameImage from "@/components/games/GameImage";
 import type { GameMaterial, MaterialStatus } from "@/types/admin/AdminGame";
 import type { GameSlug } from "@/types/games/Game";
@@ -119,6 +120,9 @@ export default function MaterialReview({ game }: { game: GameSlug }) {
                                 <GameImage key={image} token={image} alt={`Imagen ${index + 1}`} className="max-h-80 w-full rounded-md bg-bg-tertiary !object-contain" />
                             ))}
                         </div>
+                    )}
+                    {current.preview.audio && (
+                        <div className="mt-4"><ClipPlayer key={current.preview.audio} token={current.preview.audio} seconds={30} /></div>
                     )}
                     <div className="mt-4 flex flex-wrap gap-3">
                         {status !== "APPROVED" && (

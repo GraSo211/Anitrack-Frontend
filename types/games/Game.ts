@@ -110,3 +110,16 @@ export interface SceneView extends LevelView {
     frames: string[];
     genres: string[];
 }
+
+export interface OpeningView extends LevelView {
+    clip: string;
+    seconds: number;
+    artist: string | null;
+}
+
+export interface OpeningSolution extends AnimeSolution {
+    song: string;
+    artist: string | null;
+    /** El fragmento más largo, para volver a escucharlo. */
+    clip: string;
+}
