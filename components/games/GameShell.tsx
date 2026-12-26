@@ -53,7 +53,7 @@ export default function GameShell<V, S>({ slug, game, rules, children, review }:
                 ) : status === "error" ? (
                     <EmptyState title="No pudimos abrir el juego" description="Revisá tu conexión. Tu avance está guardado." action={<Button variant="secondary" onClick={retry}>Reintentar</Button>} />
                 ) : status === "finished" && play && !reveal ? (
-                    <GameResult play={play}>{review}</GameResult>
+                    <GameResult play={play} onRestart={game.retry}>{review}</GameResult>
                 ) : (
                     children
                 )}

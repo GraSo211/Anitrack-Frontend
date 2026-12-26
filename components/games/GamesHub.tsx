@@ -57,7 +57,7 @@ function GameRow({ game }: { game: TodayGame }) {
 }
 
 export default function GamesHub() {
-    const { today, failed, retry } = useGamesToday();
+    const { today, failed, retry, version } = useGamesToday();
     const session = useSession();
 
     return (
@@ -107,7 +107,7 @@ export default function GamesHub() {
                         El ranking muestra tu nombre y foto de MyAnimeList.
                     </p>
                 </div>
-                <RankingPanel />
+                <RankingPanel key={version} />
             </div>
         </div>
     );

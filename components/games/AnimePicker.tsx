@@ -67,13 +67,14 @@ export default function AnimePicker({ label, value, onChange, disabled, hideLabe
     };
 
     const handleKeyDown = (event: React.KeyboardEvent) => {
+        // sin un anime elegido, Enter enviaría el formulario con la respuesta vacía
+        if (event.key === "Enter" && !value) event.preventDefault();
         if (!options?.length) return;
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
             const step = event.key === "ArrowDown" ? 1 : -1;
             setActive((current) => (current + step + options.length) % options.length);
         } else if (event.key === "Enter" && active >= 0) {
-            event.preventDefault();
             choose(options[active]);
         } else if (event.key === "Escape") {
             event.preventDefault();

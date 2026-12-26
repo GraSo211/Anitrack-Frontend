@@ -31,6 +31,8 @@ function RoundForm({ portraits, submitting, onSubmit }: RoundFormProps) {
 
     return (
         <form
+            // Enter salta de campo en campo por costumbre: no debe gastar el único envío
+            onKeyDown={(event) => event.key === "Enter" && event.target instanceof HTMLInputElement && event.preventDefault()}
             onSubmit={(event) => {
                 event.preventDefault();
                 onSubmit({ characters: answers.map(({ name, anime }) => ({ name: name.trim(), animeId: anime?.id ?? null })) });
@@ -50,8 +52,6 @@ function RoundForm({ portraits, submitting, onSubmit }: RoundFormProps) {
                             disabled={submitting}
                             value={answers[index].name}
                             onChange={(event) => update(index, { name: event.target.value })}
-                            // Enter salta de campo en campo por costumbre: no debe gastar el único envío
-                            onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
                             className="mb-2 h-12 w-full rounded-lg border border-border-strong bg-bg-tertiary px-3 text-body-md text-text-primary focus:outline-none focus-visible:border-accent-primary focus-visible:ring-2 focus-visible:ring-accent-primary/30 disabled:opacity-60"
                         />
                         <AnimePicker label="Anime" placeholder="" value={answers[index].anime} onChange={(anime) => update(index, { anime })} disabled={submitting} />

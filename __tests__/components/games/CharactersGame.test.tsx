@@ -42,6 +42,18 @@ describe("CharactersGame", () => {
     expect(within(screen.getAllByRole("listitem")[0]).getByRole("img")).toHaveAttribute("src", expect.stringContaining("t5"));
   });
 
+  it("Enter en un campo nunca envía la ronda", async () => {
+    render(<CharactersGame />);
+    const [name] = await screen.findAllByLabelText("Nombre");
+    const [picker] = screen.getAllByRole("combobox", { name: "Anime" });
+    fetchMock.mockResolvedValue(reply([anime]));
+    await userEvent.type(name, "levi{Enter}");
+    await userEvent.type(picker, "{Enter}shin{Enter}");
+    await userEvent.click(await screen.findByRole("option"));
+    await userEvent.type(picker, "{Enter}");
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("submit"))).toHaveLength(0);
+  });
+
   it("conserva lo escrito si falla la conexión", async () => {
     render(<CharactersGame />);
     const name = (await screen.findAllByLabelText("Nombre"))[0];

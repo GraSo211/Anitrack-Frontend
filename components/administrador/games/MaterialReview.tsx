@@ -50,12 +50,14 @@ export default function MaterialReview({ game }: { game: GameSlug }) {
             setError(null);
             setQueue((items) => items?.filter((item) => item.id !== current.id) ?? null);
             setTotal((n) => n - 1);
-            if (await setMaterialStatus(current.id, decision)) {
+            const result = await setMaterialStatus(current.id, decision);
+            if (result.ok) {
                 if (last && total > 1) setReload((n) => n + 1);
                 return;
             }
-            setError(`No se pudo guardar "${current.anime.title}". Probá de nuevo.`);
-            setQueue((items) => [current, ...(items ?? [])]);
+            setError(`No se pudo guardar "${current.anime.title}". ${result.error ?? "Probá de nuevo."}`);
+            // con un motivo del servidor repetir no sirve: va al final para poder seguir con el resto
+            setQueue((items) => (result.error ? [...(items ?? []), current] : [current, ...(items ?? [])]));
             setTotal((n) => n + 1);
         },
         [current, queue, total]
