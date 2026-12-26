@@ -12,27 +12,41 @@ type Playing = { token: string; source: AudioBufferSourceNode; gain: GainNode };
 
 /**
  * Plays one clip at a time, crossfading when `token` changes. Browsers only allow sound after
- * a tap, so `turnOn` must be called from one.
+ * a tap, so `turnOn` must be called from one; the first clips are downloaded before it.
  */
 export function useSoundtrack(token: string | null, nextToken: string | null) {
   const [on, setOn] = useState(false);
   const [playingToken, setPlayingToken] = useState<string | null>(null);
   const context = useRef<AudioContext | null>(null);
   const playing = useRef<Playing | null>(null);
+  const wanted = useRef(token);
+  const downloads = useRef(new Map<string, Promise<ArrayBuffer>>());
   const loaded = useRef(new Map<string, Promise<AudioBuffer>>());
 
-  const load = useCallback((audio: AudioContext, wanted: string) => {
-    const cache = loaded.current;
-    const clip = cache.get(wanted) ?? fetch(mediaUrl(wanted)).then(async (response) => {
+  const download = useCallback((clip: string) => {
+    const pending = downloads.current;
+    const bytes = pending.get(clip) ?? fetch(mediaUrl(clip)).then((response) => {
       if (!response.ok) throw new Error(`Error status: ${response.status}`);
-      return audio.decodeAudioData(await response.arrayBuffer());
+      return response.arrayBuffer();
     });
-    clip.catch(() => cache.delete(wanted));
-    cache.delete(wanted);
-    cache.set(wanted, clip);
-    while (cache.size > MAX_LOADED) cache.delete(cache.keys().next().value!);
-    return clip;
+    pending.set(clip, bytes);
+    bytes.catch(() => pending.delete(clip));
+    return bytes;
   }, []);
+
+  const load = useCallback((audio: AudioContext, clip: string) => {
+    const cache = loaded.current;
+    const buffer = cache.get(clip) ?? download(clip).then((bytes) => {
+      // Decoding empties the bytes: they cannot be used twice.
+      downloads.current.delete(clip);
+      return audio.decodeAudioData(bytes);
+    });
+    buffer.catch(() => cache.delete(clip));
+    cache.delete(clip);
+    cache.set(clip, buffer);
+    while (cache.size > MAX_LOADED) cache.delete(cache.keys().next().value!);
+    return buffer;
+  }, [download]);
 
   const fadeOut = useCallback(() => {
     const audio = context.current;
@@ -47,6 +61,12 @@ export function useSoundtrack(token: string | null, nextToken: string | null) {
   }, []);
 
   useEffect(() => {
+    if (on) return;
+    for (const clip of [token, nextToken]) if (clip) download(clip).catch(() => {});
+  }, [on, token, nextToken, download]);
+
+  useEffect(() => {
+    wanted.current = on ? token : null;
     const audio = context.current;
     if (!audio) return;
     if (!on || !token) {
@@ -55,10 +75,11 @@ export function useSoundtrack(token: string | null, nextToken: string | null) {
     }
     if (playing.current?.token === token) return;
 
-    let active = true;
     load(audio, token)
       .then((buffer) => {
-        if (!active) return;
+        if (context.current !== audio || !wanted.current || playing.current?.token === token) return;
+        // A late clip of a slide already left is still better than silence.
+        if (wanted.current !== token && playing.current) return;
         fadeOut();
         const source = audio.createBufferSource();
         const gain = audio.createGain();
@@ -75,9 +96,6 @@ export function useSoundtrack(token: string | null, nextToken: string | null) {
       })
       // Without its clip a slide keeps the music of the previous one.
       .catch(() => {});
-    return () => {
-      active = false;
-    };
   }, [on, token, nextToken, load, fadeOut]);
 
   // Silent while the tab is hidden.
@@ -93,11 +111,13 @@ export function useSoundtrack(token: string | null, nextToken: string | null) {
 
   useEffect(() => {
     const clips = loaded.current;
+    const pending = downloads.current;
     return () => {
       context.current?.close().catch(() => {});
       context.current = null;
       playing.current = null;
       clips.clear();
+      pending.clear();
     };
   }, []);
 

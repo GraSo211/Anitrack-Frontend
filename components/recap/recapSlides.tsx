@@ -4,6 +4,7 @@ import AnimatedNumber from "@/components/general-components/AnimatedNumber";
 import CoverImageWithFallback from "@/components/general-components/CoverImageWithFallback";
 import type { Recap, RecapTitle, RecapView } from "@/types/user/Recap";
 import { GAMES } from "@/utils/games/games";
+import { featuredAnime } from "@/utils/recapAnime";
 import { hoursOf, plural } from "@/utils/recapText";
 
 export type Slide = {
@@ -23,12 +24,6 @@ const SOFT = "text-text-light/80";
 const ACCENT = "text-[#7A9DFF]";
 
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
-
-/** The year's anime worth showing, best first and without repeats. */
-export function featuredAnime({ topRated, studio, longest }: Recap): RecapTitle[] {
-  const all = [...topRated, ...(longest ? [longest] : []), ...(studio?.animes ?? [])];
-  return all.filter((item, index) => all.findIndex(({ id }) => id === item.id) === index);
-}
 
 function Cover({ item, sizes }: { item: RecapTitle; sizes: string }) {
   return (

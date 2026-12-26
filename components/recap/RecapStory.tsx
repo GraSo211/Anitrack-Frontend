@@ -8,9 +8,10 @@ import { FiChevronLeft, FiChevronRight, FiMusic, FiPlay, FiVolume2, FiVolumeX, F
 import { getRecapMedia } from "@/actions/user/recap";
 import CoverImageWithFallback from "@/components/general-components/CoverImageWithFallback";
 import RecapShare from "@/components/recap/RecapShare";
-import { buildSlides, featuredAnime } from "@/components/recap/recapSlides";
+import { buildSlides } from "@/components/recap/recapSlides";
 import { useSoundtrack } from "@/components/recap/useSoundtrack";
 import type { Recap, RecapMedia, RecapTitle, RecapView } from "@/types/user/Recap";
+import { featuredAnime } from "@/utils/recapAnime";
 import { hoursOf, plural } from "@/utils/recapText";
 
 const NO_MEDIA: RecapMedia = { banners: {}, tracks: {} };
@@ -29,15 +30,19 @@ export default function RecapStory({ view, recap, onEdit }: { view: RecapView; r
   // null while loading.
   const [media, setMedia] = useState<RecapMedia | null>(null);
 
+  const slides = useMemo(() => buildSlides(view, recap), [view, recap]);
+
   useEffect(() => {
     let active = true;
-    getRecapMedia(featuredAnime(recap).map(({ id }) => id))
+    // In the order they will be heard, so the first song is ready first.
+    const ids = [...slides.slice(1), slides[0]].flatMap(({ anime }) => anime?.id ?? []);
+    getRecapMedia([...new Set(ids)])
       .catch(() => NO_MEDIA)
       .then((loaded) => active && setMedia(loaded));
     return () => {
       active = false;
     };
-  }, [recap]);
+  }, [slides]);
 
   useEffect(() => {
     const element = track.current;
@@ -71,7 +76,6 @@ export default function RecapStory({ view, recap, onEdit }: { view: RecapView; r
   const hasMusic = Object.keys(tracks).length > 0;
   const mayHaveMusic = media === null || hasMusic;
 
-  const slides = useMemo(() => buildSlides(view, recap), [view, recap]);
   const last = slides.length;
   const total = slides.length + 1;
 
@@ -80,8 +84,10 @@ export default function RecapStory({ view, recap, onEdit }: { view: RecapView; r
     const available = featuredAnime(recap).flatMap(({ id }) => tracks[id] ?? []);
     return (id: number | undefined, index: number) => (id !== undefined && tracks[id]) || available[index % available.length] || null;
   }, [recap, tracks]);
-  const song = playlist(slides[current]?.anime?.id, current);
-  const nextSong = playlist(slides[current + 1]?.anime?.id, current + 1);
+  // The intro is silent: it already gets the song of the slide that starts the music.
+  const heard = Math.max(current, 1);
+  const song = playlist(slides[heard]?.anime?.id, heard);
+  const nextSong = playlist(slides[heard + 1]?.anime?.id, heard + 1);
   const sound = useSoundtrack(song?.token ?? null, nextSong?.token ?? null);
 
   const start = (withMusic: boolean) => {
@@ -183,6 +189,9 @@ export default function RecapStory({ view, recap, onEdit }: { view: RecapView; r
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex items-center justify-end gap-2 px-4 md:px-8 *:pointer-events-auto">
+        {sound.on && song && !playingSong && (
+          <p role="status" className={clsx("mr-auto text-body-sm", dark ? "text-text-light" : "text-text-secondary")}>Cargando música…</p>
+        )}
         {playingSong && (
           <p className={clsx("mr-auto flex min-w-0 items-center gap-2 text-body-sm", dark ? "text-text-light" : "text-text-secondary")}>
             <FiMusic className="h-4 w-4 shrink-0" aria-hidden="true" />

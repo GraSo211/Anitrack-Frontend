@@ -34,7 +34,7 @@ export const saveRecap = async (year: number, animeIds: number[]): Promise<Recap
 
 const idsQuery = (ids: number[]) => ids.map((id) => `ids=${Number(id)}`).join("&");
 
-/** Banners and openings of the recap's anime. Only decoration: whatever fails is left out. */
+/** Banners and openings of the recap's anime, prepared in the order given. Only decoration: whatever fails is left out. */
 export const getRecapMedia = async (malIds: number[]): Promise<RecapMedia> => {
     const media: RecapMedia = { banners: {}, tracks: {} };
     const token = (await cookies()).get("access_token")?.value;
@@ -47,6 +47,7 @@ export const getRecapMedia = async (malIds: number[]): Promise<RecapMedia> => {
             if (bannerImage) media.banners[malId] = bannerImage;
         }
         if (animes.length === 0) return media;
+        animes.sort((a, b) => malIds.indexOf(a.malId) - malIds.indexOf(b.malId));
 
         const music = await fetch(`${process.env.BACKEND_URL}/api/v1/recap/music?${idsQuery(animes.map(({ id }) => id))}`, {
             headers: { Cookie: `access_token=${token}` },

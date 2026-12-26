@@ -2,9 +2,10 @@ import { unstable_rethrow } from "next/navigation";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { getRecap } from "@/actions/user/recap";
-import RecapCard, { RECAP_COVER_SIZE, RECAP_IMAGE_SIZE } from "@/components/og/RecapCard";
+import RecapCard, { RECAP_IMAGE_SIZE, recapCoverSizes } from "@/components/og/RecapCard";
 import { imageFonts } from "@/utils/og/fonts";
-import { loadImage } from "@/utils/og/loadImage";
+import { loadBackdrop, loadImage } from "@/utils/og/loadImage";
+import { featuredAnime } from "@/utils/recapAnime";
 import { parseRecapYear } from "@/utils/recapSeason";
 
 /** The recap is private: neither the CDN nor the browser may keep it. */
@@ -19,14 +20,14 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ano
         const view = await getRecap(year);
         if (!view?.recap) return new Response(null, { status: 404, headers: PRIVATE });
 
-        const { topRated, studio, longest } = view.recap;
-        const sources = [...topRated, ...(longest ? [longest] : []), ...(studio?.animes ?? [])].flatMap(({ cover }) => cover ?? []);
-        const { width, height } = RECAP_COVER_SIZE;
-        const [covers, fonts] = await Promise.all([
-            Promise.all([...new Set(sources)].slice(0, 3).map((src) => loadImage(src, width, height))),
+        const sources = featuredAnime(view.recap).flatMap(({ cover }) => cover ?? []).slice(0, 3);
+        const sizes = recapCoverSizes(sources.length);
+        const [covers, backdrop, fonts] = await Promise.all([
+            Promise.all(sources.map((src, index) => loadImage(src, sizes[index].width, sizes[index].height))),
+            sources.length > 0 ? loadBackdrop(sources[0], RECAP_IMAGE_SIZE.width, RECAP_IMAGE_SIZE.height) : null,
             imageFonts(),
         ]);
-        const card = <RecapCard view={view} recap={view.recap} covers={covers.filter((cover) => cover !== null)} />;
+        const card = <RecapCard view={view} recap={view.recap} covers={covers.filter((cover) => cover !== null)} backdrop={backdrop} />;
         const png = await new ImageResponse(card, { ...RECAP_IMAGE_SIZE, fonts }).arrayBuffer();
         const jpeg = await sharp(Buffer.from(png)).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
         return new Response(new Uint8Array(jpeg), { headers: { ...PRIVATE, "Content-Type": "image/jpeg" } });

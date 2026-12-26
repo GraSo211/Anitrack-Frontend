@@ -42,6 +42,9 @@ export type RecapView = {
     recap: Recap | null;
 };
 
+/** What the announcement shows. */
+export type RecapPreview = { animes: number; episodes: number; minutes: number; covers: string[] };
+
 export type RecapTrack = { song: string; artist: string | null; token: string };
 
 /** Extras by MyAnimeList id. An anime may have no banner or no opening. */

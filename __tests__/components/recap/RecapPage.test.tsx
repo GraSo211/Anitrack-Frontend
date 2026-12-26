@@ -40,7 +40,7 @@ describe("RecapPage", () => {
     render(<RecapPage view={confirmed} />);
     expect(screen.getByRole("heading", { name: "Tu 2026 en anime" })).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-    await waitFor(() => expect(getRecapMedia).toHaveBeenCalledWith([1, 2, 5]));
+    await waitFor(() => expect(getRecapMedia).toHaveBeenCalledWith([2, 5, 1]));
   });
 
   it("sin animes del año lo dice y deja elegirlos: seguros marcados, dudosos no", async () => {
@@ -177,6 +177,27 @@ describe("RecapPage", () => {
       fireEvent.click(screen.getByRole("button", { name: "Silenciar" }));
       expect(screen.getByRole("button", { name: "Activar música" })).toBeInTheDocument();
       expect(screen.queryByText("Grain")).not.toBeInTheDocument();
+    });
+
+    it("baja el primer tema antes del toque y no pierde el que venia en camino", async () => {
+      const arrive: Record<string, () => void> = {};
+      (fetch as jest.Mock).mockImplementation((url: string) => new Promise((resolve) => {
+        arrive[url] = () => resolve({ ok: true, arrayBuffer: async () => url });
+      }));
+      render(<RecapPage view={confirmed} />);
+      await waitFor(() => expect(Object.keys(arrive)).toHaveLength(1));
+      const [first] = Object.keys(arrive);
+
+      fireEvent.click(screen.getByRole("button", { name: "Empezar" }));
+      expect(await screen.findByText("Cargando música…")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Ir a la tarjeta 5" }));
+      await waitFor(() => expect(Object.keys(arrive)).toHaveLength(2));
+      const other = Object.keys(arrive)[1];
+      arrive[first]();
+      await waitFor(() => expect(started).toEqual([first]));
+      expect(screen.queryByText("Cargando música…")).not.toBeInTheDocument();
+      arrive[other]();
+      await waitFor(() => expect(started).toEqual([first, other]));
     });
 
     it("se puede empezar sin musica", async () => {
