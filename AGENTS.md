@@ -70,6 +70,16 @@ Two surfaces share the same "all airing vs. my watching list" filter:
 
 Both server components fetch `getReleasingAnimes()` + (if `access_token` exists) `getAnimeList(token, "watching")`, then pass both to a client child that owns the toggle. Toggle is **hidden** when there's no token or the watching list is empty — do not show a disabled state. See `components/airingAnime/filterAnimesByUserList.ts` for the shared filter.
 
+## Daily games (`/juegos`)
+
+- One challenge per game and day (`escena`, `personajes`, `openings`, `anidle`), the same for everyone. The day changes at 00:00 Argentina time; the backend decides it, never the browser.
+- The browser only talks to `app/api/games/*`, which forwards through `utils/games/gameApi.ts` with the session cookie and `X-Guest-Id`. The `game_guest` cookie is created only by `POST /api/games/[game]/play`; logging in moves today's guest plays to the account.
+- Anime ids inside the games are **AniList ids**. Link to them as `/anime/a-<id>`.
+- Never send or render anything that reveals the answer while a round is open. Images and audio are requested by opaque token (`mediaUrl`), never by their source URL.
+- `useGame(slug)` owns the play. Resending after a network failure reuses the same `requestId`, so an answer is never counted twice.
+- Clip audio comes from AnimeThemes, whose terms only allow **non-commercial** use; keep the visible credit.
+- Admin review lives in `components/administrador/games/`.
+
 ## Testing
 - Jest + Testing Library + jsdom. `jest.setup.ts` already mocks `next/navigation`, `next/headers`, and sets `BACKEND_URL` / `NEXT_PUBLIC_BACKEND_URL`.
 - Mock `useSearchParams` per-test if the component reads the day param (`AiringAnimeDay` does).
