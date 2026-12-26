@@ -5,7 +5,7 @@ import Footer from "../components/general-components/Footer";
 import { JetBrains_Mono, Montserrat } from "next/font/google";
 import SideBar from "@/components/general-components/Sidebar";
 import { getSiteUrl } from "@/utils/siteUrl";
-import { openGraph } from "@/utils/openGraph";
+import { SITE_DESCRIPTION, openGraph } from "@/utils/openGraph";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -19,8 +19,6 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500"],
   variable: "--font-jetbrains-mono",
 });
-
-const SITE_DESCRIPTION = "Llevá el control de los animes que ves, descubrí los estrenos de la temporada y organizá tus pendientes en un solo lugar.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),

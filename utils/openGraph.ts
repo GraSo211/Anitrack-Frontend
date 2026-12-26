@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+export const SITE_DESCRIPTION = "Llevá el control de los animes que ves, descubrí los estrenos de la temporada y organizá tus pendientes en un solo lugar.";
+
 type OpenGraph = NonNullable<Metadata["openGraph"]>;
 
 /**

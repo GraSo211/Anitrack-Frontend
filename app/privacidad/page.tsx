@@ -24,6 +24,14 @@ export default function Page() {
                 tu identificador, nombre y foto de MyAnimeList, porque el nombre y la foto aparecen en los rankings.
             </p>
 
+            <h2>Calendario de episodios</h2>
+            <p>
+                Si agregás tus episodios a un calendario, el enlace lleva tu nombre de usuario de MyAnimeList y muestra los
+                próximos episodios de lo que estás viendo. Solo funciona si tu lista es pública, y cualquiera que conozca tu
+                nombre de usuario puede abrirlo. Anitrack no guarda quién se suscribe; tu app de calendario pide el
+                enlace cada tanto.
+            </p>
+
             <h2>Qué guarda tu navegador</h2>
             <ul>
                 <li><code>access_token</code>: mantiene tu sesión iniciada.</li>

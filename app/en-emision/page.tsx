@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getReleasingAnimes } from "@/actions/animes/getReleasingAnimes";
 import { getAnimeList } from "@/actions/anime-list/getAnimeList";
 import AiringAnimeDay from "@/components/airingAnime/AiringAnimeDay";
+import CalendarSubscribe from "@/components/calendar/CalendarSubscribe";
 import { AnimeList, AnimeReleasing } from "@/types/anime/Anime";
 import { connection } from "next/server";
 import React, { Suspense } from "react";
@@ -53,6 +54,9 @@ export default async function page() {
                         <p className="mt-1 text-body-md text-text-secondary">
                             Qué episodio sale cada día, a tu hora local
                         </p>
+                        <div className="mt-4">
+                            <CalendarSubscribe isAuthenticated={Boolean(token)} />
+                        </div>
                     </div>
 
                     <dl className="flex flex-wrap gap-x-6 gap-y-2 text-body-sm">

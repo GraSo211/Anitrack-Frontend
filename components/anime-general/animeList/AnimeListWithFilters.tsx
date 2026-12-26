@@ -12,6 +12,7 @@ import { matchesTitle, sortList, type ListSort } from '@/utils/myList';
 import EmptyState from '@/components/general-components/EmptyState';
 import Button from '@/components/general-components/Button';
 import CsvImportPanel from '@/components/anime-general/animeList/import/CsvImportPanel';
+import CalendarSubscribe from '@/components/calendar/CalendarSubscribe';
 import MyListCard from '@/components/anime-general/animeList/MyListCard';
 import { LIST_STATUS_LABELS, LIST_STATUS_ORDER } from '@/components/anime-general/animeList/listStatus';
 import { FiInbox, FiUpload } from 'react-icons/fi';
@@ -106,14 +107,17 @@ export default function AnimeListWithFilters({ animeList, genres, tags, initialL
             {total} {total === 1 ? 'anime' : 'animes'}
           </p>
         </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          leftIcon={<FiUpload className="w-4 h-4" />}
-          onClick={() => setImportOpen(true)}
-        >
-          Importar CSV
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <CalendarSubscribe isAuthenticated />
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<FiUpload className="w-4 h-4" />}
+            onClick={() => setImportOpen(true)}
+          >
+            Importar CSV
+          </Button>
+        </div>
       </div>
 
       <div

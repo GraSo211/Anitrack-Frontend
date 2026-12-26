@@ -31,6 +31,8 @@ The app is built with the **Next.js App Router** and leans on **React Server Com
 
 - **MyAnimeList OAuth login** with cookie-based sessions (`access_token`) read server-side via `next/headers`.
 - **Weekly airing calendar** with a toggle to filter between *all releasing anime* and *only the ones in your watching list*.
+- **Calendar subscription** — an `.ics` link, served by the backend, that adds the upcoming episodes of the watching list to Google Calendar, Apple or Outlook. It needs a public MyAnimeList list.
+- **Installable** as an app (`app/manifest.ts`). There is no offline mode.
 - **Per-anime detail page** with cover, banner, synopsis, episodes, trailer, score, popularity, studio, source and related media.
 - **Personal list management** across the standard MAL statuses: `watching`, `completed`, `on_hold`, `dropped`, `plan_to_watch`.
 - **Full list editing** — remove an anime, add one episode from the card, track rewatches, set start and finish dates and keep notes.
