@@ -1,1 +1,1 @@
-export type ADMINSELECTOR = "dashboard" | "hero" | "users" | "airing" | "configuration";
+export type ADMINSELECTOR = "dashboard" | "hero" | "users" | "airing" | "games" | "configuration";

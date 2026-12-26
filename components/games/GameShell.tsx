@@ -8,9 +8,7 @@ import EmptyState from "@/components/general-components/EmptyState";
 import GameResult from "@/components/games/GameResult";
 import type { Game } from "@/components/games/useGame";
 import type { GameSlug } from "@/types/games/Game";
-import { GAMES, formatPoints } from "@/utils/games/games";
-
-const DIFFICULTY = { EASY: "Fácil", MEDIUM: "Media", HARD: "Difícil" } as const;
+import { DIFFICULTY_LABELS, GAMES, formatPoints } from "@/utils/games/games";
 
 interface GameShellProps<V, S> {
     slug: GameSlug;
@@ -36,7 +34,7 @@ export default function GameShell<V, S>({ slug, game, rules, children, review }:
                 <h1 className="text-display-md text-text-primary">{GAMES[slug].name}</h1>
                 {play && (status === "playing" || reveal) && (
                     <p className="text-body-sm tabular-nums text-text-secondary">
-                        {play.totalRounds > 1 && <>Ronda {round + 1} de {play.totalRounds}{!reveal && play.difficulty && ` · ${DIFFICULTY[play.difficulty]}`} · </>}
+                        {play.totalRounds > 1 && <>Ronda {round + 1} de {play.totalRounds}{!reveal && play.difficulty && ` · ${DIFFICULTY_LABELS[play.difficulty]}`} · </>}
                         {formatPoints(play.score)}
                     </p>
                 )}

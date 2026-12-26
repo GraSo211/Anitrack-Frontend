@@ -7,6 +7,8 @@ export const GAMES: Record<GameSlug, { name: string; tagline: string }> = {
     anidle: { name: "Anidle", tagline: "Un anime secreto y diez intentos" },
 };
 
+export const DIFFICULTY_LABELS = { EASY: "Fácil", MEDIUM: "Media", HARD: "Difícil" } as const;
+
 export const MAX_SCORE = 10_000;
 
 export const formatPoints = (points: number) => `${points.toLocaleString("es-AR")} pts`;
