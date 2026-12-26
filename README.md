@@ -41,7 +41,7 @@ The app is built with the **Next.js App Router** and leans on **React Server Com
 - **Characters and staff** pages per anime (`/anime/[id]/personajes`, `/anime/[id]/staff`) with pagination.
 - **Episode tracking** per anime, with a "mark all previous" switch, synced to MyAnimeList.
 - **CSV import** of an existing list, resolved against the catalog before it is saved.
-- **Public profile** (`/u/[usuario]`), off by default, with the owner's statistics, favourites and daily game results, and its own share card. Not indexed.
+- **Public profile** (`/u/[usuario]`), off by default, with the owner's statistics, up to six favourites they pick and daily game results, and its own share card. Not indexed.
 - **Profile** with watching/completed/days/episodes statistics.
 - **Admin panel** (`/administrador`) to manage admin users, home hero images and anime hidden from the airing calendar.
 - **SEO** — per-page metadata, canonical URLs for anime, JSON-LD, sitemap, robots and generated Open Graph images.

@@ -71,10 +71,10 @@ describe("getShareCard", () => {
   it("la tarjeta de un perfil lleva sus numeros y favoritos", async () => {
     (getPublicProfile as jest.Mock).mockResolvedValue({
       username: "Graso", picture: "p.jpg", games: null,
-      list: { statistics: { numCompleted: 1500, episodesWatched: 9000, meanScore: 7.8 }, topRated: [{ cover: "a.jpg" }, { cover: null }], watching: [{ cover: "a.jpg" }, { cover: "b.jpg" }] },
+      list: { statistics: { numCompleted: 1500, episodesWatched: 9000, meanScore: 7.8 }, favorites: [{ cover: "f.jpg" }], topRated: [{ cover: "a.jpg" }, { cover: null }], watching: [{ cover: "a.jpg" }, { cover: "b.jpg" }] },
     });
     expect(await getShareCard(["u", "Graso"])).toEqual({
-      title: "Graso", subtitle: "1.500 completados · 9.000 episodios · nota media 7,8", layout: "people", tiles: [{ src: "a.jpg" }, { src: "b.jpg" }],
+      title: "Graso", subtitle: "1.500 completados · 9.000 episodios · nota media 7,8", layout: "people", tiles: [{ src: "f.jpg" }, { src: "a.jpg" }, { src: "b.jpg" }],
     });
   });
 

@@ -124,7 +124,7 @@ async function profileCard(username: string): Promise<ShareCardData | null> {
               stats.meanScore > 0 && `nota media ${stats.meanScore.toLocaleString("es-AR")}`,
           ].filter(Boolean).join(" · ")
         : "Mi perfil de anime en Anitrack.";
-    const covers = new Set([...(profile.list?.topRated ?? []), ...(profile.list?.watching ?? [])].map(({ cover }) => cover));
+    const covers = new Set([...(profile.list?.favorites ?? []), ...(profile.list?.topRated ?? []), ...(profile.list?.watching ?? [])].map(({ cover }) => cover));
     return { title: profile.username, subtitle, layout: "people", tiles: toTiles([...covers]).slice(0, 4) };
 }
 

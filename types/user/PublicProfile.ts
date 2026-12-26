@@ -29,6 +29,8 @@ export type PublicProfile = {
     /** How many titles have each score, from 1 to 10. */
     scores: number[];
     genres: { name: string; count: number; percent: number }[];
+    /** Picked by the owner; empty when they picked none. */
+    favorites: PublicTitle[];
     topRated: PublicTitle[];
     watching: PublicTitle[];
   } | null;
@@ -36,4 +38,4 @@ export type PublicProfile = {
   games: { streak: number; results: { game: GameSlug; played: number; best: number }[] } | null;
 };
 
-export type ShareSettings = { username: string; enabled: boolean; showGames: boolean };
+export type ShareSettings = { username: string; enabled: boolean; showGames: boolean; favorites: number[] };

@@ -60,7 +60,7 @@ export default function PublicProfileView({ profile: { username, picture, list, 
 }
 
 function ListPanels({ list }: { list: NonNullable<PublicProfile["list"]> }) {
-  const { statistics: stats, scores, genres, topRated, watching } = list;
+  const { statistics: stats, scores, genres, favorites, topRated, watching } = list;
   const histogram = scores.map((count, i) => ({ score: i + 1, count }));
   const mode = scoreMode(histogram);
 
@@ -75,7 +75,11 @@ function ListPanels({ list }: { list: NonNullable<PublicProfile["list"]> }) {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
-          {topRated.length > 0 && <Showcase title="Mejor puntuados" items={topRated} />}
+          {favorites.length > 0 ? (
+            <Showcase title="Favoritos" items={favorites} />
+          ) : (
+            topRated.length > 0 && <Showcase title="Mejor puntuados" items={topRated} />
+          )}
           {watching.length > 0 && <Showcase title="Viendo ahora" items={watching} note={progress} />}
           {mode && (
             <Panel title="Distribución de notas" subtitle={`La nota que más pone es ${mode}`}>

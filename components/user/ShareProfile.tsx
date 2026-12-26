@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import type { EnrichedAnimeItem } from "@/actions/anime-list/getAnimeListEnriched";
 import Button from "@/components/general-components/Button";
+import FavoritesPicker from "@/components/user/FavoritesPicker";
 import type { ShareSettings } from "@/types/user/PublicProfile";
 
 const request = (init?: RequestInit) =>
@@ -12,8 +14,9 @@ const request = (init?: RequestInit) =>
   });
 
 /** Lets the owner publish their profile at /u/{username}. Off until they turn it on. */
-export default function ShareProfile() {
+export default function ShareProfile({ animeList }: { animeList: EnrichedAnimeItem[] | null }) {
   const [settings, setSettings] = useState<ShareSettings | null>(null);
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -29,7 +32,7 @@ export default function ShareProfile() {
     };
   }, []);
 
-  const save = async (enabled: boolean, showGames: boolean) => {
+  const save = async (enabled: boolean, showGames: boolean, favorites?: number[]) => {
     if (!settings) return;
     setSaving(true);
     setError(null);
@@ -39,12 +42,14 @@ export default function ShareProfile() {
         const response = await request({
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ showGames }),
+          body: JSON.stringify({ showGames, favorites }),
         });
         setSettings(await response.json());
+        if (favorites) setEditing(false);
       } else {
         await request({ method: "DELETE" });
-        setSettings({ ...settings, enabled: false });
+        setSettings({ ...settings, enabled: false, favorites: [] });
+        setEditing(false);
       }
     } catch {
       setError("No se pudo guardar. Intentá de nuevo.");
@@ -82,6 +87,9 @@ export default function ShareProfile() {
           {settings.enabled && (
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="secondary" size="sm" onClick={copy}>Copiar enlace</Button>
+              {animeList && animeList.length > 0 && !editing && (
+                <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>Elegir favoritos</Button>
+              )}
               <Link
                 href={path}
                 className="rounded-md text-body-sm text-accent-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
@@ -90,6 +98,15 @@ export default function ShareProfile() {
               </Link>
               <span role="status" className="text-caption text-text-secondary">{copied}</span>
             </div>
+          )}
+          {settings.enabled && editing && animeList && (
+            <FavoritesPicker
+              animeList={animeList}
+              favorites={settings.favorites}
+              saving={saving}
+              onSave={(favorites) => save(true, settings.showGames, favorites)}
+              onCancel={() => setEditing(false)}
+            />
           )}
         </div>
       )}

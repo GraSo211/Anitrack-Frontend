@@ -118,7 +118,7 @@ export default function ProfileView({
         </Link>
       </section>
 
-      <ShareProfile />
+      <ShareProfile animeList={animeList} />
 
       {stats === null ? (
         <EmptyState

@@ -9,7 +9,7 @@ const profile: PublicProfile = {
     statistics: { numWatching: 1, numCompleted: 3, numOnHold: 0, numDropped: 0, numPlanToWatch: 0, numTotal: 4, episodesWatched: 40, daysWatched: 0.7, meanScore: 8.5 },
     scores: [0, 0, 0, 0, 0, 0, 0, 2, 1, 0],
     genres: [{ name: "Action", count: 3, percent: 75 }],
-    topRated: [title], watching: [{ ...title, id: 21, title: "Bleach" }],
+    favorites: [], topRated: [title], watching: [{ ...title, id: 21, title: "Bleach" }],
   },
   games: { streak: 2, results: [{ game: "anidle", played: 5, best: 9000 }] },
 };
@@ -36,10 +36,18 @@ describe("PublicProfileView", () => {
   });
 
   it("sin juegos ni animes no deja paneles vacios", () => {
-    const list = { ...profile.list!, statistics: { ...profile.list!.statistics, numTotal: 0 }, scores: Array(10).fill(0), genres: [], topRated: [], watching: [] };
+    const list = { ...profile.list!, statistics: { ...profile.list!.statistics, numTotal: 0 }, scores: Array(10).fill(0), genres: [], favorites: [], topRated: [], watching: [] };
     render(<PublicProfileView profile={{ ...profile, list, games: null }} />);
     expect(screen.getByText("Todavía no hay animes")).toBeInTheDocument();
     expect(screen.queryByText("Juegos diarios")).not.toBeInTheDocument();
+    expect(screen.queryByText("Mejor puntuados")).not.toBeInTheDocument();
+  });
+
+  it("los favoritos elegidos reemplazan a los mejor puntuados", () => {
+    const favorites = [{ ...title, id: 30, title: "Monster" }];
+    render(<PublicProfileView profile={{ ...profile, list: { ...profile.list!, favorites } }} />);
+    expect(screen.getByRole("heading", { name: "Favoritos" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Monster/ })).toBeInTheDocument();
     expect(screen.queryByText("Mejor puntuados")).not.toBeInTheDocument();
   });
 });
