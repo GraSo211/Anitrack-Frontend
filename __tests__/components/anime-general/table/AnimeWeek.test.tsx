@@ -154,6 +154,8 @@ describe("AnimeWeek", () => {
             score: 0,
             numEpisodes: 5,
             rewatching: false,
+            timesRewatched: 0,
+            comments: "",
         });
         const animes = [makeAnime(1, 100, "Naruto", "friday", 6)];
         render(
@@ -175,9 +177,7 @@ describe("AnimeWeek", () => {
         await waitFor(() =>
             expect(mockedModify).toHaveBeenCalledWith(
                 100,
-                "watching",
-                0,
-                5,
+                { status: "watching", numEpisodes: 5 },
             ),
         );
     });

@@ -153,6 +153,18 @@ export type AnimeStatus = {
   score: number;
   numEpisodes: number;
   rewatching: boolean;
+  timesRewatched: number;
+  comments: string;
+};
+
+/** Cambios para guardar: lo que no se manda queda como estaba en MyAnimeList. */
+export type ListStatusUpdate = {
+  status?: Status;
+  score?: number;
+  numEpisodes?: number;
+  rewatching?: boolean;
+  timesRewatched?: number;
+  comments?: string;
 };
 
 export type AnimeTopSeason = {

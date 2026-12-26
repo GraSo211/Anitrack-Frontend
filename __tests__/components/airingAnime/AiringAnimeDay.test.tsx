@@ -237,12 +237,16 @@ describe("AiringAnimeDay", () => {
             score: 0,
             numEpisodes: 0,
             rewatching: false,
+            timesRewatched: 0,
+            comments: "",
         });
         mockedModify.mockResolvedValue({
             status: "watching",
             score: 0,
             numEpisodes: 5,
             rewatching: false,
+            timesRewatched: 0,
+            comments: "",
         });
         const animes = [makeAnime(1, 100, "Naruto", 6)];
         render(
@@ -262,9 +266,7 @@ describe("AiringAnimeDay", () => {
         await waitFor(() =>
             expect(mockedModify).toHaveBeenCalledWith(
                 100,
-                "watching",
-                0,
-                5,
+                { status: "watching", numEpisodes: 5 },
             ),
         );
     });

@@ -292,7 +292,6 @@ export default function AiringAnimeDay({
                                     inList={inList}
                                     episodesWatched={item?.episodesWatched}
                                     status={item?.status ?? "watching"}
-                                    score={item?.score ?? 0}
                                     nextEpisode={airing.episode}
                                     className="absolute bottom-3 right-3 z-20"
                                 />

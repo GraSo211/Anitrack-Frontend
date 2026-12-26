@@ -18,12 +18,16 @@ describe("MarkPreviousEpisodeButton", () => {
             score: 0,
             numEpisodes: 0,
             rewatching: false,
+            timesRewatched: 0,
+            comments: "",
         });
         mockedModify.mockResolvedValue({
             status: "watching",
             score: 0,
             numEpisodes: 5,
             rewatching: false,
+            timesRewatched: 0,
+            comments: "",
         });
     });
 
@@ -33,7 +37,6 @@ describe("MarkPreviousEpisodeButton", () => {
                 idMal={100}
                 inList={false}
                 status="watching"
-                score={0}
                 nextEpisode={6}
             />,
         );
@@ -48,7 +51,6 @@ describe("MarkPreviousEpisodeButton", () => {
                 idMal={100}
                 inList={false}
                 status="watching"
-                score={0}
                 nextEpisode={1}
             />,
         );
@@ -63,7 +65,6 @@ describe("MarkPreviousEpisodeButton", () => {
                 idMal={null}
                 inList={false}
                 status="watching"
-                score={0}
                 nextEpisode={6}
             />,
         );
@@ -79,7 +80,6 @@ describe("MarkPreviousEpisodeButton", () => {
                 inList
                 episodesWatched={3}
                 status="watching"
-                score={7}
                 nextEpisode={6}
             />,
         );
@@ -93,9 +93,7 @@ describe("MarkPreviousEpisodeButton", () => {
         await waitFor(() =>
             expect(mockedModify).toHaveBeenCalledWith(
                 100,
-                "watching",
-                7,
-                5,
+                { status: "watching", numEpisodes: 5 },
             ),
         );
         expect(mockedAdd).not.toHaveBeenCalled();
@@ -113,7 +111,6 @@ describe("MarkPreviousEpisodeButton", () => {
                 idMal={200}
                 inList={false}
                 status="watching"
-                score={0}
                 nextEpisode={6}
             />,
         );
@@ -127,7 +124,7 @@ describe("MarkPreviousEpisodeButton", () => {
         await waitFor(() =>
             expect(mockedAdd).toHaveBeenCalledWith(200),
         );
-        expect(mockedModify).toHaveBeenCalledWith(200, "watching", 0, 5);
+        expect(mockedModify).toHaveBeenCalledWith(200, { status: "watching", numEpisodes: 5 });
     });
 
     it("is disabled when already up to date", () => {
@@ -138,7 +135,6 @@ describe("MarkPreviousEpisodeButton", () => {
                 inList
                 episodesWatched={5}
                 status="watching"
-                score={0}
                 nextEpisode={6}
             />,
         );

@@ -30,7 +30,7 @@ describe("EpisodesPanel paginado", () => {
   beforeEach(() => {
     mockedStatus.mockReset();
     mockedModify.mockReset();
-    mockedModify.mockResolvedValue(undefined);
+    mockedModify.mockResolvedValue({});
     useSessionStore.setState({ status: "authenticated" });
   });
   afterEach(() => useSessionStore.setState({ status: "loading" }));

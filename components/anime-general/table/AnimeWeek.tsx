@@ -286,7 +286,6 @@ export default function AnimeWeek({
                                                 status={
                                                     item?.status ?? "watching"
                                                 }
-                                                score={item?.score ?? 0}
                                                 nextEpisode={
                                                     anime.nextAiringEpisode
                                                         ?.episode

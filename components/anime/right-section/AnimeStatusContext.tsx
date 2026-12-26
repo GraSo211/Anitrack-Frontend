@@ -1,10 +1,11 @@
 "use client";
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import { addAnimeToList } from "@/actions/anime-list/addAnimeToList";
 import { modifyAnimeToList } from "@/actions/anime-list/modifyAnimeToList";
 import { getMyAnimeStatus } from "@/actions/anime-list/getMyAnimeStatus";
+import { removeAnimeFromList } from "@/actions/anime-list/removeAnimeFromList";
 import { useSession } from "@/components/general-components/useSession";
-import { AnimeStatus, Status } from "@/types/anime/Anime";
+import { AnimeStatus, ListStatusUpdate, Status } from "@/types/anime/Anime";
 
 interface Props {
     /** Omitted, the user's status is loaded on the client once the session is known. */
@@ -17,20 +18,41 @@ interface Props {
     children: ReactNode;
 }
 
-interface ContextValue {
-    isAuthenticated: boolean;
+interface Entry {
     status: Status | null;
     score: number;
     numEpisodes: number;
+    rewatching: boolean;
+    timesRewatched: number;
+    comments: string;
+}
+
+interface ContextValue extends Entry {
+    isAuthenticated: boolean;
     watched: boolean[];
     consecutive: boolean;
     loading: boolean;
+    error: string | null;
     total: number;
     handleAdd: () => Promise<void>;
-    sync: (newStatus: Status, newScore: number, newEpisodes: number) => Promise<void>;
+    /** Saves only the given fields. On failure everything goes back to the last saved values. */
+    update: (changes: ListStatusUpdate) => Promise<boolean>;
+    remove: () => Promise<boolean>;
     toggleEpisode: (episodeNumber: number) => void;
     toggleConsecutive: () => void;
 }
+
+const EMPTY: Entry = { status: null, score: 0, numEpisodes: 0, rewatching: false, timesRewatched: 0, comments: "" };
+const SAVE_ERROR = "No se pudo guardar. Intentá de nuevo.";
+
+const toEntry = (status: AnimeStatus): Entry => ({
+    status: status.status,
+    score: status.score,
+    numEpisodes: status.numEpisodes,
+    rewatching: status.rewatching ?? false,
+    timesRewatched: status.timesRewatched ?? 0,
+    comments: status.comments ?? "",
+});
 
 const AnimeStatusContext = createContext<ContextValue | null>(null);
 
@@ -51,52 +73,67 @@ export function AnimeStatusProvider({ animeStatus: animeStatusProp, isAuthentica
         };
     }, [animeStatusProp, isAuthenticated, id]);
 
-    const [status, setStatus] = useState<Status | null>(null);
-    const [score, setScore] = useState<number>(0);
-    const [numEpisodes, setNumEpisodes] = useState<number>(0);
+    const [entry, setEntry] = useState<Entry>(EMPTY);
     const [watched, setWatched] = useState<boolean[]>([]);
     const [consecutive, setConsecutive] = useState<boolean>(true);
-    const [loading, setLoading] = useState(false);
+    const [pending, setPending] = useState(0);
+    const [error, setError] = useState<string | null>(null);
+    const saved = useRef<Entry>(EMPTY);
+    const queue = useRef<Promise<unknown>>(Promise.resolve());
+    const queued = useRef(0);
 
     const total = Math.max(episodes ?? 0, animeStatus?.numEpisodes ?? 0, nextEpisode ?? 0);
 
-    useEffect(() => {
-        if (animeStatus) {
-            setStatus(animeStatus.status);
-            setScore(animeStatus.score);
-            setNumEpisodes(animeStatus.numEpisodes);
-            const len = Math.max(episodes ?? 0, animeStatus.numEpisodes, nextEpisode ?? 0);
-            if (len > 0) setWatched(Array.from({ length: len }, (_, i) => i < animeStatus.numEpisodes));
-        } else {
-            setStatus(null);
-            setWatched([]);
-        }
-    }, [animeStatus, episodes, nextEpisode]);
+    const show = useCallback((next: Entry) => {
+        setEntry(next);
+        const length = next.status ? Math.max(total, next.numEpisodes) : total;
+        setWatched(Array.from({ length }, (_, i) => i < next.numEpisodes));
+    }, [total]);
 
-    const sync = async (newStatus: Status, newScore: number, newEpisodes: number) => {
-        if (!isAuthenticated) return;
-        setLoading(true);
-        setStatus(newStatus);
-        let ne = newEpisodes;
-        if (newStatus === "completed" && total > 0) ne = total;
-        await modifyAnimeToList(id, newStatus, newScore, ne);
-        setNumEpisodes(ne);
-        if (total > 0) setWatched(Array.from({ length: total }, (_, i) => i < ne));
-        setLoading(false);
+    useEffect(() => {
+        const loaded = animeStatus ? toEntry(animeStatus) : EMPTY;
+        saved.current = loaded;
+        show(loaded);
+    }, [animeStatus, show]);
+
+    const enqueue = (request: () => Promise<Entry | null>): Promise<boolean> => {
+        setError(null);
+        queued.current += 1;
+        setPending(queued.current);
+        const run = queue.current.then(async () => {
+            const result = await request().catch(() => null);
+            if (result) saved.current = result;
+            else setError(SAVE_ERROR);
+            queued.current -= 1;
+            setPending(queued.current);
+            if (queued.current === 0) show(saved.current);
+            return result !== null;
+        });
+        queue.current = run;
+        return run;
+    };
+
+    const update = async (requested: ListStatusUpdate) => {
+        if (!isAuthenticated) return false;
+        const changes = { ...requested };
+        if (changes.status === "completed" && !(changes.rewatching ?? entry.rewatching) && total > 0) {
+            changes.numEpisodes = total;
+        }
+        show({ ...entry, ...changes });
+        return enqueue(async () => ((await modifyAnimeToList(id, changes)) ? { ...saved.current, ...changes } : null));
+    };
+
+    const remove = async () => {
+        if (!isAuthenticated) return false;
+        return enqueue(async () => ((await removeAnimeFromList(id)) ? EMPTY : null));
     };
 
     const handleAdd = async () => {
         if (!isAuthenticated) return;
-        setLoading(true);
-        const res = await addAnimeToList(id);
-        if (res) {
-            setStatus(res.status);
-            setScore(res.score);
-            setNumEpisodes(res.numEpisodes);
-            const len = Math.max(episodes ?? 0, res.numEpisodes, nextEpisode ?? 0);
-            if (len > 0) setWatched(Array.from({ length: len }, (_, i) => i < res.numEpisodes));
-        }
-        setLoading(false);
+        await enqueue(async () => {
+            const added = await addAnimeToList(id);
+            return added && toEntry(added);
+        });
     };
 
     const toggleEpisode = (k: number) => {
@@ -115,9 +152,9 @@ export function AnimeStatusProvider({ animeStatus: animeStatusProp, isAuthentica
             next[idx] = !watched[idx];
             count = next.filter(Boolean).length;
         }
+        if (entry.status) update({ numEpisodes: count });
+        else setEntry({ ...entry, numEpisodes: count });
         setWatched(next);
-        setNumEpisodes(count);
-        if (status) sync(status, score, count);
     };
 
     const toggleConsecutive = () => {
@@ -132,7 +169,7 @@ export function AnimeStatusProvider({ animeStatus: animeStatusProp, isAuthentica
 
     return (
         <AnimeStatusContext.Provider
-            value={{ isAuthenticated, status, score, numEpisodes, watched, consecutive, loading, total, handleAdd, sync, toggleEpisode, toggleConsecutive }}
+            value={{ ...entry, isAuthenticated, watched, consecutive, loading: pending > 0, error, total, handleAdd, update, remove, toggleEpisode, toggleConsecutive }}
         >
             {children}
         </AnimeStatusContext.Provider>
