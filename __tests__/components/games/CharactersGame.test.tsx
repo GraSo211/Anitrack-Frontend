@@ -17,6 +17,7 @@ const fetchMock = jest.fn();
 const reply = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body }) as Response;
 
 beforeEach(() => {
+  window.scrollTo = jest.fn();
   global.fetch = fetchMock.mockReset().mockResolvedValueOnce(reply(open));
 });
 
@@ -36,6 +37,7 @@ describe("CharactersGame", () => {
     expect(first).toHaveTextContent("400");
 
     await userEvent.click(screen.getByRole("button", { name: "Siguiente ronda" }));
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
     expect(screen.getAllByLabelText("Nombre")[0]).toHaveValue("");
     expect(within(screen.getAllByRole("listitem")[0]).getByRole("img")).toHaveAttribute("src", expect.stringContaining("t5"));
   });

@@ -15,6 +15,7 @@ const play = (round: unknown, extra = {}) => ({
 const fetchMock = jest.fn();
 const reply = (body: unknown) => ({ ok: true, status: 200, json: async () => body }) as Response;
 const start = (round: unknown) => {
+  window.scrollTo = jest.fn();
   global.fetch = fetchMock.mockReset().mockResolvedValueOnce(reply(play(round)));
   render(<SceneGame />);
 };

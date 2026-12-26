@@ -17,12 +17,17 @@ export default function RoundFooter({ round, last, onNext }: RoundFooterProps) {
     // el formulario desapareció: sin esto, quien usa teclado pierde el foco
     useEffect(() => button.current?.focus({ preventScroll: true }), []);
 
+    const handleNext = () => {
+        onNext();
+        window.scrollTo({ top: 0 });
+    };
+
     return (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
             <p role="status" className="text-heading-md tabular-nums text-text-primary">
                 {round.voided ? "Ronda anulada: " : ""}+{formatPoints(round.points)}
             </p>
-            <Button ref={button} size="lg" onClick={onNext}>{last ? "Ver resultado" : "Siguiente ronda"}</Button>
+            <Button ref={button} size="lg" onClick={handleNext}>{last ? "Ver resultado" : "Siguiente ronda"}</Button>
         </div>
     );
 }
