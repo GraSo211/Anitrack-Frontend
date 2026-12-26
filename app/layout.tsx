@@ -20,7 +20,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
-const SITE_DESCRIPTION = "Lleva el control de tus animes vistos, descubre los estrenos de la temporada y organiza tu lista de pendientes en un solo lugar. Regístrate y personaliza tu perfil.";
+const SITE_DESCRIPTION = "Llevá el control de los animes que ves, descubrí los estrenos de la temporada y organizá tus pendientes en un solo lugar.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -39,12 +39,8 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: openGraph({ url: "/", title: "Anitrack - Tu rastreador de anime", description: SITE_DESCRIPTION }),
-  twitter: {
-    card: "summary_large_image",
-    title: "Anitrack - Tu rastreador de anime",
-    description: SITE_DESCRIPTION,
-    images: ["/opengraph-image"],
-  },
+  // Only the card type: Next fills title, description and image from each page's openGraph.
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

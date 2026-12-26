@@ -11,6 +11,7 @@ import ClaimGuestGames from "@/components/games/ClaimGuestGames";
 import ProfileView from "@/components/user/ProfileView";
 import EmptyState from "@/components/general-components/EmptyState";
 import { User } from "@/types/user/User";
+import { pageMetadata } from "@/utils/pageMetadata";
 
 const getProfileUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get("access_token")?.value;
@@ -25,21 +26,14 @@ const getProfileUser = cache(async (): Promise<User | null> => {
 export async function generateMetadata(): Promise<Metadata> {
   const user = await getProfileUser();
 
-  if (!user) {
-    return {
-      title: "Mi perfil",
-      description: "Tu perfil de Anitrack: estadísticas, listas y actividad de anime.",
-      alternates: { canonical: "/perfil" },
-      robots: { index: false, follow: false },
-    };
-  }
-
-  return {
-    title: `${user.name} - Perfil`,
-    description: `Perfil de ${user.name} en Anitrack: estadísticas, listas y actividad de anime.`,
-    alternates: { canonical: "/perfil" },
+  const metadata = pageMetadata({
+    path: "/perfil",
+    title: "Mi perfil",
+    description: "Mirá tus estadísticas de anime, los géneros que más ves y el resumen de tu actividad en Anitrack.",
     robots: { index: false, follow: false },
-  };
+  });
+
+  return user ? { ...metadata, title: `${user.name} - Perfil` } : metadata;
 }
 
 export default async function Page() {

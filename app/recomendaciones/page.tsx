@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/utils/pageMetadata";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -8,12 +9,12 @@ import { getRecommendations } from "@/actions/recommendations/getRecommendations
 import EmptyState from "@/components/general-components/EmptyState";
 import RecommendationCard from "@/components/recommendations/RecommendationCard";
 
-export const metadata: Metadata = {
-  title: "Recomendaciones",
-  description: "Animes sugeridos a partir de los que te gustaron.",
-  alternates: { canonical: "/recomendaciones" },
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = pageMetadata({
+    path: "/recomendaciones",
+    title: "Recomendaciones",
+    description: "Animes sugeridos a partir de los que te gustaron.",
+    robots: { index: false, follow: false },
+});
 
 const RECOMMENDATIONS_COUNT = 30;
 

@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import SceneGame from "@/components/games/scene/SceneGame";
-import { openGraph } from "@/utils/openGraph";
+import { pageMetadata } from "@/utils/pageMetadata";
 
-const TITLE = "Adiviná el anime por la escena";
-const DESCRIPTION = "Cinco capturas por día, de fácil a difícil. Reconocé el anime con la menor cantidad de pistas.";
-
-export const metadata: Metadata = {
-    title: TITLE,
-    description: DESCRIPTION,
-    alternates: { canonical: "/juegos/escena" },
-    openGraph: openGraph({ url: "/juegos/escena", title: `${TITLE} | Anitrack`, description: DESCRIPTION }),
-};
+export const metadata: Metadata = pageMetadata({
+    path: "/juegos/escena",
+    title: "Adiviná el anime por la escena",
+    description: "Cinco capturas por día, de fácil a difícil. Reconocé el anime con la menor cantidad de pistas.",
+});
 
 export default function Page() {
     return <SceneGame />;

@@ -27,7 +27,7 @@ export async function peopleGenerateMetadata(
     { params }: PeopleRouteProps,
     segment: string,
     label: string,
-    fetchPage: (animeId: number, page: number) => Promise<PageResult<unknown> | null>,
+    fetchPage: (animeId: number, page: number) => Promise<PageResult<{ name: string }> | null>,
 ): Promise<Metadata> {
     const { id, pagina: rawPagina } = await params;
     const pagina = pageFromSegment(rawPagina);
@@ -40,9 +40,12 @@ export async function peopleGenerateMetadata(
         notFound();
     }
 
-    const noindex = pagina > 1 && peopleView(await fetchPage(anime.id, pagina)) !== "list";
+    // Same request the page makes, so Next answers it once.
+    const result = await fetchPage(anime.id, pagina);
+    const noindex = pagina > 1 && peopleView(result) !== "list";
+    const names = result?.items.map((person) => person.name) ?? [];
 
-    return peopleMetadata(label, animeTitleOf(anime), `${canonicalAnimePath(anime, id)}/${segment}`, pagina, noindex);
+    return peopleMetadata(label, animeTitleOf(anime), `${canonicalAnimePath(anime, id)}/${segment}`, pagina, noindex, names);
 }
 
 export async function loadPeoplePage<T>(

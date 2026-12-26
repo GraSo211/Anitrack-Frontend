@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import CharactersGame from "@/components/games/characters/CharactersGame";
-import { openGraph } from "@/utils/openGraph";
+import { pageMetadata } from "@/utils/pageMetadata";
 
-const TITLE = "Adiviná el personaje de anime";
-const DESCRIPTION = "Cuatro rondas diarias de personajes de anime: decí quiénes son y de qué serie vienen.";
-
-export const metadata: Metadata = {
-    title: TITLE,
-    description: DESCRIPTION,
-    alternates: { canonical: "/juegos/personajes" },
-    openGraph: openGraph({ url: "/juegos/personajes", title: `${TITLE} | Anitrack`, description: DESCRIPTION }),
-};
+export const metadata: Metadata = pageMetadata({
+    path: "/juegos/personajes",
+    title: "Adiviná el personaje de anime",
+    description: "Cuatro rondas diarias de personajes de anime: decí quiénes son y de qué serie vienen.",
+});
 
 export default function Page() {
     return <CharactersGame />;
