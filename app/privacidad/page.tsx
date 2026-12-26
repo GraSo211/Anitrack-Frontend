@@ -32,6 +32,13 @@ export default function Page() {
                 datos y la página deja de existir, aunque otras apps pueden conservar por un tiempo la vista previa del enlace.
             </p>
 
+            <h2>Recap del año</h2>
+            <p>
+                Tu recap solo lo ves vos. Anitrack lo arma con tu lista cada vez que lo abrís y guarda únicamente tu
+                identificador de MyAnimeList y los animes que agregaste o sacaste a mano. La imagen para compartir no se guarda
+                y solo la ven otros si se la mandás.
+            </p>
+
             <h2>Calendario de episodios</h2>
             <p>
                 Si agregás tus episodios a un calendario, el enlace lleva tu nombre de usuario de MyAnimeList y muestra los
@@ -64,7 +71,7 @@ export default function Page() {
 
             <h2>Contacto</h2>
             <p>
-                Para pedir que se borren tus partidas o hacer una consulta, escribí en{" "}
+                Para pedir que se borren tus partidas o tus cambios del recap, o hacer una consulta, escribí en{" "}
                 <a href="https://github.com/GraSo211/Anitrack-Frontend" target="_blank" rel="noopener noreferrer">
                     el GitHub del proyecto
                 </a>

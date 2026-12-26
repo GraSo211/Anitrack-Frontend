@@ -17,6 +17,7 @@ import { EnrichedAnimeItem } from "@/actions/anime-list/getAnimeListEnriched";
 import EmptyState from "@/components/general-components/EmptyState";
 import { GenreBars, KpiCard, Panel, ScoreHistogram, StatusList, formatPercent } from "@/components/user/ProfileCharts";
 import ProfileAnimeCard from "@/components/user/ProfileAnimeCard";
+import { RecapInvite } from "@/components/recap/RecapBanner";
 import ShareProfile from "@/components/user/ShareProfile";
 import { User } from "@/types/user/User";
 import {
@@ -30,6 +31,7 @@ import {
   topGenres,
   topRated,
 } from "@/utils/profileStats";
+import { bannerRecapYear, latestRecapYear } from "@/utils/recapSeason";
 import { LIST_STATUS_LABELS } from "@/components/anime-general/animeList/listStatus";
 
 const GENDER_LABELS: Record<string, string> = {
@@ -45,6 +47,8 @@ export default function ProfileView({
   user: User;
   animeList: EnrichedAnimeItem[] | null;
 }) {
+  const recapYear = latestRecapYear();
+  const announced = bannerRecapYear() !== null;
   const stats = user.statistics;
   const list = animeList ?? [];
   const hasList = list.length > 0;
@@ -117,6 +121,14 @@ export default function ProfileView({
           <FiExternalLink className="h-4 w-4 text-text-tertiary" aria-hidden="true" />
         </Link>
       </section>
+
+      {recapYear && (announced ? (
+        <RecapInvite year={recapYear} />
+      ) : (
+        <Link href={`/recap/${recapYear}`} className="self-start rounded-md text-body-sm text-accent-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60">
+          Ver mi recap {recapYear}
+        </Link>
+      ))}
 
       <ShareProfile animeList={animeList} />
 

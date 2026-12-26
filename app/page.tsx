@@ -5,6 +5,7 @@ import AiringAnimeTable from "@/components/anime-general/table/AiringAnimeTable"
 import AnimeCategories from "@/components/general-components/AnimeCategories";
 import HeroSection from "@/components/general-components/HeroSection";
 import Skeleton from "@/components/general-components/Skeleton";
+import RecapBanner from "@/components/recap/RecapBanner";
 import HomeRecommendations from "@/components/recommendations/HomeRecommendations";
 import SimilarAnimeSearch from "@/components/recommendations/SimilarAnimeSearch";
 import JsonLd from "@/components/seo/JsonLd";
@@ -56,6 +57,10 @@ export default async function Home() {
                 <Suspense fallback={<HeroSkeleton />}>
                     <HeroSection />
                 </Suspense>
+            </section>
+
+            <section className="w-full empty:hidden">
+                <RecapBanner />
             </section>
 
             <section id="animes-en-emision" className="w-full scroll-mt-[calc(var(--header-height)+24px)]">

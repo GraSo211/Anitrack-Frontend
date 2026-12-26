@@ -1,10 +1,9 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import ShareCard, { TILE_SIZE } from "@/components/og/ShareCard";
 import { SHARE_IMAGE_SIZE } from "@/utils/openGraph";
 import { getShareCard, type ShareCardData, type Tile } from "@/utils/og/cards";
+import { imageFonts } from "@/utils/og/fonts";
 import { loadImage } from "@/utils/og/loadImage";
 
 // A complete card is kept by the CDN for a day; one that lost its pictures is retried soon.
@@ -12,8 +11,6 @@ const CACHE_COMPLETE = "public, max-age=3600, s-maxage=86400, stale-while-revali
 /** Profiles change, and their owner can turn them off. */
 const CACHE_PROFILE = "public, max-age=300, s-maxage=3600";
 const CACHE_INCOMPLETE = "public, max-age=0, s-maxage=60";
-
-const font = (weight: string) => readFile(join(process.cwd(), "assets/fonts", `Montserrat-${weight}.ttf`));
 
 async function withLoadedImages(card: ShareCardData): Promise<ShareCardData> {
     const { width, height, max } = TILE_SIZE[card.layout];
@@ -42,13 +39,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pat
     }
     if (!card) return new Response(null, { status: 404 });
 
-    const [loaded, medium, bold] = await Promise.all([withLoadedImages(card), font("Medium"), font("Bold")]);
+    const [loaded, fonts] = await Promise.all([withLoadedImages(card), imageFonts()]);
     const png = await new ImageResponse(<ShareCard card={loaded} />, {
         ...SHARE_IMAGE_SIZE,
-        fonts: [
-            { name: "Montserrat", data: medium, weight: 500 },
-            { name: "Montserrat", data: bold, weight: 700 },
-        ],
+        fonts,
     }).arrayBuffer();
     const jpeg = await sharp(Buffer.from(png)).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
 

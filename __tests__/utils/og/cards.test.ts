@@ -61,6 +61,12 @@ describe("getShareCard", () => {
     });
   });
 
+  it("el recap tiene una tarjeta sin datos de nadie", async () => {
+    (getFilteredAnimes as jest.Mock).mockResolvedValue([]);
+    expect(await getShareCard(["recap", "2026"])).toMatchObject({ title: "Tu 2026 en anime", layout: "covers" });
+    expect(await getShareCard(["recap", "x"])).toBeNull();
+  });
+
   it("devuelve null si la pagina no existe", async () => {
     expect(await getShareCard(["nada"])).toBeNull();
     expect(await getShareCard(["constructor"])).toBeNull();

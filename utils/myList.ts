@@ -2,7 +2,7 @@ import type { EnrichedAnimeItem } from "@/actions/anime-list/getAnimeListEnriche
 
 export type ListSort = "updated" | "title" | "score" | "progress";
 
-const normalize = (text: string) =>
+export const normalize = (text: string) =>
     text.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 export function matchesTitle(item: EnrichedAnimeItem, query: string): boolean {

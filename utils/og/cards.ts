@@ -5,6 +5,7 @@ import { getFilteredAnimes } from "@/actions/animes/getFilteredAnimes";
 import { getReleasingAnimes } from "@/actions/animes/getReleasingAnimes";
 import { getPublicProfile } from "@/actions/user/getPublicProfile";
 import type { Anime, AnimeCard } from "@/types/anime/Anime";
+import { parseRecapYear } from "@/utils/recapSeason";
 
 export type Tile = { src: string; label?: string };
 
@@ -128,10 +129,19 @@ async function profileCard(username: string): Promise<ShareCardData | null> {
     return { title: profile.username, subtitle, layout: "people", tiles: toTiles([...covers]).slice(0, 4) };
 }
 
+/** The recap is private, so its link preview says nothing about whoever shares it. */
+async function recapCard(value: string): Promise<ShareCardData | null> {
+    const year = parseRecapYear(value);
+    if (!year) return null;
+    return { title: `Tu ${year} en anime`, subtitle: "Cuánto viste, tus géneros y tus mejores notas.", layout: "covers", tiles: await popularCovers(11)().catch(() => []) };
+}
+
 /** Card for a page path split in segments, or null when the page has none. */
 export async function getShareCard(path: string[]): Promise<ShareCardData | null> {
     if (path[0] === "anime" && path[1]) return animeCard(path[1], path[2]);
     if (path[0] === "u") return path[1] && path.length === 2 ? profileCard(path[1]) : null;
+
+    if (path[0] === "recap") return path.length === 2 ? recapCard(path[1]) : null;
 
     const key = path.join("/");
     if (!Object.hasOwn(FIXED_CARDS, key)) return null;
