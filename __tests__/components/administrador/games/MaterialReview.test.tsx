@@ -16,7 +16,7 @@ const material = (id: string, title: string) => ({
 
 beforeEach(() => {
   list.mockReset().mockResolvedValue({ total: 2, items: [material("m1", "Uno"), material("m2", "Dos")] });
-  save.mockReset().mockResolvedValue(true);
+  save.mockReset().mockResolvedValue({ ok: true });
 });
 
 describe("MaterialReview", () => {
@@ -30,7 +30,7 @@ describe("MaterialReview", () => {
   });
 
   it("si falla, la tarjeta vuelve con un mensaje", async () => {
-    save.mockResolvedValue(null);
+    save.mockResolvedValue({ ok: false });
     render(<MaterialReview game="escena" />);
     await screen.findByText("Uno");
     await userEvent.click(screen.getByRole("button", { name: /Descartar/ }));

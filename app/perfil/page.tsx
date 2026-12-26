@@ -7,6 +7,7 @@ import Link from "next/link";
 import { FiAlertCircle } from "react-icons/fi";
 import { getCurrentUser } from "@/actions/user/getCurrentUser";
 import { getAnimeListEnriched } from "@/actions/anime-list/getAnimeListEnriched";
+import ClaimGuestGames from "@/components/games/ClaimGuestGames";
 import ProfileView from "@/components/user/ProfileView";
 import EmptyState from "@/components/general-components/EmptyState";
 import { User } from "@/types/user/User";
@@ -44,7 +45,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   await connection();
 
-  const token = (await cookies()).get("access_token")?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get("access_token")?.value;
+  const playedAsGuest = cookieStore.has("game_guest");
 
   const [user, enriched] = await Promise.all([
     getProfileUser(),
@@ -71,5 +74,10 @@ export default async function Page() {
     );
   }
 
-  return <ProfileView user={user} animeList={enriched?.animeList ?? null} />;
+  return (
+    <>
+      {playedAsGuest && <ClaimGuestGames />}
+      <ProfileView user={user} animeList={enriched?.animeList ?? null} />
+    </>
+  );
 }

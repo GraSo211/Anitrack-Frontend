@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import GamesHub from "@/components/games/GamesHub";
 import { useSession } from "@/components/general-components/useSession";
@@ -43,6 +43,22 @@ describe("GamesHub", () => {
     await userEvent.click(within(panel).getByRole("button", { name: "Openings" }));
     await userEvent.click(within(panel).getByRole("button", { name: "Mes" }));
     await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith("/api/games/openings/ranking?period=mes", expect.anything()));
+  });
+
+  it("al empezar un día nuevo se actualiza sola", async () => {
+    jest.useFakeTimers({ now: new Date("2026-12-26T02:59:00Z") });
+    try {
+      let day = { ...today, nextReset: "2026-12-26T03:00:00Z" };
+      fetchMock.mockImplementation(async (url: string) => ({ ok: true, status: 200, json: async () => (url.includes("ranking") ? { entries: [], me: null } : day) }));
+      render(<GamesHub />);
+      await act(async () => { await jest.advanceTimersByTimeAsync(10); });
+      expect(screen.getByText("8.000 pts")).toBeInTheDocument();
+      day = { ...day, day: "2026-12-26", nextReset: "2026-12-27T03:00:00Z", games: today.games.map((g) => ({ ...g, status: "NEW", score: null, position: null })) };
+      await act(async () => { await jest.advanceTimersByTimeAsync(65_000); });
+      expect(screen.queryByText("8.000 pts")).not.toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("si falla la carga permite reintentar", async () => {
