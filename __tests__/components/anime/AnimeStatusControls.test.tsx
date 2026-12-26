@@ -14,7 +14,7 @@ jest.mock("@/actions/anime-list/removeAnimeFromList", () => ({ removeAnimeFromLi
 const modify = modifyAnimeToList as jest.Mock;
 const remove = removeAnimeFromList as jest.Mock;
 
-const watching: AnimeStatus = { status: "watching", score: 7, numEpisodes: 3, rewatching: false, timesRewatched: 0, comments: "" };
+const watching: AnimeStatus = { status: "watching", score: 7, numEpisodes: 3, rewatching: false, timesRewatched: 0, comments: "", startDate: null, finishDate: null };
 
 function Episode({ n }: { n: number }) {
   const { toggleEpisode } = useAnimeStatus();
@@ -184,5 +184,61 @@ describe("AnimeStatusControls", () => {
     fireEvent.change(score(), { target: { value: "9" } });
     await waitFor(() => expect(score()).toBeEnabled());
     expect(consumeListChanged()).toBe(true);
+  });
+
+  const setDate = (label: string, value: string) => {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fireEvent.blur(screen.getByLabelText(label));
+  };
+  const saves = async () => waitFor(() => expect(status()).toBeEnabled());
+
+  it("cambiar una fecha manda solo esa fecha", async () => {
+    renderControls({ startDate: "2026-01-01" });
+    setDate("Fecha de fin", "2026-02-01");
+    await saves();
+    expect(modify.mock.calls).toEqual([[100, { finishDate: "2026-02-01" }]]);
+    expect(screen.getByLabelText("Fecha de fin")).toHaveValue("2026-02-01");
+  });
+
+  it("vaciar una fecha la borra", async () => {
+    renderControls({ startDate: "2026-01-01" });
+    setDate("Fecha de inicio", "");
+    await saves();
+    expect(modify.mock.calls).toEqual([[100, { startDate: "" }]]);
+  });
+
+  it("salir de una fecha a medio escribir no la borra", () => {
+    renderControls({ startDate: "2026-01-01" });
+    const input = screen.getByLabelText("Fecha de inicio");
+    fireEvent.change(input, { target: { value: "" } });
+    Object.defineProperty(input, "validity", { value: { badInput: true }, configurable: true });
+    fireEvent.blur(input);
+    expect(modify).not.toHaveBeenCalled();
+    expect(input).toHaveValue("2026-01-01");
+  });
+
+  it("no guarda un fin anterior al inicio, y corregir el otro extremo guarda los dos", async () => {
+    renderControls({ startDate: "2025-01-01", finishDate: "2025-02-01" });
+    setDate("Fecha de inicio", "2026-01-01");
+    expect(screen.getByRole("alert")).toHaveTextContent("La fecha de fin no puede ser anterior a la de inicio");
+    expect(modify).not.toHaveBeenCalled();
+    setDate("Fecha de fin", "2026-02-01");
+    await saves();
+    expect(modify.mock.calls).toEqual([[100, { startDate: "2026-01-01", finishDate: "2026-02-01" }]]);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("no guarda una fecha futura", () => {
+    renderControls();
+    setDate("Fecha de inicio", "2999-01-01");
+    expect(screen.getByRole("alert")).toHaveTextContent("La fecha no puede ser futura");
+    expect(modify).not.toHaveBeenCalled();
+  });
+
+  it("una fecha parcial de MyAnimeList se muestra y no se pisa", () => {
+    renderControls({ startDate: "2017-10" });
+    expect(screen.getByText("Guardada como 2017-10")).toBeInTheDocument();
+    fireEvent.blur(screen.getByLabelText("Fecha de inicio"));
+    expect(modify).not.toHaveBeenCalled();
   });
 });

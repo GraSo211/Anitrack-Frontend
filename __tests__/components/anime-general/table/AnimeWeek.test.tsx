@@ -155,7 +155,7 @@ describe("AnimeWeek", () => {
             numEpisodes: 5,
             rewatching: false,
             timesRewatched: 0,
-            comments: "",
+            comments: "", startDate: null, finishDate: null,
         });
         const animes = [makeAnime(1, 100, "Naruto", "friday", 6)];
         render(

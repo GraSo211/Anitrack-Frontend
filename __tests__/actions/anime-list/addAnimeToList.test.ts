@@ -8,7 +8,7 @@ const mockAnimeStatus: AnimeStatus = {
   numEpisodes: 5,
   rewatching: false,
   timesRewatched: 0,
-  comments: "",
+  comments: "", startDate: null, finishDate: null,
 };
 
 describe('addAnimeToList', () => {

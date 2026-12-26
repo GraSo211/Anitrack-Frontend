@@ -19,7 +19,7 @@ describe("MarkPreviousEpisodeButton", () => {
             numEpisodes: 0,
             rewatching: false,
             timesRewatched: 0,
-            comments: "",
+            comments: "", startDate: null, finishDate: null,
         });
         mockedModify.mockResolvedValue({
             status: "watching",
@@ -27,7 +27,7 @@ describe("MarkPreviousEpisodeButton", () => {
             numEpisodes: 5,
             rewatching: false,
             timesRewatched: 0,
-            comments: "",
+            comments: "", startDate: null, finishDate: null,
         });
     });
 

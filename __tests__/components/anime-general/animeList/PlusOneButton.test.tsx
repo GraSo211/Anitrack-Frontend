@@ -22,7 +22,7 @@ const modify = modifyAnimeToList as jest.Mock;
 const readStatus = getMyAnimeStatus as jest.Mock;
 
 const saved = (changes: Partial<AnimeStatus> = {}): AnimeStatus =>
-  ({ status: "watching", score: 8, numEpisodes: 11, rewatching: false, timesRewatched: 0, comments: "", ...changes });
+  ({ status: "watching", score: 8, numEpisodes: 11, rewatching: false, timesRewatched: 0, comments: "", startDate: null, finishDate: null, ...changes });
 
 const renderList = (extra: Partial<EnrichedAnimeItem> = {}) =>
   render(

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Button from "@/components/general-components/Button";
+import ListDates from "./ListDates";
 import { useAnimeStatus } from "./AnimeStatusContext";
 
 const field =
@@ -31,7 +32,7 @@ export default function ListDetails() {
     return (
         <details className="text-body-sm text-text-secondary">
             <summary className="cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/50">
-                Notas y rewatch
+                Notas, fechas y rewatch
             </summary>
             <div className="mt-3 flex flex-col gap-4">
                 {(status === "completed" || rewatching) && (
@@ -67,6 +68,7 @@ export default function ListDetails() {
                         </label>
                     </div>
                 )}
+                <ListDates fieldClassName={field} />
                 <div className="flex flex-col items-start gap-2">
                     <label htmlFor="list-notes">Notas</label>
                     <textarea

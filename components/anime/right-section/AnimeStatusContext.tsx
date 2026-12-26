@@ -26,6 +26,8 @@ interface Entry {
     rewatching: boolean;
     timesRewatched: number;
     comments: string;
+    startDate: string;
+    finishDate: string;
 }
 
 interface ContextValue extends Entry {
@@ -43,7 +45,7 @@ interface ContextValue extends Entry {
     toggleConsecutive: () => void;
 }
 
-const EMPTY: Entry = { status: null, score: 0, numEpisodes: 0, rewatching: false, timesRewatched: 0, comments: "" };
+const EMPTY: Entry = { status: null, score: 0, numEpisodes: 0, rewatching: false, timesRewatched: 0, comments: "", startDate: "", finishDate: "" };
 const SAVE_ERROR = "No se pudo guardar. Intentá de nuevo.";
 
 const toEntry = (status: AnimeStatus): Entry => ({
@@ -53,6 +55,8 @@ const toEntry = (status: AnimeStatus): Entry => ({
     rewatching: status.rewatching ?? false,
     timesRewatched: status.timesRewatched ?? 0,
     comments: status.comments ?? "",
+    startDate: status.startDate ?? "",
+    finishDate: status.finishDate ?? "",
 });
 
 const AnimeStatusContext = createContext<ContextValue | null>(null);

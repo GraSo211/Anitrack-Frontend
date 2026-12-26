@@ -33,7 +33,7 @@ The app is built with the **Next.js App Router** and leans on **React Server Com
 - **Weekly airing calendar** with a toggle to filter between *all releasing anime* and *only the ones in your watching list*.
 - **Per-anime detail page** with cover, banner, synopsis, episodes, trailer, score, popularity, studio, source and related media.
 - **Personal list management** across the standard MAL statuses: `watching`, `completed`, `on_hold`, `dropped`, `plan_to_watch`.
-- **Full list editing** — remove an anime, add one episode from the card, track rewatches and keep notes.
+- **Full list editing** — remove an anime, add one episode from the card, track rewatches, set start and finish dates and keep notes.
 - **List search and sorting** by title (romaji or English), last update, score or progress.
 - **Catalog browsing** with full-text search, genre and tag filters.
 - **Characters and staff** pages per anime (`/anime/[id]/personajes`, `/anime/[id]/staff`) with pagination.

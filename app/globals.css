@@ -988,3 +988,11 @@ body {
     display: none !important;
   }
 }
+
+input[type="date"] {
+  color-scheme: dark;
+}
+
+[data-theme="light"] input[type="date"] {
+  color-scheme: light;
+}

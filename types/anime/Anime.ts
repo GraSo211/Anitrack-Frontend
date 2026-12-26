@@ -156,6 +156,8 @@ export type AnimeStatus = {
   rewatching: boolean;
   timesRewatched: number;
   comments: string;
+  startDate: string | null;
+  finishDate: string | null;
 };
 
 /** Cambios para guardar: lo que no se manda queda como estaba en MyAnimeList. */
@@ -166,6 +168,9 @@ export type ListStatusUpdate = {
   rewatching?: boolean;
   timesRewatched?: number;
   comments?: string;
+  /** Vacía la borra. */
+  startDate?: string;
+  finishDate?: string;
 };
 
 export type AnimeTopSeason = {
