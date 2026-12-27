@@ -5,7 +5,7 @@ Quick orientation for agents working in this repo. Skip generic Next.js / TypeSc
 ## Stack
 - **Next.js 16.4.6** App Router + React 19.3, TypeScript, Tailwind v4
 - **State**: Zustand stores in `stores/` (user, sidebar, theme)
-- **Data fetching**: server actions in `actions/` (every file starts with `"use server"`)
+- **Data fetching**: server actions in `actions/` (`"use server"`), except `actions/anime/getAnimeByAnyId.ts` (plain helper) and `actions/auth/mal/login.ts` (`"use client"`)
 - **Forms**: react-hook-form; **UI icons**: react-icons
 - **Carousels**: swiper
 - **Auth**: cookie-based (`access_token`) read via `next/headers` `cookies()`; backend issues the cookie
@@ -34,7 +34,7 @@ actions/anime-list/    user list CRUD; `getAnimeList(token, status?)` is the ent
 actions/animes/        listing/search/filter endpoints (`getReleasingAnimes` is the calendar data source)
 actions/auth/          login (MAL OAuth)
 actions/recommendations/  `getRecommendations` (redirects on 401, `/recomendaciones`). `fetchRecommendations.ts` and `animes/getSimilarAnimes.ts` are not `"use server"`: the home reads through GET Route Handlers in `app/api/` (abortable, not queued like server actions)
-actions/user/          empty — user reads happen client-side in `app/perfil/page.tsx` via `NEXT_PUBLIC_BACKEND_URL` + `credentials: "include"`
+actions/user/          `getCurrentUser(token)`, used server-side by `app/perfil/page.tsx`; client components use the `useCurrentUser` hook (`NEXT_PUBLIC_BACKEND_URL` + `credentials: "include"`)
 components/            feature-grouped; `general-components/` holds shared design-system widgets
 stores/                zustand stores
 types/                 all shared types; `anime/Anime.ts` exports most anime shapes
@@ -46,34 +46,32 @@ __tests__/             mirrors source tree
 - **Path alias is `@/*`** (not `~/`, not `src/`). Already configured in `tsconfig.json` and `jest.config.ts`.
 - **Server actions** are imported into both server and client components freely — Next.js handles the RPC. Do **not** wrap them in `fetch()` from the client.
 - **Server pages must `await connection()`** if they read `cookies()` (see `app/en-emision/page.tsx`). Otherwise builds/runtime warn.
-- **Auth check pattern** for pages: `const token = (await cookies()).get("access_token")?.value;` then either `if (!token) redirect("/iniciar-sesion")` (strict) or pass `null` to client (lenient). `app/mi-lista/page.tsx` uses strict; `app/en-emision/page.tsx` and `app/page.tsx` use lenient.
-- **Cookie forwarding in server actions**: the action reads the cookie and puts it in a `Cookie: access_token=<token>` header itself (see `actions/anime-list/getAnimeList.ts`). Do not rely on browser-side cookies for these calls.
+- **Auth check pattern** for pages: `const token = (await cookies()).get("access_token")?.value;` then either `if (!token) redirect("/iniciar-sesion")` (strict) or pass `null` to client (lenient). `app/mi-lista/page.tsx` uses strict; `app/en-emision/page.tsx` uses lenient. `app/page.tsx` does not read cookies: its client components look up the session with `useSession`.
+- **Cookie forwarding in server actions**: the action puts the token in a `Cookie: access_token=<token>` header itself. Some take the token as an argument (`actions/anime-list/getAnimeList.ts`); others read it from `cookies()` (`actions/anime-list/modifyAnimeToList.ts`). Do not rely on browser-side cookies for these calls.
 - **List updates are partial**: `modifyAnimeToList(id, update)` sends only the fields that changed; anything omitted stays as it is in MyAnimeList. Never send defaults (`score: 0`, `comments: ""`) for values the user did not touch. Dates are `YYYY-MM-DD`, and an empty string clears them (MAL accepts this although its docs do not list the fields). Changes that begin or complete an anime go through `withAutoDates` (`utils/autoDates.ts`), which adds today without replacing saved dates; the CSV import does not use it. MAL returns notes, dates and the rewatch count only in `/animeList/{id}/status`, not in the full list.
 - **Public profile** (`app/u/[usuario]`): data comes from `GET /api/v1/profiles/{username}`, which only exists while the owner shares it. Never cache that response, or turning it off would not take effect. Its statistics are computed by the backend from the public list, because MyAnimeList does not expose other users' profiles.
 - **Year recap** (`/recap/[ano]`): private, read with the owner's session and never cached, including its image (`/recap/[ano]/imagen`). MyAnimeList has no watch history, so the backend proposes the year's anime (finish date, else premiere year) without asking; the owner can correct it and only the differences are stored. Banners and music (`getRecapMedia`, openings from AnimeThemes, non-commercial use only) are decoration: the story must work without them, and sound only starts from a tap. It opens every December (`utils/recapSeason.ts`, same rule as the backend).
 - **Calendar feed** (`components/calendar/CalendarSubscribe.tsx`): links point to the backend (`/api/v1/calendar/{username}.ics`), never to the site, because Vercel can answer 429 to calendar apps. The feed carries no session: it reads the public MyAnimeList list, so a private one answers 403.
 - **Session renewal**: the backend sets `session_fresh` (7 days) next to the tokens. When it is missing, `/api/session` answers `renew: true` and `stores/session.ts` calls `POST /api/v1/auth/refresh` before publishing the status. Renewing revokes the previous access token, so don't abort that request.
 - **Anime id mismatch** is the #1 footgun. The user's list (`AnimeItem.id`) uses **MAL ids**. The releasing calendar (`AnimeReleasing.id`) uses **AniList ids**; MAL id is `idMal`. Always match on `idMal === a.id` for "is this in my list" filters. The shared helper `components/airingAnime/filterAnimesByUserList.ts` does this correctly — reuse it.
-- **AiringSwitch value mapping**: `components/anime-general/table/AiringSwitch.tsx` calls `onChange("all" | "following")` (not `"mine"`). Parent components must translate `"following" → "mine"`. See `AiringAnimeDay.tsx`, `AnimeWeek.tsx`, `AnimeWeekMobile.tsx`.
-- **`AnimeWeekMobile.tsx` is now a client component** (`"use client"`). It used to be a server component; that change is required for the all/mine toggle to work on mobile. If you split it, keep the directive.
+- **AiringSwitch value mapping**: `components/anime-general/table/AiringSwitch.tsx` calls `onChange("all" | "following")` (not `"mine"`). Parent components must translate `"following" → "mine"`. See `AiringAnimeDay.tsx`, `AnimeWeek.tsx`.
 - **Reuse `Button`** from `components/general-components/Button.tsx` — variants `primary | secondary | ghost | danger | success`, sizes `sm | md | lg | icon`. Don't hand-roll buttons.
 - **`User.url` comes from the backend** (`GET /users/me` returns `"https://myanimelist.net/profile/{name}"`). Never build it from `user.name` client-side.
-- **`mainPicture` swap bug (backend)**: `MyAnimeListAnimeListMapper.mapPicture` puts the MAL **large** URL in `mainPicture.medium` and the MAL **medium** URL in `mainPicture.large`. The frontend renders `mainPicture.large` on `/mi-lista` (so it shows the medium image). This is a **backend bug** — don't "fix" it by switching reads in the frontend, it would break once the mapper is corrected.
 - **Anime detail page** (`app/anime/[id]/(detalle)/`, route group so its `loading.tsx` does not wrap the dynamic subpages — a Suspense boundary above them would stream a 200 before `notFound()`/`permanentRedirect()` run): left column cover → Dónde verlo → Rankings → MetadataCard → Tags → Relacionados; main column header → controls → synopsis → characters preview → trailer → episodes → staff preview. Optional blocks sit in `empty:hidden` wrappers so empty sections leave no gap. `AnimeStatusContext` (provider, client, in `components/anime/right-section/`) owns `{status, score, numEpisodes, watched[], consecutive}` and syncs to MAL via `modifyAnimeToList` (`PATCH /animeList/{id}/update`). `AnimeStatusControls` renders the add-to-list/status/score/count bar; `EpisodesPanel` renders the row list in blocks of 50 (`manualBlock` pins the block after user interaction) with the `consecutive` switch (default ON, marks all previous episodes when you mark one; when OFF each row toggles independently and the synced count is the number of watched rows). The `Episodes.tsx` leaf takes `episodeNumber`/`watched`/`onToggle` (rows are generated from `anime.episodes`, falling back to `animeStatus.numEpisodes`/`nextAiringEpisode.episode`). Characters/staff cards and previews live in `components/anime/people/`.
 - **`/anime/[id]/personajes` and `/anime/[id]/staff`** are ISR like the detail page (`generateStaticParams` returns `[]`): page 1 is the base path and later pages live at `/personajes/N` (`[pagina]/page.tsx`), built with `peoplePagePath`. Do not read `searchParams` there, or the route turns dynamic and renders on every request. Old `?pagina=N` links are redirected in `next.config.ts`. Empty page > 1 renders an empty state with `robots: { index: false }`; null result (backend 404/400) → `notFound()` (AniList `hasNextPage` can be true on an exactly-full last page).
 
 ## Styling
 - Tailwind v4 (PostCSS plugin `@tailwindcss/postcss`). No `tailwind.config.*` — theme is defined in `app/globals.css` via CSS variables and the `@theme` directive. Tokens: `bg-bg-secondary`, `text-text-primary`, `border-border-default`, `accent-primary`, etc.
 - Font: Montserrat, applied globally in `app/layout.tsx`.
-- Use `next/image` with `fill` + `sizes` for remote covers. Uses a custom loader (`utils/imageLoader.ts`, `images.loader: "custom"`), not `unoptimized`; it picks the CDN's own sizes instead of Vercel's optimizer. `next.config.ts` whitelists `s4.anilist.co`, `cdn.myanimelist.net`, `i.ytimg.com`. New image hosts require editing that file.
-- Fallback cover: `/coverImagePlaceholder.png` (not `.jpg` — the README and some comments are wrong; trust the actual imports).
+- Use `next/image` with `fill` + `sizes` for remote covers. Uses a custom loader (`utils/imageLoader.ts`, `images.loader: "custom"`), not `unoptimized`; it picks the CDN's own sizes instead of Vercel's optimizer. `next.config.ts` whitelists `s4.anilist.co`, `cdn.myanimelist.net`, `i.ytimg.com`, `res.cloudinary.com`. New image hosts require editing that file.
+- Fallback cover: `/coverImagePlaceholder.png`.
 
 ## Calendar / airing schedule feature
 Two surfaces share the same "all airing vs. my watching list" filter:
 - `/en-emision` — per-day detail view (`AiringAnimeDay`)
-- Home page weekly grid — `AnimeWeek` (desktop) + `AnimeWeekMobile` (mobile) inside `AiringAnimeTable`
+- Home page weekly grid — `AnimeWeek` inside `AiringAnimeTable`
 
-Both server components fetch `getReleasingAnimes()` + (if `access_token` exists) `getAnimeList(token, "watching")`, then pass both to a client child that owns the toggle. Toggle is **hidden** when there's no token or the watching list is empty — do not show a disabled state. See `components/airingAnime/filterAnimesByUserList.ts` for the shared filter.
+Both fetch `getReleasingAnimes()` on the server and pass it to a client child that owns the toggle. `/en-emision` also fetches `getAnimeList(token, "watching")` on the server when `access_token` exists; on the home page `AnimeWeek` loads that list on the client with `useMyAnimeList("watching")`. Toggle is **hidden** when there's no token or the watching list is empty — do not show a disabled state. See `components/airingAnime/filterAnimesByUserList.ts` for the shared filter.
 
 ## Daily games (`/juegos`)
 
@@ -90,22 +88,19 @@ Both server components fetch `getReleasingAnimes()` + (if `access_token` exists)
 - Jest + Testing Library + jsdom. `jest.setup.ts` already mocks `next/navigation`, `next/headers`, and sets `BACKEND_URL` / `NEXT_PUBLIC_BACKEND_URL`.
 - Mock `useSearchParams` per-test if the component reads the day param (`AiringAnimeDay` does).
 - Co-locate tests under `__tests__/` mirroring the source path.
-- **Three pre-existing test suites are red on master** and unrelated to recent work: `__tests__/components/general-components/Header/Header.test.tsx`, `Sidebar.test.tsx`, `anime-general/info/AnimeStatus.test.tsx`. Don't try to "fix" them in unrelated PRs — they fail on `screen.getByText("Iniciar Sesion")` (no accent) vs the actual rendered `Iniciar Sesión` (with accent), and `Header` also asserts `Perfil` vs the rendered `Mi Perfil`. Confirmed by stashing changes and re-running.
 
 ## Conventions
 - Spanish UI strings, English code identifiers. Comments and JSDoc are mixed Spanish/English — match surrounding style.
-- **No code comments unless the user asks.** The repo has plenty of JSDoc on shared widgets but zero inline comments in feature code.
 - `import { ... } from "@/..."` only — no relative `../../`.
 - Server action error contract: `getAnimeById` and the people actions return `null` on 404 (people also on 400) and `throw` on any other error, so ISR keeps serving the last good page. Pages turn `null` into `notFound()`.
-- Filenames: kebab-case for actions (`getAnimeByMalId.ts`), PascalCase for components (`AiringAnimeDay.tsx`).
+- Filenames: camelCase for actions (`getAnimeByMalId.ts`), PascalCase for components (`AiringAnimeDay.tsx`).
 - No barrel `index.ts` files; one component per file.
 
 ## Other instruction sources
-- `.github/copilot-instructions.md` — older, broader overview; mostly consistent with this file but a few claims are stale (e.g. it says `pnpm lint`, which doesn't work; says `coverImagePlaceholder.jpg`, which is `.png`).
+- `.github/copilot-instructions.md` — older, broader overview; mostly consistent with this file but a few claims are stale (e.g. it says `coverImagePlaceholder.jpg`, which is `.png`).
 
 ## Git
 - Branch: `master`.
-- Commit messages: short, lowercase, often no scope/prefix (e.g. `aesthetic changes`, `refactor: update import paths for anime and user types`). Don't invent Conventional Commits.
 - No pre-commit hooks, no Husky, no lint-staged.
 - Push needs SSH; the `origin` remote was switched to `git@github.com:GraSo211/Anitrack-Frontend.git`. HTTPS push prompts fail in this environment.
 

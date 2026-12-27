@@ -4,6 +4,7 @@ import { pageMetadata } from "@/utils/pageMetadata";
 import { getAnimeListEnriched } from "@/actions/anime-list/getAnimeListEnriched"
 import { getAllGenres } from '@/actions/animes/getAllGenres';
 import { getAllTags } from '@/actions/animes/getAllTags';
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import AnimeListWithFilters from "@/components/anime-general/animeList/AnimeListWithFilters";
 import EmptyState from "@/components/general-components/EmptyState";
@@ -19,6 +20,8 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await connection();
+
   const cookieStore = await cookies();
   const token = cookieStore.get("access_token")?.value;
 
