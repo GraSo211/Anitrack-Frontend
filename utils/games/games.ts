@@ -13,8 +13,11 @@ export const MAX_SCORE = 10_000;
 
 export const formatPoints = (points: number) => `${points.toLocaleString("es-AR")} pts`;
 
-/** Lo que vale una ronda con pistas según el nivel; espejo de GameRules.LEVEL_POINTS del backend. */
+/** Lo que vale una ronda de Escena según el nivel; espejo de GameRules.LEVEL_POINTS del backend. */
 export const LEVEL_POINTS = [2_000, 1_500, 1_000, 500];
+
+/** Lo mismo para Openings; espejo de GameRules.OPENING_POINTS. */
+export const OPENING_POINTS = [2_000, 1_000, 500];
 
 /** Los archivos se piden por token: la dirección original podría delatar el anime. */
 export const mediaUrl = (token: string) => `/api/games/media/${token}`;

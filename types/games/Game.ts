@@ -113,13 +113,15 @@ export interface SceneView extends LevelView {
 
 export interface OpeningView extends LevelView {
     clip: string;
-    seconds: number;
+    /** Desde la segunda pista; falta en los retos anteriores a los videos. */
+    video?: string | null;
+    blurred?: boolean;
     artist: string | null;
 }
 
 export interface OpeningSolution extends AnimeSolution {
     song: string;
     artist: string | null;
-    /** El fragmento más largo, para volver a escucharlo. */
     clip: string;
+    video?: string | null;
 }

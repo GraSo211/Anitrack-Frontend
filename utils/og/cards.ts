@@ -65,7 +65,7 @@ export const FIXED_CARDS: Record<string, FixedCard> = {
     juegos: { title: "Juegos de anime diarios", subtitle: "Cuatro juegos, un reto nuevo por día y un ranking para cada uno.", layout: "people", mystery: true, art: popularCovers(0) },
     "juegos/escena": { title: "Adiviná el anime por la escena", subtitle: "Cinco capturas por día, de fácil a difícil.", layout: "scenes", mystery: true, art: popularScenes },
     "juegos/personajes": { title: "Adiviná el personaje de anime", subtitle: "Cuatro rondas por día: quién es y de qué serie viene.", layout: "people", mystery: true, art: popularFaces },
-    "juegos/openings": { title: "Adiviná el anime por su opening", subtitle: "Cinco openings por día. ¿Cuántos segundos necesitás?", layout: "people", mystery: true, art: popularCovers(4) },
+    "juegos/openings": { title: "Adiviná el anime por su opening", subtitle: "Cinco openings por día. ¿Te alcanza con la canción?", layout: "people", mystery: true, art: popularCovers(4) },
     "juegos/anidle": { title: "Anidle: el anime del día", subtitle: "Un anime secreto y diez intentos.", layout: "people", mystery: true, art: popularCovers(8) },
     "iniciar-sesion": { title: "Entrá a Anitrack", subtitle: "Conectá MyAnimeList y seguí tu progreso desde cualquier dispositivo.", layout: "covers", art: popularCovers(18) },
     "mi-lista": { title: "Mi lista de anime", subtitle: "Lo que estás viendo, lo pendiente y lo terminado.", layout: "covers", art: popularCovers(22) },

@@ -81,7 +81,8 @@ Both fetch `getReleasingAnimes()` on the server and pass it to a client child th
 - Never send or render anything that reveals the answer while a round is open. Images and audio are requested by opaque token (`mediaUrl`), never by their source URL.
 - `SuggestInput` is the shared autocomplete. Character names are only suggestions (free text is valid) and must never say which anime they belong to; `AnimePicker` only accepts a chosen option.
 - `useGame(slug)` owns the play. Resending after a network failure reuses the same `requestId`, so an answer is never counted twice.
-- Clip audio comes from AnimeThemes, whose terms only allow **non-commercial** use; keep the visible credit.
+- Openings go song → blurred video → clear video. The blurred one is a separate low-resolution file: never blur the clear one with CSS, or it could be read from the network tab. If a video does not load, the round falls back to the song.
+- Opening audio and video come from AnimeThemes, whose terms only allow **non-commercial** use; keep the visible credit.
 - Admin review lives in `components/administrador/games/`.
 
 ## Testing
