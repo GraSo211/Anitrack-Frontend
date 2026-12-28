@@ -124,7 +124,7 @@ export default function MaterialReview({ game }: { game: GameSlug }) {
                         </div>
                     )}
                     {current.preview.audio && (
-                        <div className="mt-4"><ClipPlayer key={current.preview.audio} token={current.preview.audio} seconds={30} /></div>
+                        <div className="mt-4"><ClipPlayer key={current.preview.audio} token={current.preview.audio} /></div>
                     )}
                     <div className="mt-4 flex flex-wrap gap-3">
                         {status !== "APPROVED" && (

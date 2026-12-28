@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { FiPlay, FiSquare, FiVolume2 } from "react-icons/fi";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { FiPause, FiPlay, FiVolume2 } from "react-icons/fi";
 import Button from "@/components/general-components/Button";
 import { mediaUrl } from "@/utils/games/games";
 
@@ -18,27 +18,33 @@ function savedVolume() {
 }
 
 /** El que está sonando: empezar otro lo detiene. */
-let playing: HTMLAudioElement | null = null;
+let playing: HTMLMediaElement | null = null;
 
 interface ClipPlayerProps {
     token: string;
-    seconds: number;
+    kind?: "audio" | "video" | "blurred";
+    /** Qué mostrar además del aviso si no carga. */
+    fallback?: ReactNode;
 }
 
-/** Reproductor de un fragmento. Usarlo con `key={token}`: un fragmento nuevo corta el anterior. */
-export default function ClipPlayer({ token, seconds }: ClipPlayerProps) {
-    const audio = useRef<HTMLAudioElement>(null);
+const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+/** Reproductor de un opening. Usarlo con `key={token}`: uno nuevo corta el anterior. */
+export default function ClipPlayer({ token, kind = "audio", fallback }: ClipPlayerProps) {
+    const isVideo = kind !== "audio";
+    const media = useRef<HTMLMediaElement>(null);
     // entero y en memoria: Safari exige pedidos por partes para reproducir desde una dirección
     const [source, setSource] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
-    const [progress, setProgress] = useState(0);
+    const [time, setTime] = useState(0);
+    const [duration, setDuration] = useState(0);
     const [volume, setVolume] = useState(savedVolume);
 
     useEffect(() => {
         const request = new AbortController();
-        const element = audio.current;
+        const element = media.current;
         let url: string | null = null;
         (async () => {
             try {
@@ -61,11 +67,11 @@ export default function ClipPlayer({ token, seconds }: ClipPlayerProps) {
     }, [token, attempt]);
 
     useEffect(() => {
-        if (audio.current) audio.current.volume = volume;
+        if (media.current) media.current.volume = volume;
     }, [volume]);
 
     const toggle = async () => {
-        const element = audio.current;
+        const element = media.current;
         if (!element) return;
         if (isPlaying) {
             element.pause();
@@ -73,7 +79,6 @@ export default function ClipPlayer({ token, seconds }: ClipPlayerProps) {
         }
         if (playing !== element) playing?.pause();
         playing = element;
-        element.currentTime = 0;
         try {
             await element.play();
         } catch {
@@ -81,19 +86,41 @@ export default function ClipPlayer({ token, seconds }: ClipPlayerProps) {
         }
     };
 
+    const events = {
+        src: source ?? undefined,
+        onPlay: () => setIsPlaying(true),
+        onPause: () => setIsPlaying(false),
+        onEnded: () => setIsPlaying(false),
+        onTimeUpdate: (event: React.SyntheticEvent<HTMLMediaElement>) => setTime(event.currentTarget.currentTime),
+        onDurationChange: (event: React.SyntheticEvent<HTMLMediaElement>) => {
+            const { duration: total } = event.currentTarget;
+            setDuration(Number.isFinite(total) ? total : 0);
+        },
+    };
+
     return (
         <div className="rounded-lg border border-border-default bg-bg-secondary p-4">
-            <audio
-                ref={audio}
-                src={source ?? undefined}
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                onEnded={() => setIsPlaying(false)}
-                onTimeUpdate={(event) => setProgress(event.currentTarget.currentTime / seconds)}
-            />
+            {!isVideo ? (
+                <audio ref={media as RefObject<HTMLAudioElement>} {...events} />
+            ) : (
+                !failed && (
+                    <div className="relative mb-4 aspect-video overflow-hidden rounded-md bg-black">
+                        <video
+                            ref={media as RefObject<HTMLVideoElement>}
+                            {...events}
+                            playsInline
+                            disablePictureInPicture
+                            aria-label={kind === "blurred" ? "Video difuminado" : "Video"}
+                            onClick={source ? toggle : undefined}
+                            className={`size-full object-contain ${kind === "blurred" ? "blur-md" : ""}`}
+                        />
+                        {!source && <p className="absolute inset-0 grid place-items-center text-body-sm text-white">Cargando el video…</p>}
+                    </div>
+                )
+            )}
             {failed ? (
-                <div className="flex flex-wrap items-center gap-3 text-body-sm text-text-secondary">
-                    No cargó el audio
+                <div role="status" className="flex flex-wrap items-center gap-3 text-body-sm text-text-secondary">
+                    {isVideo ? "No cargó el video" : "No cargó el audio"}
                     <Button
                         size="sm"
                         variant="secondary"
@@ -112,9 +139,9 @@ export default function ClipPlayer({ token, seconds }: ClipPlayerProps) {
                             size="lg"
                             onClick={toggle}
                             disabled={!source}
-                            leftIcon={isPlaying ? <FiSquare aria-hidden="true" /> : <FiPlay aria-hidden="true" />}
+                            leftIcon={isPlaying ? <FiPause aria-hidden="true" /> : <FiPlay aria-hidden="true" />}
                         >
-                            {isPlaying ? "Detener" : `Escuchar ${seconds} segundos`}
+                            {isPlaying ? "Pausar" : isVideo ? "Ver el video" : "Escuchar la canción"}
                         </Button>
                         <label className="flex items-center gap-2 text-text-secondary">
                             <FiVolume2 className="size-4 shrink-0" aria-hidden="true" />
@@ -138,11 +165,28 @@ export default function ClipPlayer({ token, seconds }: ClipPlayerProps) {
                             />
                         </label>
                     </div>
-                    <div aria-hidden="true" className="mt-4 h-1.5 overflow-hidden rounded-full bg-bg-quaternary">
-                        <div className="h-full origin-left bg-accent-primary" style={{ transform: `scaleX(${Math.min(progress, 1)})` }} />
+                    <div className="mt-4 flex items-center gap-3 text-caption tabular-nums text-text-tertiary">
+                        <input
+                            type="range"
+                            aria-label="Posición"
+                            aria-valuetext={`${formatTime(time)} de ${formatTime(duration)}`}
+                            min={0}
+                            max={duration || 1}
+                            step={0.1}
+                            value={time}
+                            disabled={!duration}
+                            onChange={(event) => {
+                                const next = event.target.valueAsNumber;
+                                setTime(next);
+                                if (media.current) media.current.currentTime = next;
+                            }}
+                            className="min-w-0 flex-1 accent-accent-primary"
+                        />
+                        <span aria-hidden="true">{formatTime(time)} / {formatTime(duration)}</span>
                     </div>
                 </>
             )}
+            {failed && fallback && <div className="mt-4">{fallback}</div>}
         </div>
     );
 }
