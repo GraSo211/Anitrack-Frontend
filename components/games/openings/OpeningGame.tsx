@@ -13,7 +13,7 @@ import { OPENING_POINTS } from "@/utils/games/games";
 const RULES = (
     <>
         <p>Cinco openings, de fácil a difícil. Escuchá la canción las veces que quieras y elegí el anime; vale cualquier temporada de la misma serie.</p>
-        <p>Cada ronda vale 2.000 puntos solo con el audio. Al fallar o pedir una pista aparece el video difuminado y vale 1.000; con la última pista se ve nítido y vale 500.</p>
+        <p>Cada ronda vale 2.000 puntos solo con el audio. Al fallar o pedir una pista aparece el año y vale 1.000; con la última se ven el artista y el título en guiones, y vale 500.</p>
     </>
 );
 
