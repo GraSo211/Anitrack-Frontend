@@ -17,7 +17,11 @@ describe("imageLoader", () => {
 
   it("AniList: baja de extraLarge aunque el componente pida la grande", () => {
     expect(imageLoader({ src: cover("large"), width: 96 })).toBe(cover("small"));
-    expect(imageLoader({ src: cover("small"), width: 640 })).toBe(cover("large"));
+  });
+
+  it.each(["medium", "small"])("AniList: no pide la variante large si la fuente es %s, porque puede no existir", (size) => {
+    expect(imageLoader({ src: cover(size), width: 48 })).toBe(cover("small"));
+    expect(imageLoader({ src: cover(size), width: 640 })).toBe(cover("medium"));
   });
 
   it.each([

@@ -41,7 +41,7 @@ const getHeroBackground = (anime: AnimeCard) =>
     "/coverImagePlaceholder.png";
 
 const getPosterSrc = (anime: AnimeCard) =>
-    anime.coverImage?.medium || anime.coverImage?.large || anime.coverImage?.extraLarge || "/coverImagePlaceholder.png";
+    anime.coverImage?.extraLarge || anime.coverImage?.large || anime.coverImage?.medium || "/coverImagePlaceholder.png";
 
 export default function DiscoverBoard({ popular, topRated }: Props) {
     const router = useRouter();
